@@ -134,3 +134,30 @@ void Stage::LoadStageCsv()
         }
     }
 }
+
+void Stage::CreateObstacleMap()
+{
+    for (int z = 0; z < 24; z++)
+    {
+        // 全マスをランダムな障害物にする
+        for (int x = 0; x < 10; x++)
+        {
+            obstacleMap[z][x] = rand() % 4 + 1;
+        }
+
+        // 2～3個空ける
+        int emptyCount = rand() % 2 + 2;
+
+        for (int i = 0; i < emptyCount; i++)
+        {
+            int x;
+
+            do
+            {
+                x = rand() % 10;
+            } while (obstacleMap[z][x] == 0);
+
+            obstacleMap[z][x] = 0;
+        }
+    }
+}

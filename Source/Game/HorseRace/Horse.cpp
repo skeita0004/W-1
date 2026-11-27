@@ -201,6 +201,7 @@ void Horse::OnCollision(GameObject* pTarget)
 		dir.z = -1.0f;
 	}
 
+    // ノックバックの強さ
 	float power = 500.0f;
 
 	knockbackVelocity_.x = dir.x * power;

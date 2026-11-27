@@ -3,6 +3,12 @@
 #include "Horse.hpp"
 #include "Obstacle.hpp"
 
+#include <cstdlib>
+#include <ctime>
+#include <algorithm>
+#include <vector>
+
+
 class Stage : public GameObject
 {
 public:
@@ -26,4 +32,5 @@ private:
 	std::vector<Obstacle*> obs;
 
 	void LoadStageCsv();
+	void CreateObstacleMap();
 };
