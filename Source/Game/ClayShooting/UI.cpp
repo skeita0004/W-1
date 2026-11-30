@@ -22,17 +22,17 @@ namespace
     const int str_num = 64;
 
     // UIの初期値(一応あると楽だからここに)
-    const XMFLOAT3 Init_Pos[5] // 位置
+    const XMFLOAT3 Init_Pos[4] // 位置
         = {{-0.92f,-0.75f,0.0f}, {0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f}, {0.6f,0.85f,0.0f}};
-    const XMFLOAT3 Init_Rot[5] // 回転
+    const XMFLOAT3 Init_Rot[4] // 回転
         = {{0.0f,0.0f,0.0f}, {0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}, {0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[5] // 拡大率
+    const XMFLOAT3 Init_Sca[4] // 拡大率
         = {{0.3f,0.3f,0.0f}, {0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f}, {0.7f,0.4f,0.0f}}; 
 }
 
 // コンストラクタ
 UI::UI(GameObject* parent)
-    : GameObject(parent, "Reticle"),
+    : GameObject(parent, "UI"),
     position_  {{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_    {{ 0.0f,0.0f,0.0f }}, // 回転
     scale_     {{ 0.0f,0.0f,0.0f }}, // 拡大率
@@ -53,19 +53,25 @@ void UI::Initialize()
 {
     // UIの画像のロード
     {
-        hImage_[Bullet_UI1p && Bullet_UI2p]
+        hImage_[Bullet_UI1p]
             = Image::Load("Image/ClayShooting/Bullet.png"); // 弾
-        hImage_[Board_1p && Board_2p]
+        hImage_[Bullet_UI2p]
+            = Image::Load("Image/ClayShooting/Bullet.png"); // 弾
+        hImage_[Board_1p]
+            = Image::Load("Image/ClayShooting/UI_1.png");   // 木材
+        hImage_[Board_2p]
             = Image::Load("Image/ClayShooting/UI_1.png");   // 木材
 
-        assert(hImage_[Bullet_UI1p && Bullet_UI2p] >= 0);
-        assert(hImage_[Board_1p && Board_2p] >= 0);
+        assert(hImage_[Bullet_UI1p] >= 0);
+        assert(hImage_[Bullet_UI2p] >= 0);
+        assert(hImage_[Board_1p] >= 0);
+        assert(hImage_[Board_2p] >= 0);
     }
 
     // サウンドデータのロード
     {
         hSound_
-            = Audio::Load("Audio/ClayShooting/拳銃を撃つ.wav"); // 弾
+            = Audio::Load("Audio/ClayShooting/Shoot_Gun.wav"); // 弾
         assert(hSound_ >= 0);
     }
 
@@ -97,7 +103,7 @@ void UI::Update()
             SceneManager* pSceneManager = FindObject<SceneManager>("SceneManager");
             if (pSceneManager)
             {
-                pSceneManager->ChangeScene(SceneManager::SceneID::CLEAR);
+                pSceneManager->ChangeScene(SceneManager::SceneID::RESULT);
             }
         }
     }

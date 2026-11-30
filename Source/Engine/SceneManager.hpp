@@ -1,12 +1,13 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 
-#include "../Game/TestScene.hpp"
-#include "../Game/ClayShooting/ClayShootingScene.hpp"
+#include  "../Game/TestScene.hpp"
+#include "../Game/ClayShooting/ClayGameScene.hpp"
 #include "../Game/ClayShooting/ClearScene.hpp"
 
 #include <tuple>
 #include <array>
+
 
 //-----------------------------------------------------------
 //シーン切り替えを担当するオブジェクト
@@ -27,9 +28,9 @@ public:
     //ゲームに登場するシーン
     enum class SceneID : int
     {
-        TEST = 0,
-        CLAY_SHOOTING_SCENE,
-        CLEAR,
+        TEST=0,
+        CLAY_GAME,
+        RESULT,
         MAX_SCENE_ID
     };
 
@@ -42,7 +43,7 @@ private:
     // 型の配列として扱う
     using SceneList = std::tuple<
         TestScene,
-        ClayShootingScene,
+        ClayGameScene,
         ClearScene
     >;
 
@@ -65,14 +66,14 @@ private:
     static const inline std::array<SceneFactoryFn, sceneNum> sceneTable =
     {
         &SceneManager::InstantiateByID<SceneID::TEST>,
-        &SceneManager::InstantiateByID<SceneID::CLAY_SHOOTING_SCENE>,
-        &SceneManager::InstantiateByID<SceneID::CLEAR>
+        &SceneManager::InstantiateByID<SceneID::CLAY_GAME>,
+        & SceneManager::InstantiateByID<SceneID::RESULT>,
     };
 
     GameObject* InstantiateScene(SceneID _sid,
                                  GameObject* _pParent);
 
-    static const inline SceneID INITIAL_SCENE{SceneID::CLAY_SHOOTING_SCENE};
+    static const inline SceneID INITIAL_SCENE{SceneID::CLAY_GAME};
 
 	SceneID currentSceneID_;	//現在のシーン
 	SceneID nextSceneID_;		//次のシーン

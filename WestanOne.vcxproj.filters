@@ -10,9 +10,6 @@
     <Filter Include="Engine\Shader">
       <UniqueIdentifier>{32ff0f99-b3fb-4684-909a-4be1e5720727}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\HorseRace">
-      <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Library">
       <UniqueIdentifier>{39e487e2-4fa3-421a-9d63-8f4637013c9f}</UniqueIdentifier>
     </Filter>
@@ -160,9 +157,6 @@
     <ClCompile Include="Source\Game\ClayShooting\Gun.cpp">
       <Filter>Game\ClayShooting</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\ClayShooting\ClayShootingScene.cpp">
-      <Filter>Game\ClayShooting</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\ClayShooting\Reticle.cpp">
       <Filter>Game\ClayShooting</Filter>
     </ClCompile>
@@ -173,6 +167,9 @@
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
     <ClCompile Include="Source\Game\ClayShooting\ClearScene.cpp" />
+    <ClCompile Include="Source\Game\ClayShooting\ClayGameScene.cpp">
+      <Filter>Game\ClayShooting</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -344,9 +341,6 @@
     <ClInclude Include="Source\Game\ClayShooting\Gun.hpp">
       <Filter>Game\ClayShooting</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\ClayShooting\ClayShootingScene.hpp">
-      <Filter>Game\ClayShooting</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\ClayShooting\Reticle.hpp">
       <Filter>Game\ClayShooting</Filter>
     </ClInclude>
@@ -357,6 +351,9 @@
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\ClearScene.hpp" />
+    <ClInclude Include="Source\Game\ClayShooting\ClayGameScene.hpp">
+      <Filter>Game\ClayShooting</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

@@ -7,7 +7,7 @@
 #include "FontText.hpp"
 
 // Game
-#include "ClayShootingScene.hpp"
+#include "ClayGameScene.hpp"
 #include "Reticle.hpp"
 #include "UI.hpp"
 #include "Gun.hpp"
@@ -35,8 +35,8 @@ namespace
 }
 
 // コンストラクタ
-ClayShootingScene::ClayShootingScene(GameObject * parent)
-    : GameObject(parent, "ClayShootingScene"),
+ClayGameScene::ClayGameScene(GameObject * parent)
+    : GameObject(parent, "ClayGameScene"),
     position_{{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
     scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率
@@ -48,7 +48,7 @@ ClayShootingScene::ClayShootingScene(GameObject * parent)
 }
 
 // 初期化
-void ClayShootingScene::Initialize()
+void ClayGameScene::Initialize()
 {
     // レティクルの画像のロード
     {
@@ -71,9 +71,9 @@ void ClayShootingScene::Initialize()
     // サウンドデータのロード
     {
         hSound_[Wind]
-            = Audio::Load("Audio/ClayShooting/風が吹く1.wav"); // 風の音
+            = Audio::Load("Audio/ClayShooting/Wind.wav"); // 風の音
 
-        assert(hSound_[Wind] >= 0);
+       // assert(hSound_[Wind] >= 0);
     }
 
     Instantiate<Clay>(this);
@@ -86,14 +86,14 @@ void ClayShootingScene::Initialize()
 }
 
 // 更新
-void ClayShootingScene::Update()
+void ClayGameScene::Update()
 {
     // SEを常時流す
     Audio::Play(hSound_[Wind]);
 }
 
 // 描画
-void ClayShootingScene::Draw()
+void ClayGameScene::Draw()
 {
     // 背景画像の配置
     Image::SetTransform(hBackGround_, transform_);
@@ -114,6 +114,6 @@ void ClayShootingScene::Draw()
 }
 
 // 開放
-void ClayShootingScene::Release()
+void ClayGameScene::Release()
 {
 }

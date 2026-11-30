@@ -71,14 +71,6 @@ void Reticle::Initialize()
         assert(hImage_[PLAYER_2] >= 0);
     }
 
-    // サウンドデータのロード
-    {
-        hSound_
-            = Audio::Load("Audio/ClayShooting/拳銃を撃つ.wav"); // 発砲音
-
-        assert(hSound_ >= 0);
-    }
-
     // 一応あると楽だからここに
     for (int i = 0; i < PLAYER_NUM; i++)
     {
@@ -205,9 +197,6 @@ void Reticle::Shoot(int player)
         || Input::IsPadButtonDown(XINPUT_GAMEPAD_B, player)
         || triggerNow && !triggerOld_[player])
     {
-        // 発射
-        Audio::Play(hSound_);
-
         // クレーとの当たり判定
         Clay* pClay = static_cast<Clay*>(FindChildObject("Clay"));
         if (pClay != nullptr) {

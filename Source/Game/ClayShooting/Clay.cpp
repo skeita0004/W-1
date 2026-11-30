@@ -105,6 +105,7 @@ void Clay::Initialize()
 
     // モデルデータのロード
     {
+        /*
         hModel_[Clay_A]   
             = Model::Load("Model/ClayShooting/Dish00.fbx");
         hModel_[Clay_B]   
@@ -124,6 +125,7 @@ void Clay::Initialize()
         assert(hModel_[Bottle_A] >= 0);
         assert(hModel_[Bottle_B] >= 0);
         assert(hModel_[Bomb] >= 0);
+        */
 
         /*
         for (int i = 0; i < Clay_Max; i++)
@@ -137,17 +139,17 @@ void Clay::Initialize()
     // サウンドデータのロード
     {
         hSound_[Clay_A]
-            = Audio::Load("Audio/ClayShooting/ガラスが割れる3.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
         hSound_[Clay_B]
-            = Audio::Load("Audio/ClayShooting/ガラスが割れる3.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
         hSound_[Clay_C]
-            = Audio::Load("Audio/ClayShooting/ガラスが割れる3.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
         hSound_[Bottle_A]
-            = Audio::Load("Audio/ClayShooting/空き瓶が砕ける.wav");  // 空き瓶が割れる音
+            = Audio::Load("Audio/ClayShooting/Bullet_Casing.wav");  // 空き瓶が割れる音
         hSound_[Bottle_B]
-            = Audio::Load("Audio/ClayShooting/空き瓶が砕ける.wav");  // 空き瓶が割れる音
+            = Audio::Load("Audio/ClayShooting/Bullet_Casing.wav");  // 空き瓶が割れる音
         hSound_[Bomb]
-            = Audio::Load("Audio/ClayShooting/爆発1.wav");           // 爆弾の爆発音
+            = Audio::Load("Audio/ClayShooting/Explosion_Sound.wav");           // 爆弾の爆発音
 
         assert(hSound_[Clay_A] >= 0);
         assert(hSound_[Clay_B] >= 0);
@@ -248,7 +250,7 @@ void Clay::Initialize()
     //SphereCollider* collision = new SphereCollider(XMFLOAT3(0.0f, 0.1f, 0.0f), 0.8f);
     //AddCollider(collision);
 
-    textClay_.Initialize("../Fonts/Rye-Regular.ttf", 28.0f);
+    textClay_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
 //更新
@@ -375,6 +377,7 @@ void Clay::Move()
 //描画
 void Clay::Draw()
 {
+    /*
     // クレー表示
     for (int i = 0; i < ClayType_Max; i++)
     {
@@ -403,6 +406,7 @@ void Clay::Draw()
         //ImGui::InputFloat("pos.Z3", &position_[2].z);
         //ImGui::End();
     }
+    */
 }
 
 void Clay::Release()

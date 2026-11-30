@@ -7,12 +7,12 @@
 #include "Config.hpp"
 
 //プレイシーンを管理するクラス
-class ClayShootingScene : public GameObject
+class ClayGameScene : public GameObject
 {
 public:
     //コンストラクタ
     //引数：parent  親オブジェクト（SceneManager）
-    ClayShootingScene(GameObject* parent);
+    ClayGameScene(GameObject* parent);
 
     //初期化
     void Initialize() override;

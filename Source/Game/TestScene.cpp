@@ -12,9 +12,9 @@ TestScene::TestScene(GameObject* _pParent) :
 
 void TestScene::Initialize()
 {
-	hModel_ = Model::Load("model/oden.fbx");
+	//hModel_ = Model::Load("model/oden.fbx");
 
-	transform_.position.y = -2.f;
+	//transform_.position.y = -2.f;
 }
 
 void TestScene::Update()
@@ -38,8 +38,8 @@ void TestScene::Update()
 
 void TestScene::Draw()
 {
-	Model::SetTransform(hModel_, transform_);
-	Renderer::Draw(hModel_);
+	//Model::SetTransform(hModel_, transform_);
+	//Renderer::Draw(hModel_);
 }
 
 void TestScene::Release()
