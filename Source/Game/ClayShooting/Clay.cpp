@@ -11,6 +11,10 @@
 
 // その他
 #include <DirectXMath.h>
+#include <algorithm>
+#include <cmath>
+#include <random>
+#include <cfloat>
 #include "imgui.h"
 
 using namespace DirectX;
@@ -21,70 +25,46 @@ int Clay::TotalScore_[PLAYER_NUM] = {};
 
 namespace
 {
-    // ====== これがないとリンカーエラー吐く（AI）==========
-    // ※ 画面のアスペクト比に合わせて変更すること
-    /*
-    const float CAM_ASPECT = 16.0f / 9.0f;
-
-    // 通常カメラのビュー・プロジェクション行列を作る
-    void GetNormalCameraMatrix(XMMATRIX* pView, XMMATRIX* pProj)
-    {
-        IVirtualCamera* camera = CameraSet::GetVirtualCamera(CameraSet::hNormalCamera);
-        Transform& tr = camera->GetTransform();
-
-        // ビュー行列 = カメラのワールド行列の逆行列
-        XMMATRIX world =
-            XMMatrixRotationRollPitchYaw(XMConvertToRadians(tr.rotate.x),
-                                         XMConvertToRadians(tr.rotate.y),
-                                         XMConvertToRadians(tr.rotate.z))
-            * XMMatrixTranslation(tr.position.x, tr.position.y, tr.position.z);
-        *pView = XMMatrixInverse(nullptr, world);
-
-        // CameraSet::Initialize と同じ値（視野角120度、near 0.1、far 1000）
-        *pProj = XMMatrixPerspectiveFovLH(XMConvertToRadians(120.0f),
-                                          CAM_ASPECT, 0.1f, 1000.0f);
-    }
-    */
-    // =====================================================
-
-    // クレーの初期値
-    //const float CLAY_SCALE = 0.2f;   // 拡大率（XYZ共通）
-    //const int   CLAY_SCORE = 50;     // 1枚あたりのスコア
-
-    // クレー0～2の初期位置
-    /*
-    const XMFLOAT3 Init_Pos[Clay_Max] = {
-        {  0.0f, 3.0f, 1.0f },
-        {  0.8f, 1.0f, 0.0f },
-        { -0.4f, 0.0f, 0.2f }
-    };
-    */
     // クレーの初期値（仮）
-    const XMFLOAT3 Init_Pos[Clay::Clay_Max]
-        = {{0.0f,3.0f,1.0f},{0.8f,1.0f,0.0f},{-0.4f,0.0f,0.2f},
-           {0.2f,2.0f,0.0f},{-0.2f,0.0f,0.2f},
-           {0.4f,1.0f,-1.0f}};
-    const XMFLOAT3 Init_Rot[Clay::Clay_Max]
-        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},
-           {0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},
-           {0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[Clay::Clay_Max]
-        = {{0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},
-           {0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},
-           {0.2f,0.2f,0.2f}};
+    const XMFLOAT3 Init_Pos[Clay::Clay_Max] = {
+        { 13.0f, 3.0f, 1.0f},
+        {  6.8f, 1.0f, 0.0f},
+        { -4.4f, 0.0f, 2.0f},
+        {  4.2f, 2.0f, 0.0f},
+        {-12.2f, 0.0f, 2.0f},
+        {  0.4f, 1.0f, -1.0f}
+    };
+    const XMFLOAT3 Init_Rot[Clay::Clay_Max] = {
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f}
+    };
+    const XMFLOAT3 Init_Sca[Clay::Clay_Max] = {
+        {0.4f,0.4f,0.4f},
+        {0.4f,0.4f,0.4f},
+        {0.4f,0.4f,0.4f},
+        {0.3f,0.3f,0.3f},
+        {0.3f,0.3f,0.3f},
+        {0.3f,0.3f,0.3f}
+    };
 
     const int InitialScore[Clay::Clay_Max] // 各スコア
         = {15, 15, 15, 25, 25, -50};
-    constexpr float MoveSpeed[Clay::Clay_Max] // 流れるスピード
-        = {0.035f, 0.045f, 0.030f, 0.040f, 0.050f, 0.025f};
-    constexpr float HitRadius // 初期の当たり判定
-        = 0.55f;
+
+    // 速度タイプごとの移動量（1フレームあたり）
+    constexpr float SpeedValues[] = {0.1f, 0.175f, 0.275f};
+
+    // 当たり判定
+    constexpr float HitRadius = 50.0f;
 
     // 移動範囲
-    const float Field_Left = -12.0f;  // これより左へ行くと右端へ戻る
-    const float Field_Right = 12.0f;   // これより右へ行くと左端へ戻る
-    const float Field_Up = 2.5f;    // 上限（ここで下降に切り替え）
-    const float Field_Down = -2.5f;   // 下限（ここで上昇に切り替え）
+    const float Field_Left  = -25.0f;  // これより左へ行くと右端へ戻る
+    const float Field_Right = 25.0f;   // これより右へ行くと左端へ戻る
+    const float Field_Up    = 5.5f;    // 上限（ここで下降に切り替え）
+    const float Field_Down  = -5.5f;   // 下限（ここで上昇に切り替え）
 }
 
 //コンストラクタ
@@ -121,7 +101,6 @@ void Clay::Initialize()
 
     // モデルデータのロード
     {
-        /*
         hModel_[Clay_A]
             = Model::Load("Model/ClayShooting/Dish00.fbx");
         hModel_[Clay_B]
@@ -133,7 +112,7 @@ void Clay::Initialize()
         hModel_[Bottle_B]
             = Model::Load("Model/ClayShooting/bin_mock.fbx");
         hModel_[Bomb]
-            = Model::Load("Model/ClayShooting/Bomb00.fbx");
+            = Model::Load("Model/ClayShooting/bin_mock.fbx");
 
         assert(hModel_[Clay_A] >= 0);
         assert(hModel_[Clay_B] >= 0);
@@ -141,50 +120,20 @@ void Clay::Initialize()
         assert(hModel_[Bottle_A] >= 0);
         assert(hModel_[Bottle_B] >= 0);
         assert(hModel_[Bomb] >= 0);
-        */
-
-        /*
-        for (int i = 0; i < Clay_Max; i++)
-        {
-            hModel_[i] = Model::Load("/Model/Dish00.fbx");
-            assert(hModel_[i] >= 0);
-        }
-        */
-
-        // 新エンジン用
-        {
-            const char* modelPaths[ClayType_Max] =
-            {
-                "Model/ClayShooting/Dish00.fbx",
-                "Model/ClayShooting/Dish00.fbx",
-                "Model/ClayShooting/Dish00.fbx",
-                "Model/ClayShooting/bin_mock.fbx",
-                "Model/ClayShooting/bin_mock.fbx",
-                "Model/ClayShooting/bin_mock.fbx" // Bombも暫定的に安全確認済みモデルを使用
-            };
-
-            for (int i = 0; i < ClayType_Max; ++i)
-            {
-                hModel_[i] = Model::Load(modelPaths[i]);
-                assert(hModel_[i] >= 0);
-                if (hModel_[i] < 0)
-                    return;
-            }
-        }
     }
 
     // サウンドデータのロード
     {
         hSound_[Clay_A]
-            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Glass_Breaks.wav"); // クレーが壊れる音
         hSound_[Clay_B]
-            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Glass_Breaks.wav"); // クレーが壊れる音
         hSound_[Clay_C]
-            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav"); // クレーが壊れる音
+            = Audio::Load("Audio/ClayShooting/Glass_Breaks.wav"); // クレーが壊れる音
         hSound_[Bottle_A]
-            = Audio::Load("Audio/ClayShooting/Bullet_Casing.wav");  // 空き瓶が割れる音
+            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav");  // 空き瓶が割れる音
         hSound_[Bottle_B]
-            = Audio::Load("Audio/ClayShooting/Bullet_Casing.wav");  // 空き瓶が割れる音
+            = Audio::Load("Audio/ClayShooting/Bottle_Breaks.wav");  // 空き瓶が割れる音
         hSound_[Bomb]
             = Audio::Load("Audio/ClayShooting/Explosion_Sound.wav");           // 爆弾の爆発音
 
@@ -194,98 +143,14 @@ void Clay::Initialize()
         assert(hSound_[Bottle_A] >= 0);
         assert(hSound_[Bottle_B] >= 0);
         assert(hSound_[Bomb] >= 0);
-
-        /*
-        for (int i = 0; i < Clay_Max; i++)
-        {
-            hSound_[i] = Audio::Load("Audio/ガラスが割れる3.wav"); // クレーが壊れる音
-            assert(hSound_[i] >= 0);
-        }
-        */
     }
 
-    // 
-    {
-
-    }
-
-    // 一応あると楽だからここに
-    // === 位置のメモ ===
-    // (float)(rand() % 10 - 5)
-    // X - 1.2～1.2
-    // Y 2.0～3.0
-    // Z - 6.5～ - 8.0
-
-    /*
-    position_[0] = { 0.0f, 3.0f, 1.0f }; // 位置
-    rotate_[0] = { 0.0f, 0.0f, 0.0f }; // 回転
-    scale_[0] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-    Score_[0] = 50; // スコア
-
-    position_[1] = { 0.8f, 1.0f, 0.0f }; // 位置
-    rotate_[1] = { 0.0f, 0.0f, 0.0f }; // 回転
-    scale_[1] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-    Score_[1] = 50; // スコア
-
-    position_[2] = { -0.4f, 0.0f, 0.2f }; // 位置
-    rotate_[2] = { 0.0f, 0.0f, 0.0f }; // 回転
-    scale_[2] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-    Score_[2] = 50; // スコア
-    */
-
-    // デバック用
-    {
-        /*
-        for (int i = 3; i < Clay_Max; i++)
-        {
-            position_[i] = { 1.0f + ((float)(i - 3) * 1.0f), -2.5f + ((float)(i - 3) * 1.0f), 0.0f }; // 位置
-            rotate_[i] = { 0.0f, 0.0f, 0.0f }; // 回転
-            scale_[i] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-            Score_[i] = 50; // スコア
-        }
-        */
-
-        /*
-        position_[3] = { 0.0f, 1.0f, 0.0f }; // 位置
-        rotate_[3] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[3] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[3] = 50; // スコア
-
-        position_[4] = { 0.0f, 1.2f, 0.0f }; // 位置
-        rotate_[4] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[4] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[4] = 50; // スコア
-
-        position_[5] = { 0.0f, 0.8f, 0.0f }; // 位置
-        rotate_[5] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[5] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[5] = 50; // スコア
-
-        position_[6] = { 0.0f, 1.4f, 0.0f }; // 位置
-        rotate_[6] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[6] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[6] = 50; // スコア
-
-        position_[7] = { 0.0f, 0.6f, 0.0f }; // 位置
-        rotate_[7] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[7] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[7] = 50; // スコア
-
-        position_[8] = { 0.0f, 1.6f, 0.0f }; // 位置
-        rotate_[8] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[8] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[8] = 50; // スコア
-
-        position_[9] = { 0.0f, 0.4f, 0.0f }; // 位置
-        rotate_[9] = { 0.0f, 0.0f, 0.0f }; // 回転
-        scale_[9] = { 0.2f, 0.2f, 0.2f }; // 拡大率
-        Score_[9] = 50; // スコア
-        */
-    }
-
-    //当たり判定追加
-    //SphereCollider* collision = new SphereCollider(XMFLOAT3(0.0f, 0.1f, 0.0f), 0.8f);
-    //AddCollider(collision);
+    // 軌道・速度は飛行物ごとに独立してランダムに決定する。
+    std::random_device seed;
+    std::mt19937 randomEngine(seed());
+    std::uniform_int_distribution<int> orbitDistribution(0, 3);
+    std::uniform_int_distribution<int> speedDistribution(0, 2);
+    std::uniform_real_distribution<float> phaseDistribution(0.0f, XM_2PI);
 
     for (int i = 0; i < Clay_Max; ++i)
     {
@@ -293,147 +158,83 @@ void Clay::Initialize()
         rotate_[i] = XMFLOAT3(0.0f, 0.0f, 0.0f);
         scale_[i] = Init_Sca[i];
         Score_[i] = InitialScore[i];
-        OnDown_[i] = (i % 2) == 0;
         IsDead_[i] = false;
+        OnDown_[i] = false;
+
+        orbitType_[i] = static_cast<OrbitType>(orbitDistribution(randomEngine));
+        speedType_[i] = static_cast<SpeedType>(speedDistribution(randomEngine));
+        moveSpeed_[i] = SpeedValues[static_cast<int>(speedType_[i])];
+        curvePhase_[i] = phaseDistribution(randomEngine);
     }
 
     textClay_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
 //更新
-void Clay::Update()
-{
-    Move();
-
-    // 銃の回転の上限指定
-    {
-        /*
-        // クレー１
-        {
-            if (position_[0].x < Field_Left) position_[0].x = Field_Right; // 左から右
-            if (position_[0].x > Field_Right) position_[0].x = Field_Left; // 右から左
-        }
-
-        // クレー２
-        {
-            if (position_[1].x < Field_Left) position_[1].x = Field_Right; // 左から右
-            if (position_[1].x > Field_Right) position_[1].x = Field_Left; // 右から左
-            if (position_[1].y > Field_Up) {
-                OnDown_[1] = true; // 降下中
-                position_[1].y = Field_Up; // 上から下
-            }
-            if (position_[1].y < Field_Down) {
-                OnDown_[1] = false; // 上昇
-                position_[1].y = Field_Down; // 下から上
-            }
-        }
-
-        // クレー３
-        {
-            if (position_[2].x < Field_Left) position_[2].x = Field_Right; // 左から右
-            if (position_[2].x > Field_Right) position_[2].x = Field_Left; // 右から左
-            if (position_[2].y > Field_Up) {
-                OnDown_[2] = true; // 降下中
-                position_[2].y = Field_Up; // 上から下
-            }
-            if (position_[2].y < Field_Down) {
-                OnDown_[2] = false; // 上昇
-                position_[2].y = Field_Down; // 下から上
-            }
-        }
-        */
-
-        // デバック用クレー
-        {
-            /*
-            for (int i = 3; i < Clay_Max; i++)
-            {
-                if (position_[i].x < Field_Left) position_[i].x = Field_Right; // 左から右
-                if (position_[i].x > Field_Right) position_[i].x = Field_Left; // 右から左
-            }
-            */
-            /*
-            if (position_[3].x < Field_Left) position_[3].x = Field_Right; // 左から右
-            if (position_[3].x > Field_Right) position_[3].x = Field_Left; // 右から左
-
-            if (position_[4].x < Field_Left) position_[4].x = Field_Right; // 左から右
-            if (position_[4].x > Field_Right) position_[4].x = Field_Left; // 右から左
-
-            if (position_[5].x < Field_Left) position_[5].x = Field_Right; // 左から右
-            if (position_[5].x > Field_Right) position_[5].x = Field_Left; // 右から左
-
-            if (position_[6].x < Field_Left) position_[6].x = Field_Right; // 左から右
-            if (position_[6].x > Field_Right) position_[6].x = Field_Left; // 右から左
-
-            if (position_[7].x < Field_Left) position_[7].x = Field_Right; // 左から右
-            if (position_[7].x > Field_Right) position_[7].x = Field_Left; // 右から左
-
-            if (position_[8].x < Field_Left) position_[8].x = Field_Right; // 左から右
-            if (position_[8].x > Field_Right) position_[8].x = Field_Left; // 右から左
-
-            if (position_[9].x < Field_Left) position_[9].x = Field_Right; // 左から右
-            if (position_[9].x > Field_Right) position_[9].x = Field_Left; // 右から左
-            */
-        }
-
-    }
-}
+void Clay::Update(){ Move(); }
 
 void Clay::Move()
 {
-    // 画面内を横切る簡易飛行。個々の飛行物の速度を少しずつ変える。(仮)
+    // 各飛行物は初期化時に決まった軌道・速度を使って移動する。
     for (int i = 0; i < Clay_Max; ++i)
     {
-        if (IsDead_[i])
-            continue;
+        if (IsDead_[i]) continue;
 
-        const float direction = (i % 2 == 0) ? 1.0f : -1.0f;
-        position_[i].x += MoveSpeed[i] * direction;
-        rotate_[i].z += direction * 0.5f;
+        float direction = 1.0f;
+        switch (orbitType_[i])
+        {
+            case Right_Straight: // 右真直ぐ
+            {
+                position_[i].x += moveSpeed_[i] * direction;
+                rotate_[i].z += direction * 0.5f;
+                break;
+            }
+            case Left_Straight: // 左真直ぐ
+            {
+                position_[i].x += moveSpeed_[i] * -direction;
+                rotate_[i].z += direction * 0.5f;
+                break;
+            }
+            case Right_Curve:   // 右曲がり
+            {
+                position_[i].x += moveSpeed_[i] * direction;
+                rotate_[i].z += direction * 0.5f;
 
-        if (position_[i].x > 5.0f)
-            position_[i].x = -5.0f;
-        else if (position_[i].x < -5.0f)
-            position_[i].x = 5.0f;
+                // 上下落下の処理
+                if (OnDown_[i])
+                    position_[i].y -= 0.05f;
+                else
+                    position_[i].y += 0.05f;
+                break;
+            }
+            case Left_Curve:    // 左曲がり
+            {
+                position_[i].x += moveSpeed_[i] * -direction;
+                rotate_[i].z += direction * 0.5f;
+
+                // 上下落下の処理
+                if (OnDown_[i])
+                    position_[i].y -= 0.05f;
+                else
+                    position_[i].y += 0.05f;
+                break;
+            }
+        }
+
+        // 画面外へ出た飛行物は反対側から再登場
+        if (position_[i].x > Field_Right) position_[i].x = Field_Left;
+        if (position_[i].x < Field_Left) position_[i].x = Field_Right;
+
+        // 上限に達したら下へ、下限に達したら上へ
+        if (position_[i].y > Field_Up) {
+            OnDown_[i] = true; // 降下中
+            position_[i].y = Field_Up; // 上から下
+        }
+        if (position_[i].y < Field_Down) {
+            OnDown_[i] = false; // 上昇
+            position_[i].y = Field_Down; // 下から上
+        }
     }
-
-    /*
-    position_[Clay_A].x += 0.08f;
-    rotate_[Clay_A].x += 2.5f;
-    rotate_[Clay_A].y += 5.0f;
-
-    position_[Clay_B].x += 0.08f;
-    rotate_[Clay_B].x += 2.5f;
-    rotate_[Clay_B].y += 5.0f;
-
-    position_[Clay_C].x += 0.08f;
-    rotate_[Clay_C].x += 2.5f;
-    rotate_[Clay_C].y += 5.0f;
-
-    position_[Bottle_A].x -= 0.10f;
-    rotate_[Bottle_A].x -= 1.0f;
-    if (OnDown_[Bottle_A]) position_[Bottle_A].y -= 0.02f;
-    else position_[Bottle_A].y += 0.02f;
-
-    position_[Bottle_B].x -= 0.10f;
-    rotate_[Bottle_B].x -= 1.0f;
-    if (OnDown_[Bottle_B]) position_[Bottle_B].y -= 0.02f;
-    else position_[Bottle_B].y += 0.02f;
-
-    position_[Bomb].x += 0.15f;
-    if (OnDown_[Bomb]) position_[Bomb].y -= 0.08f;
-    else position_[Bomb].y += 0.08f;
-    */
-
-    /*
-    for (int i = 3; i < Clay_Max; i++)
-    {
-        position_[i].x += 0.08f;
-        rotate_[i].x += 2.5f;
-        rotate_[i].y += 5.0f;
-    }
-    */
-
 }
 
 //描画
@@ -477,82 +278,92 @@ void Clay::Release()
 {
 }
 
-/*
-void Clay::OnCollision(GameObject* pTarget)
-{
-    //弾に当たった
-    if (pTarget->GetObjectName() == "Bullet")
-    {
-        //自分を消す
-        KillMe();
-    }
-}
-*/
-
 int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
 {
-    //const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
-
-    //XMMATRIX view = CameraSet::GetViewMatrix();
-    //XMMATRIX proj = CameraSet::GetProjectionMatrix();
-
-    //ビュー行列を取得(前の遠藤エンジンから持ってきた)
-    //XMMATRIX GetViewMatrix();
-
-    //プロジェクション行列を取得(前の遠藤エンジンから持ってきた)
-    //XMMATRIX GetProjectionMatrix();
-
-    // 新エンジンに沿ってカメラを設定
+    // レティクルの座標はImageに渡している画面座標（-1～1）として扱う。
+    // クレー側は通常カメラのView * Projectionで同じNDC座標へ変換する。
     IVirtualCamera* camera = CameraSet::GetVirtualCamera(CameraSet::hNormalCamera);
     if (camera == nullptr)
         return -1;
 
     const XMMATRIX view = camera->GetViewMat();
     const XMMATRIX proj = camera->GetProjectionMat();
+    const XMMATRIX viewproj = view * proj;
 
-    //GetNormalCameraMatrix(&view, &proj);
+    // カメラの右方向・上方向をワールド空間で取得する。
+    // カメラが回転していても、画面上の幅・高さを正しく見積もるため。
+    const XMMATRIX inverseView = XMMatrixInverse(nullptr, view);
+    const XMVECTOR cameraRight = XMVector3Normalize(
+        XMVector3TransformNormal(XMVectorSet(1.0f, 0.0f, 0.0f, 0.0f), inverseView));
+    const XMVECTOR cameraUp = XMVector3Normalize(
+        XMVector3TransformNormal(XMVectorSet(0.0f, 1.0f, 0.0f, 0.0f), inverseView));
 
     //const float hitSize = 0.05f;
-    int   hit = -1;
-    float hitDepth = FLT_MAX;
+    int   hitIndex = -1;
+    float nearestDepth = FLT_MAX;
 
     for (int i = 0; i < Clay_Max; i++)
     {
         if (IsDead_[i]) continue;
 
-        // ワールド座標をビュー座標に変換
-        XMVECTOR world = XMVector3TransformCoord(XMLoadFloat3(&position_[i]), view);
-        float depth = XMVectorGetZ(world);
-        if (depth <= 0.01f) continue; // カメラの後ろは対象外
+        const XMVECTOR worldCenter = XMLoadFloat3(&position_[i]);
+        const XMVECTOR viewCenter = XMVector3TransformCoord(worldCenter, view);
+        const float depth = XMVectorGetZ(viewCenter);
+        if (depth <= 0.0f) continue;
 
-        // ビュー座標から画面座標に変換
-        XMVECTOR center = XMVector3TransformCoord(world, proj);
-        XMVECTOR edgeX = XMVector3TransformCoord(XMVectorAdd(world, XMVectorSet(HitRange, 0.0f, 0.0f, 0.0f)), proj);
-        XMVECTOR edgeY = XMVector3TransformCoord(XMVectorAdd(world, XMVectorSet(0.0f, HitRange, 0.0f, 0.0f)), proj);
+        const XMVECTOR projectedCenter =
+            XMVector3TransformCoord(worldCenter, viewproj);
 
-        float cx = XMVectorGetX(center);
-        float cy = XMVectorGetY(center);
-        float rx = fabsf(XMVectorGetX(edgeX) - cx);
-        float ry = fabsf(XMVectorGetY(edgeY) - cy);
+        XMFLOAT3 screenCenter;
+        XMStoreFloat3(&screenCenter, projectedCenter);
 
-        // 半径が0に近い場合の除算を防ぐ。
-        if (rx < 0.0001f || ry < 0.0001f)
-            continue;
+        // Direct3DのNDC奥行き範囲外にあるクレーは判定しない。
+        if (screenCenter.z < 0.0f || screenCenter.z > 1.0f) continue;
+
+        // モデルのスケールから当たり判定半径を求める。
+        // HitRange=5.0fなら、モデルスケールの半分を半径として扱う。
+        const float modelScale = (std::max)({
+            scale_[i].x, scale_[i].y, scale_[i].z
+        });
+        const float worldRadius = modelScale * 0.5f * (HitRange / 5.0f);
+        if (worldRadius <= 0.0f) continue;
+
+        const XMVECTOR rightEdge = XMVector3TransformCoord(
+           XMVectorAdd(worldCenter, XMVectorScale(cameraRight, worldRadius)),
+           viewproj);
+        const XMVECTOR upEdge = XMVector3TransformCoord(
+            XMVectorAdd(worldCenter, XMVectorScale(cameraUp, worldRadius)),
+            viewproj);
+
+        XMFLOAT3 screenRightEdge;
+        XMFLOAT3 screenUpEdge;
+        XMStoreFloat3(&screenRightEdge, rightEdge);
+        XMStoreFloat3(&screenUpEdge, upEdge);
+
+        const float radiusX = std::fabs(screenRightEdge.x - screenCenter.x);
+        const float radiusY = std::fabs(screenUpEdge.y - screenCenter.y);
+
+        // 極端に小さい値でのゼロ除算を防ぎ、わずかな余裕だけ加える。
+        constexpr float HitToleranceNdc = 0.005f;
+        const float safeRadiusX = (std::max)(radiusX + HitToleranceNdc, 0.0001f);
+        const float safeRadiusY = (std::max)(radiusY + HitToleranceNdc, 0.0001f);
 
         // レティクル中心の確認
-        float dx = (reticleNdc.x - cx) / rx;
-        float dy = (reticleNdc.y - cy) / ry;
-        if ((dx * dx + dy * dy) <= 1.0f)
+        const float dx = reticleNdc.x - screenCenter.x;
+        const float dy = reticleNdc.y - screenCenter.y;
+        const float normalizedDistance =
+            (dx * dx) / (safeRadiusX * safeRadiusX) +
+            (dy * dy) / (safeRadiusY * safeRadiusY);
+
+        // レティクルのY座標は反転させず、そのまま比較する。
+        // 反転側も許可すると、画面の反対側で誤命中するため。
+        if (normalizedDistance <= 1.0f && depth < nearestDepth)
         {
-            // 複数重なっていたら、カメラに近いものを優先的に破壊
-            if (depth < hitDepth)
-            {
-                hitDepth = depth;
-                hit = i;
-            }
+            nearestDepth = depth;
+            hitIndex = i;
         }
     }
-    return hit;
+    return hitIndex;
 }
 
 bool Clay::TryBreak(int player, const XMFLOAT2& reticleNdc)

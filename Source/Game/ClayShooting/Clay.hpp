@@ -106,6 +106,11 @@ private:
     bool OnDown_[Clay_Max]; // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
     bool IsDead_[Clay_Max]; // クレーの死亡しているかフラグ  ※ true：死亡 / false：生存
 
+    OrbitType orbitType_[Clay_Max]; // 個体ごとの飛行軌道
+    SpeedType speedType_[Clay_Max]; // 個体ごとの速度
+    float moveSpeed_[Clay_Max];     // 初期化時に速度タイプから決定
+    float curvePhase_[Clay_Max];    // 曲線軌道の位相
+
     // 当たり判定の大きさ
     const float HitRange;
 

@@ -199,7 +199,8 @@ void Reticle::Shoot(int player)
         || triggerNow && !triggerOld_[player])
     {
         // クレーとの当たり判定
-        Clay* pClay = static_cast<Clay*>(FindChildObject("Clay"));
+        GameObject* pObject = FindObject<Clay>("Clay");
+        Clay* pClay = static_cast<Clay*>(pObject);
         if (pClay != nullptr) {
             pClay->TryBreak(player,XMFLOAT2(position_[player].x, position_[player].y));
         }
