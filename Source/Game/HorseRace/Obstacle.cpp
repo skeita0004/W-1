@@ -31,8 +31,8 @@ void Obstacle::Draw()
 
     float horseZ = horse_->GetPosition().z;
 
-    // 馬から前後6000以上離れていたら描画しない
-    if (fabs(transform_.position.z - horseZ) > 6000.0f)
+    // 馬から前後5000以上離れていたら描画しない
+    if (fabs(transform_.position.z - horseZ) > 5000.0f)
         return;
 
     Model::SetTransform(hModel_, transform_);

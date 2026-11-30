@@ -54,21 +54,24 @@ void Stage::Update()
         if (obstacle == nullptr)
             continue;
 
-        if (fabs(obstacle->GetPosition().z - horseZ) > 3000.0f)
+        float distanceZ =
+            fabs(obstacle->GetPosition().z - horseZ);
+
+        // 馬から1500以上離れていたら判定しない
+        if (distanceZ > 1500.0f)
             continue;
 
         horse_->Collision(obstacle);
     }
 }
-
 void Stage::Draw()
 {
     float horseZ = horse_->GetPosition().z;
 
     for (const auto& pos : floors)
     {
-        // 馬から前後6000以上離れていたら描画しない
-        if (fabs(pos.z - horseZ) > 6000.0f)
+        // 馬から前後5500以上離れていたら描画しない
+        if (fabs(pos.z - horseZ) > 5500.0f)
             continue;
 
         transform_.position = pos;
