@@ -16,9 +16,12 @@ using namespace std;
 namespace
 {
     // 銃の初期値
-    const XMFLOAT3 Init_Pos[PLAYER_NUM] = {{-3.5f,-7.0f,-6.0f}, {3.8f,-7.0f,-6.0f}};
-    const XMFLOAT3 Init_Rot[PLAYER_NUM] = {{0.0f,-103.0f,-12.0f}, {0.0f,-77.0f,-12.0f}};
-    const XMFLOAT3 Init_Sca[PLAYER_NUM] = {{0.5f,0.5f,0.5f}, {0.5f,0.5f,0.5f}};
+    const XMFLOAT3 Init_Pos[PLAYER_NUM] // 位置
+        = {{-3.5f,-7.0f,-6.0f}, {3.8f,-7.0f,-6.0f}};
+    const XMFLOAT3 Init_Rot[PLAYER_NUM] // 回転
+        = {{0.0f,-103.0f,-12.0f}, {0.0f,-77.0f,-12.0f}};
+    const XMFLOAT3 Init_Sca[PLAYER_NUM] // 拡大率
+        = {{0.5f,0.5f,0.5f}, {0.5f,0.5f,0.5f}};
 
     // 回転の範囲
     const float Rot_Y_Left_Limit  = -124.0f; // 左へ向ける限界

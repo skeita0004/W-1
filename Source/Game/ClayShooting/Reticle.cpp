@@ -24,11 +24,11 @@ namespace
 
     // レティクルの初期値
     const XMFLOAT3 Init_Pos[PLAYER_NUM] // 位置
-        = {{-0.3f,0.0f,0.0f}, {0.3f,0.0f,0.0f}};
+        = {{-0.3f,0.0f,0.0f},{0.3f,0.0f,0.0f}};
     const XMFLOAT3 Init_Rot[PLAYER_NUM] // 回転
-        = {{0.0f,0.0f,0.0f}, {0.0f,0.0f,0.0f}};
+        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
     const XMFLOAT3 Init_Sca[PLAYER_NUM] // 拡大率
-        = {{0.2f,0.2f,0.0f}, {0.2f,0.2f,0.0f}};
+        = {{0.2f,0.2f,0.0f},{0.2f,0.2f,0.0f}};
 
     // レティクルの移動速度
     const float Speed = 0.02f;
@@ -104,11 +104,12 @@ void Reticle::Update()
 // 描画
 void Reticle::Draw()
 {
-    //transform_.position = {Init_Pos[PLAYER_NUM]};  // 位置
-    //transform_.scale    = {Init_Sca[PLAYER_NUM]};  // 拡大率
-
     // レティクル表示
     for (int i = 0; i < PLAYER_NUM; i++) {
+        transform_.position = position_[i];  // 位置
+        transform_.rotate   = rotate_[i];    // 位置
+        transform_.scale    = scale_[i];     // 拡大率
+
         Image::SetTransform(hImage_[i], transform_);
         Image::Draw(hImage_[i]);
     }

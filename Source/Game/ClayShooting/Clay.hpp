@@ -33,12 +33,24 @@ public:
 
     // 発砲時、レティクルが重なっているクレーがあれば壊す
     bool TryBreak(int player, const XMFLOAT2& reticleNdc);
-    bool TryBreak_1P(const XMFLOAT2& reticleNdc) { return TryBreak(Config::PLAYER_1, reticleNdc); }
-    bool TryBreak_2P(const XMFLOAT2& reticleNdc) { return TryBreak(Config::PLAYER_2, reticleNdc); }
+    bool TryBreak_1P(const XMFLOAT2& reticleNdc)
+    {
+        return TryBreak(Config::PLAYER_1, reticleNdc);
+    }
+    bool TryBreak_2P(const XMFLOAT2& reticleNdc)
+    {
+        return TryBreak(Config::PLAYER_2, reticleNdc);
+    }
 
     // 合計スコアを取得
-    static int GetTotalScore_1P() { return TotalScore_[Config::PLAYER_1]; }
-    static int GetTotalScore_2P() { return TotalScore_[Config::PLAYER_2]; }
+    static int GetTotalScore_1P()
+    {
+        return TotalScore_[Config::PLAYER_1];
+    }
+    static int GetTotalScore_2P()
+    {
+        return TotalScore_[Config::PLAYER_2];
+    }
 
     // 合計スコアをリセット
     static void ScoreReset()

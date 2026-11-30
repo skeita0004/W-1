@@ -57,7 +57,7 @@ namespace
     };
     */
     // クレーの初期値（仮）
-    const XMFLOAT3 Init_Pos[6] 
+    const XMFLOAT3 Init_Pos[6]
         = {{0.0f,3.0f,1.0f},{0.8f,1.0f,0.0f},{-0.4f,0.0f,0.2f},
            {0.2f,2.0f,0.0f},{-0.2f,0.0f,0.2f},
            {0.4f,1.0f,-1.0f}};
@@ -71,24 +71,24 @@ namespace
            {0.2f,0.2f,0.2f}};
 
     // 移動範囲
-    const float Field_Left  = -12.0f;  // これより左へ行くと右端へ戻る
+    const float Field_Left = -12.0f;  // これより左へ行くと右端へ戻る
     const float Field_Right = 12.0f;   // これより右へ行くと左端へ戻る
-    const float Field_Up    = 2.5f;    // 上限（ここで下降に切り替え）
-    const float Field_Down  = -2.5f;   // 下限（ここで上昇に切り替え）
+    const float Field_Up = 2.5f;    // 上限（ここで下降に切り替え）
+    const float Field_Down = -2.5f;   // 下限（ここで上昇に切り替え）
 }
 
 //コンストラクタ
 Clay::Clay(GameObject* parent)
     :GameObject(parent, "Clay"),
-    position_ {{ 0.0f,0.0f,0.0f }}, // 位置
-    rotate_   {{ 0.0f,0.0f,0.0f }}, // 回転
-    scale_    {{ 0.0f,0.0f,0.0f }}, // 拡大率
-    HitRange  {(0.5f)}, // 当たり判定の大きさ
-    hModel_   {(-1)},   // モデル番号
-    hSound_   {(-1)},   // サウンド読み込み
-    OnDown_   {true},   // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
-    IsDead_   {false},  // クレーの死亡しているかフラグ  ※ true：死亡 / false：生存
-    Score_    {(15,15,15,25,25,-50, 0)}  // 各種スコア
+    position_{{ 0.0f,0.0f,0.0f }}, // 位置
+    rotate_{{ 0.0f,0.0f,0.0f }}, // 回転
+    scale_{{ 0.0f,0.0f,0.0f }}, // 拡大率
+    HitRange{(0.5f)}, // 当たり判定の大きさ
+    hModel_{(-1)},   // モデル番号
+    hSound_{(-1)},   // サウンド読み込み
+    OnDown_{true},   // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
+    IsDead_{false},  // クレーの死亡しているかフラグ  ※ true：死亡 / false：生存
+    Score_{(15,15,15,25,25,-50, 0)}  // 各種スコア
 {
 }
 
@@ -106,17 +106,17 @@ void Clay::Initialize()
     // モデルデータのロード
     {
         /*
-        hModel_[Clay_A]   
+        hModel_[Clay_A]
             = Model::Load("Model/ClayShooting/Dish00.fbx");
-        hModel_[Clay_B]   
+        hModel_[Clay_B]
             = Model::Load("Model/ClayShooting/Dish00.fbx");
-        hModel_[Clay_C]   
+        hModel_[Clay_C]
             = Model::Load("Model/ClayShooting/Dish00.fbx");
-        hModel_[Bottle_A] 
+        hModel_[Bottle_A]
             = Model::Load("Model/ClayShooting/bin_mock.fbx");
-        hModel_[Bottle_B] 
+        hModel_[Bottle_B]
             = Model::Load("Model/ClayShooting/bin_mock.fbx");
-        hModel_[Bomb]     
+        hModel_[Bomb]
             = Model::Load("Model/ClayShooting/Bomb00.fbx");
 
         assert(hModel_[Clay_A] >= 0);
@@ -171,7 +171,7 @@ void Clay::Initialize()
     {
 
     }
-    
+
     // 一応あると楽だからここに
     // === 位置のメモ ===
     // (float)(rand() % 10 - 5)
@@ -195,7 +195,7 @@ void Clay::Initialize()
     scale_[2] = { 0.2f, 0.2f, 0.2f }; // 拡大率
     Score_[2] = 50; // スコア
     */
-    
+
     // デバック用
     {
         /*
@@ -440,7 +440,7 @@ int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
 
     //XMMATRIX view = CameraSet::GetViewMatrix();
     //XMMATRIX proj = CameraSet::GetProjectionMatrix();
-    
+
     //ビュー行列を取得(前の遠藤エンジンから持ってきた)
     //XMMATRIX GetViewMatrix();
 
@@ -476,9 +476,11 @@ int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
         // レティクル中心の確認
         float dx = (reticleNdc.x - cx) / rx;
         float dy = (reticleNdc.y - cy) / ry;
-        if ((dx * dx + dy * dy) <= 1.0f) {
+        if ((dx * dx + dy * dy) <= 1.0f)
+        {
             // 複数重なっていたら、カメラに近いものを優先的に破壊
-            if (depth < hitDepth) {
+            if (depth < hitDepth)
+            {
                 hitDepth = depth;
                 hit = i;
             }
@@ -501,7 +503,8 @@ bool Clay::TryBreak(int player, const XMFLOAT2& reticleNdc)
     TotalScore_[player] += Score_[hit];
 
     // 全部壊れたら自分を消す
-    if (AllBroken()) {
+    if (AllBroken())
+    {
         Audio::Play(hSound_[hit]);
         KillMe();
     }

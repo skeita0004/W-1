@@ -37,7 +37,7 @@ namespace
 // コンストラクタ
 ClayGameScene::ClayGameScene(GameObject * parent)
     : GameObject(parent, "ClayGameScene"),
-    position_{{ 0.0f,0.0f,0.0f }}, // 位置
+    position_{{ 0.0f,-1.0f,0.0f }}, // 位置
     rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
     scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率
     hModel_  {(-1)}, // モデル読み込み
@@ -102,8 +102,8 @@ void ClayGameScene::Draw()
     // 地面設置
     transform_.position = {Init_Pos[Ground]};  // 位置
     transform_.scale    = {Init_Sca[Ground]};  // 拡大率
-    Model::SetTransform(hModel_[Ground], transform_);
-    Renderer::Draw(hModel_[Ground]);
+    //Model::SetTransform(hModel_[Ground], transform_);
+    //Renderer::Draw(hModel_[Ground]);
 
 
     // text_.Draw(32, 32, "Yes!TakasuClinic");

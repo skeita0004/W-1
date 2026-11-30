@@ -23,11 +23,11 @@ namespace
 
     // UIの初期値(一応あると楽だからここに)
     const XMFLOAT3 Init_Pos[4] // 位置
-        = {{-0.92f,-0.75f,0.0f}, {0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f}, {0.6f,0.85f,0.0f}};
+        = {{-0.92f,-0.75f,0.0f},{0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f},{0.6f,0.85f,0.0f}};
     const XMFLOAT3 Init_Rot[4] // 回転
-        = {{0.0f,0.0f,0.0f}, {0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}, {0.0f,0.0f,0.0f}};
+        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
     const XMFLOAT3 Init_Sca[4] // 拡大率
-        = {{0.3f,0.3f,0.0f}, {0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f}, {0.7f,0.4f,0.0f}}; 
+        = {{0.3f,0.3f,0.0f},{0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f},{0.7f,0.4f,0.0f}};
 }
 
 // コンストラクタ
@@ -38,7 +38,7 @@ UI::UI(GameObject* parent)
     scale_     {{ 0.0f,0.0f,0.0f }}, // 拡大率
     hImage_    {(-1)},   // 画像読み込み
     hSound_    {(-1)},   // サウンド読み込み
-    Bullet_num {{999}},  // 弾の弾数
+    Bullet_num {{999},{999}},  // 弾の弾数
     Game_Timer (31.0f)   // 試合時間
 {
 }
@@ -144,13 +144,13 @@ void UI::Draw()
     {
         // 1P
         {
-            //transform_.position = {Init_Pos[Bullet_UI1p]};  // 位置
-            //transform_.scale    = {Init_Sca[Bullet_UI1p]};  // 拡大率
+            transform_.position = {Init_Pos[Bullet_UI1p]};  // 位置
+            transform_.scale    = {Init_Sca[Bullet_UI1p]};  // 拡大率
             Image::SetTransform(hImage_[Bullet_UI1p], transform_);
             Image::Draw(hImage_[Bullet_UI1p]);
 
-            //transform_.position = {Init_Pos[Board_1p]};  // 位置
-            //transform_.scale    = {Init_Sca[Board_1p]};  // 拡大率
+            transform_.position = {Init_Pos[Board_1p]};  // 位置
+            transform_.scale    = {Init_Sca[Board_1p]};  // 拡大率
             Image::SetTransform(hImage_[Board_1p], transform_);
             Image::Draw(hImage_[Board_1p]);
 
@@ -163,13 +163,13 @@ void UI::Draw()
 
         // 2P
         {
-            //transform_.position = {Init_Pos[Bullet_UI2p]};  // 位置
-            //transform_.scale = {Init_Sca[Bullet_UI2p]};     // 拡大率
+            transform_.position = {Init_Pos[Bullet_UI2p]};  // 位置
+            transform_.scale = {Init_Sca[Bullet_UI2p]};     // 拡大率
             Image::SetTransform(hImage_[Bullet_UI2p], transform_);
             Image::Draw(hImage_[Bullet_UI2p]);
 
-            //transform_.position = {Init_Pos[Board_2p]};  // 位置
-            //transform_.scale = {Init_Sca[Board_2p]};     // 拡大率
+            transform_.position = {Init_Pos[Board_2p]};  // 位置
+            transform_.scale = {Init_Sca[Board_2p]};     // 拡大率
             Image::SetTransform(hImage_[Board_2p], transform_);
             Image::Draw(hImage_[Board_2p]);
 
