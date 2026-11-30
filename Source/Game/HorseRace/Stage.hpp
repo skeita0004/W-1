@@ -17,6 +17,7 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+
 private:
 	int hModel_;
 
@@ -27,10 +28,16 @@ private:
 
 	std::vector<XMFLOAT3> floors;
 
-	Horse* horse;
+	Horse* horse_;
 
 	std::vector<Obstacle*> obs;
 
-	void LoadStageCsv();
+    // 二次元配列の縦横
+    static const int columns = 24;
+    static const int rows = 10;
+	int obstacleMap[columns][rows];
+
+	
 	void CreateObstacleMap();
+    void CreateObstacles();
 };

@@ -16,12 +16,14 @@ Stage::Stage(GameObject* parent)
 
 void Stage::Initialize()
 {
+    srand((unsigned int)time(nullptr));
+
 	hModel_ = Model::Load("Model/HorseRace/floor.fbx");
 	//assert(hModel_ >= 0);
 	transform_.position = XMFLOAT3(0, 0, 0);
 	transform_.scale = XMFLOAT3(2, 1, 2);
 
-	horse = Instantiate<Horse>(GetParent());
+	horse_ = Instantiate<Horse>(GetParent());
 
     for (int z = 0; z < lengthCount_; z++)
     {
@@ -36,27 +38,36 @@ void Stage::Initialize()
         }
     }
 
-    LoadStageCsv();
+   
+
+    CreateObstacleMap();
+    CreateObstacles();
+
 }
 
 void Stage::Update()
 {
+    float horseZ = horse_->GetPosition().z;
+
     for (auto& obstacle : obs)
     {
-        if (obstacle != nullptr)
-        {
-            horse->Collision(obstacle);
-        }
+        if (obstacle == nullptr)
+            continue;
+
+        if (fabs(obstacle->GetPosition().z - horseZ) > 3000.0f)
+            continue;
+
+        horse_->Collision(obstacle);
     }
 }
 
 void Stage::Draw()
 {
-    float horseZ = horse->GetPosition().z;
+    float horseZ = horse_->GetPosition().z;
 
     for (const auto& pos : floors)
     {
-        // 馬から前後3000以上離れていたら描画しない
+        // 馬から前後6000以上離れていたら描画しない
         if (fabs(pos.z - horseZ) > 6000.0f)
             continue;
 
@@ -72,68 +83,6 @@ void Stage::Release()
 {
 }
 
-void Stage::LoadStageCsv()
-{
-    CsvReader csv("Data/Stage.csv");
-
-    const float xPositions[4] =
-    {
-        -300.0f,
-        -100.0f,
-         100.0f,
-         300.0f
-    };
-
-    for (int i = 0; i < 15; i++)
-    {
-		static const int numColumns = 4;
-        for (int j = 0; j < numColumns; j++)
-        {
-            int type = csv.GetInt(i, j);
-
-            if (type == 0)
-                continue;
-
-            Obstacle* obstacle = nullptr;
-
-            switch (type)
-            {
-            case 1:
-                obstacle = Instantiate<Fence>(GetParent());
-                break;
-
-            case 2:
-                obstacle = Instantiate<Rock>(GetParent());
-                break;
-
-            case 3:
-                obstacle = Instantiate<cactus1>(GetParent());
-                break;
-
-            case 4:
-                obstacle = Instantiate<cactus2>(GetParent());
-                break;
-
-            case 5:
-                //obstacle = Instantiate<Tumbleweed>(GetParent());
-                break;
-
-            default:
-                break;
-            }
-
-            if (obstacle != nullptr)
-            {
-                float x = xPositions[j];
-                float z = (i + 1) * 1500.0f;
-
-                obstacle->SetPosition(XMFLOAT3(x, 0, z));
-
-                obs.push_back(obstacle);
-            }
-        }
-    }
-}
 
 void Stage::CreateObstacleMap()
 {
@@ -158,6 +107,63 @@ void Stage::CreateObstacleMap()
             } while (obstacleMap[z][x] == 0);
 
             obstacleMap[z][x] = 0;
+        }
+    }
+}
+
+void Stage::CreateObstacles()
+{
+    const float startX = -900.0f;
+    const float startZ = 1000.0f;
+
+    const float spaceX = 200.0f;
+    const float spaceZ = 1000.0f;
+
+    for (int z = 0; z < 24; z++)
+    {
+        for (int x = 0; x < 10; x++)
+        {
+            float posX = startX + x * spaceX;
+            float posZ = startZ + z * spaceZ;
+
+            switch (obstacleMap[z][x])
+            {
+                case 0:
+                    // 何も生成しない
+                    break;
+
+                case 1:
+                {
+                    auto obj = Instantiate<Fence>(GetParent());
+                    obj->SetHorse(horse_);
+                    obj->SetPosition({posX, 0.0f, posZ});
+                    break;
+                }
+
+                case 2:
+                {
+                    auto obj = Instantiate<Rock>(GetParent());
+                    obj->SetHorse(horse_);
+                    obj->SetPosition({posX, 0.0f, posZ});
+                    break;
+                }
+
+                case 3:
+                {
+                    auto obj = Instantiate<cactus1>(GetParent());
+                    obj->SetHorse(horse_);
+                    obj->SetPosition({posX, 0.0f, posZ});
+                    break;
+                }
+
+                case 4:
+                {
+                    auto obj = Instantiate<cactus2>(GetParent());
+                    obj->SetHorse(horse_);
+                    obj->SetPosition({posX, 0.0f, posZ});
+                    break;
+                }
+            }
         }
     }
 }

@@ -51,9 +51,9 @@ void Horse::Update()
 		{
 			transform_.position.x = -1000.0f;
 		}
-		else if (transform_.position.x > 400.0f)
+		else if (transform_.position.x > 1000.0f)
 		{
-			transform_.position.x = 400.0f;
+			transform_.position.x = 1000.0f;
 		}
 		if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_LEFT) || Input::IsKey(DIK_LEFT))
 		{

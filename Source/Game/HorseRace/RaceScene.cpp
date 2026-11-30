@@ -27,7 +27,7 @@ void RaceScene::Initialize()
 
 void RaceScene::Update()
 {
-	Audio::Play(hBgm_);
+	//Audio::Play(hBgm_);
 	
 	if (horse == nullptr)
 		return;

@@ -8,18 +8,37 @@ Obstacle::Obstacle(GameObject* parent, const char* name)
 
 void Obstacle::Initialize()
 {
+    GameObject* root = GetRootJob();
+
+    GameObject* obj = root->FindChildObject("Horse");
+
+    if (obj == nullptr)
+    {
+        obj = root->GetParent()->FindChildObject("Horse");
+    }
+
+    horse_ = dynamic_cast<Horse*>(obj);
 }
 
 void Obstacle::Update()
-{
+{    
 }
 
 void Obstacle::Draw()
 {
-	Model::SetTransform(hModel_, transform_);
-	Renderer::Draw(hModel_);
+    if (horse_ == nullptr)
+        return;
 
-	CollisionDraw();
+    float horseZ = horse_->GetPosition().z;
+
+    // 馬から前後6000以上離れていたら描画しない
+    if (fabs(transform_.position.z - horseZ) > 6000.0f)
+        return;
+
+    Model::SetTransform(hModel_, transform_);
+    Renderer::Draw(hModel_);
+
+	//CollisionDraw();
 }
 
 void Obstacle::Release()

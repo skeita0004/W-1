@@ -16,6 +16,11 @@ public:
 	void Release() override;
 
 	void SetPosition(XMFLOAT3 pos);
+
+	void SetHorse(Horse* horse)
+	{
+		horse_ = horse;
+	}
 protected:
 	void SetBoxCollider(XMFLOAT3 center, XMFLOAT3 size);
 
