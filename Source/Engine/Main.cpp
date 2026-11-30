@@ -274,7 +274,7 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
         PostQuitMessage(0);
         return 0;
 
-        //ウィンドウサイズ変更ズレ対応＜＜
+        //ウィンドウサイズ変更ズレ対応<<
     case WM_SIZE:
         if (wParam != SIZE_MINIMIZED)
         {

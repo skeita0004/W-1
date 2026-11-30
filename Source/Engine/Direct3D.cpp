@@ -785,10 +785,10 @@ namespace Direct3D
         pContext_->ClearDepthStencilView(pDepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);	
     }
 
-    //ウィンドウサイズ変更処理
+    //ウィンドウサイズ変更処理<<
     void Resize(int width, int height)
     {
-        //ガード
+        //何か準備できてないものがあったら諦める
         if (pContext_ == nullptr || pSwapChain_ == nullptr)
             return;
 
