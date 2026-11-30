@@ -198,6 +198,9 @@ void UI::Draw()
     // スコア表示
     {
         char str[str_num];
+        const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
+        const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
+
         sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
         textScore_.Draw(120, 20, str);
 

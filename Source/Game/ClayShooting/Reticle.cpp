@@ -31,7 +31,7 @@ namespace
         = {{0.2f,0.2f,0.0f},{0.2f,0.2f,0.0f}};
 
     // レティクルの移動速度
-    const float Speed = 0.02f;
+    const float Speed = 0.02f * 1.5f;
 
     // 移動範囲
     const float Limit_X_Left  =  -0.9f; // 画面左端に行くと止まる

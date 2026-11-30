@@ -59,7 +59,7 @@ public:
     }
 
     // クレーの最大数
-    static const int Clay_Max = 10;
+    static constexpr int Clay_Max = 6;
 
 private:
     // 飛行物のモデルタイプ
@@ -101,8 +101,8 @@ private:
 
     int hModel_[ClayType_Max];  // モデル番号
     int hSound_[ClayType_Max];  // サウンド読み込み
-    int Score_[ClayType_Max];   // 各クレーごとにスコア
 
+    int Score_[Clay_Max];   // 各クレーごとにスコア
     bool OnDown_[Clay_Max]; // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
     bool IsDead_[Clay_Max]; // クレーの死亡しているかフラグ  ※ true：死亡 / false：生存
 

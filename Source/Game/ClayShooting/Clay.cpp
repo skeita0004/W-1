@@ -1,8 +1,9 @@
 ﻿// Engine
 #include "Input.hpp"
 #include "Model.hpp"
+#include "Renderer.hpp"
 #include "Audio.hpp"
-#include "SceneManager.hpp"
+//#include "SceneManager.hpp"
 #include "CameraSet.hpp"
 
 // Game
@@ -22,6 +23,7 @@ namespace
 {
     // ====== これがないとリンカーエラー吐く（AI）==========
     // ※ 画面のアスペクト比に合わせて変更すること
+    /*
     const float CAM_ASPECT = 16.0f / 9.0f;
 
     // 通常カメラのビュー・プロジェクション行列を作る
@@ -42,11 +44,12 @@ namespace
         *pProj = XMMatrixPerspectiveFovLH(XMConvertToRadians(120.0f),
                                           CAM_ASPECT, 0.1f, 1000.0f);
     }
+    */
     // =====================================================
 
     // クレーの初期値
-    const float CLAY_SCALE = 0.2f;   // 拡大率（XYZ共通）
-    const int   CLAY_SCORE = 50;     // 1枚あたりのスコア
+    //const float CLAY_SCALE = 0.2f;   // 拡大率（XYZ共通）
+    //const int   CLAY_SCORE = 50;     // 1枚あたりのスコア
 
     // クレー0～2の初期位置
     /*
@@ -57,18 +60,25 @@ namespace
     };
     */
     // クレーの初期値（仮）
-    const XMFLOAT3 Init_Pos[6]
+    const XMFLOAT3 Init_Pos[Clay::Clay_Max]
         = {{0.0f,3.0f,1.0f},{0.8f,1.0f,0.0f},{-0.4f,0.0f,0.2f},
            {0.2f,2.0f,0.0f},{-0.2f,0.0f,0.2f},
            {0.4f,1.0f,-1.0f}};
-    const XMFLOAT3 Init_Rot[6]
+    const XMFLOAT3 Init_Rot[Clay::Clay_Max]
         = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},
            {0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},
            {0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[6]
+    const XMFLOAT3 Init_Sca[Clay::Clay_Max]
         = {{0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},
            {0.2f,0.2f,0.2f},{0.2f,0.2f,0.2f},
            {0.2f,0.2f,0.2f}};
+
+    const int InitialScore[Clay::Clay_Max] // 各スコア
+        = {15, 15, 15, 25, 25, -50};
+    constexpr float MoveSpeed[Clay::Clay_Max] // 流れるスピード
+        = {0.035f, 0.045f, 0.030f, 0.040f, 0.050f, 0.025f};
+    constexpr float HitRadius // 初期の当たり判定
+        = 0.55f;
 
     // 移動範囲
     const float Field_Left = -12.0f;  // これより左へ行くと右端へ戻る
@@ -83,19 +93,25 @@ Clay::Clay(GameObject* parent)
     position_{{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_{{ 0.0f,0.0f,0.0f }}, // 回転
     scale_{{ 0.0f,0.0f,0.0f }}, // 拡大率
-    HitRange{(0.5f)}, // 当たり判定の大きさ
+    HitRange{(HitRadius)}, // 当たり判定の大きさ
     hModel_{(-1)},   // モデル番号
     hSound_{(-1)},   // サウンド読み込み
     OnDown_{true},   // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
     IsDead_{false},  // クレーの死亡しているかフラグ  ※ true：死亡 / false：生存
     Score_{(15,15,15,25,25,-50, 0)}  // 各種スコア
 {
+    for (int i = 0; i < ClayType_Max; ++i)
+    {
+        hModel_[i] = -1;
+        hSound_[i] = -1;
+    }
 }
 
 //デストラクタ
-Clay::~Clay()
-{
-}
+//Clay::~Clay()
+//{
+//}
+Clay::~Clay() = default;
 
 //初期化
 void Clay::Initialize()
@@ -134,6 +150,27 @@ void Clay::Initialize()
             assert(hModel_[i] >= 0);
         }
         */
+
+        // 新エンジン用
+        {
+            const char* modelPaths[ClayType_Max] =
+            {
+                "Model/ClayShooting/Dish00.fbx",
+                "Model/ClayShooting/Dish00.fbx",
+                "Model/ClayShooting/Dish00.fbx",
+                "Model/ClayShooting/bin_mock.fbx",
+                "Model/ClayShooting/bin_mock.fbx",
+                "Model/ClayShooting/bin_mock.fbx" // Bombも暫定的に安全確認済みモデルを使用
+            };
+
+            for (int i = 0; i < ClayType_Max; ++i)
+            {
+                hModel_[i] = Model::Load(modelPaths[i]);
+                assert(hModel_[i] >= 0);
+                if (hModel_[i] < 0)
+                    return;
+            }
+        }
     }
 
     // サウンドデータのロード
@@ -250,6 +287,16 @@ void Clay::Initialize()
     //SphereCollider* collision = new SphereCollider(XMFLOAT3(0.0f, 0.1f, 0.0f), 0.8f);
     //AddCollider(collision);
 
+    for (int i = 0; i < Clay_Max; ++i)
+    {
+        position_[i] = Init_Pos[i];
+        rotate_[i] = XMFLOAT3(0.0f, 0.0f, 0.0f);
+        scale_[i] = Init_Sca[i];
+        Score_[i] = InitialScore[i];
+        OnDown_[i] = (i % 2) == 0;
+        IsDead_[i] = false;
+    }
+
     textClay_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
@@ -334,6 +381,21 @@ void Clay::Update()
 
 void Clay::Move()
 {
+    // 画面内を横切る簡易飛行。個々の飛行物の速度を少しずつ変える。(仮)
+    for (int i = 0; i < Clay_Max; ++i)
+    {
+        if (IsDead_[i])
+            continue;
+
+        const float direction = (i % 2 == 0) ? 1.0f : -1.0f;
+        position_[i].x += MoveSpeed[i] * direction;
+        rotate_[i].z += direction * 0.5f;
+
+        if (position_[i].x > 5.0f)
+            position_[i].x = -5.0f;
+        else if (position_[i].x < -5.0f)
+            position_[i].x = 5.0f;
+    }
 
     /*
     position_[Clay_A].x += 0.08f;
@@ -377,18 +439,21 @@ void Clay::Move()
 //描画
 void Clay::Draw()
 {
-    /*
     // クレー表示
     for (int i = 0; i < ClayType_Max; i++)
     {
         // 各クレーが破壊されていなければ描画
         if (IsDead_[i]) continue;
+
+        const int modelType = i; // 6体を6種類のモデル枠に対応
+        if (hModel_[modelType] < 0) continue;
+
         transform_.position = position_[i]; // 位置
         transform_.rotate = rotate_[i];   // 回転
         transform_.scale = scale_[i];    // 拡大率
 
-        Model::SetTransform(hModel_[i], transform_);
-        Renderer::Draw(hModel_[i]);
+        Model::SetTransform(hModel_[modelType], transform_);
+        Renderer::Draw(hModel_[modelType]);
     }
 
     // ImGui (デバック用)
@@ -406,7 +471,6 @@ void Clay::Draw()
         //ImGui::InputFloat("pos.Z3", &position_[2].z);
         //ImGui::End();
     }
-    */
 }
 
 void Clay::Release()
@@ -425,15 +489,6 @@ void Clay::OnCollision(GameObject* pTarget)
 }
 */
 
-bool Clay::AllBroken() const
-{
-    for (int i = 0; i < Clay_Max; i++)
-    {
-        if (!IsDead_[i]) return false;
-    }
-    return true;
-}
-
 int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
 {
     //const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
@@ -447,8 +502,15 @@ int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
     //プロジェクション行列を取得(前の遠藤エンジンから持ってきた)
     //XMMATRIX GetProjectionMatrix();
 
-    XMMATRIX view, proj;
-    GetNormalCameraMatrix(&view, &proj);
+    // 新エンジンに沿ってカメラを設定
+    IVirtualCamera* camera = CameraSet::GetVirtualCamera(CameraSet::hNormalCamera);
+    if (camera == nullptr)
+        return -1;
+
+    const XMMATRIX view = camera->GetViewMat();
+    const XMMATRIX proj = camera->GetProjectionMat();
+
+    //GetNormalCameraMatrix(&view, &proj);
 
     //const float hitSize = 0.05f;
     int   hit = -1;
@@ -472,6 +534,10 @@ int Clay::FindOverlap(const XMFLOAT2& reticleNdc) const
         float cy = XMVectorGetY(center);
         float rx = fabsf(XMVectorGetX(edgeX) - cx);
         float ry = fabsf(XMVectorGetY(edgeY) - cy);
+
+        // 半径が0に近い場合の除算を防ぐ。
+        if (rx < 0.0001f || ry < 0.0001f)
+            continue;
 
         // レティクル中心の確認
         float dx = (reticleNdc.x - cx) / rx;
@@ -502,12 +568,22 @@ bool Clay::TryBreak(int player, const XMFLOAT2& reticleNdc)
     // 合計スコアに加算
     TotalScore_[player] += Score_[hit];
 
+    // 壊れたら音を出す
+    if (hSound_[hit] >= 0)
+        Audio::Play(hSound_[hit]);
+
     // 全部壊れたら自分を消す
     if (AllBroken())
-    {
-        Audio::Play(hSound_[hit]);
         KillMe();
-    }
 
+    return true;
+}
+
+bool Clay::AllBroken() const
+{
+    for (int i = 0; i < Clay_Max; i++)
+    {
+        if (!IsDead_[i]) return false;
+    }
     return true;
 }

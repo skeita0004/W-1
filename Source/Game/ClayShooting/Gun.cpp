@@ -1,6 +1,7 @@
 ﻿// Engine
 #include "Input.hpp"
 #include "Model.hpp"
+#include "Renderer.hpp"
 
 // Game
 #include "Gun.hpp"
@@ -17,11 +18,11 @@ namespace
 {
     // 銃の初期値
     const XMFLOAT3 Init_Pos[PLAYER_NUM] // 位置
-        = {{-3.5f,-7.0f,-6.0f}, {3.8f,-7.0f,-6.0f}};
+        = {{-3.5f,-7.8f,-8.5f}, {3.8f,-7.8f,-8.5f}};
     const XMFLOAT3 Init_Rot[PLAYER_NUM] // 回転
-        = {{0.0f,-103.0f,-12.0f}, {0.0f,-77.0f,-12.0f}};
+        = {{0.0f,-103.0f,-12.0f},{0.0f,-77.0f,-12.0f}};
     const XMFLOAT3 Init_Sca[PLAYER_NUM] // 拡大率
-        = {{0.5f,0.5f,0.5f}, {0.5f,0.5f,0.5f}};
+        = {{0.5f,0.5f,0.5f},{0.5f,0.5f,0.5f}};
 
     // 回転の範囲
     const float Rot_Y_Left_Limit  = -124.0f; // 左へ向ける限界
@@ -30,8 +31,8 @@ namespace
     const float Rot_Z_Down_Limit  =  -24.0f; // 下へ向ける限界
 
     // 回転速度
-    const float Rot_Z_Speed = 0.5f; // 上下
-    const float Rot_Y_Speed = 0.7f; // 左右
+    const float Rot_Z_Speed = 0.5f * 1.5f; // 上下
+    const float Rot_Y_Speed = 0.7f * 1.5f; // 左右
 }
 
 // コンストラクタ
