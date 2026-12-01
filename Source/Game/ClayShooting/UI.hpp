@@ -65,4 +65,12 @@ private:
     // クレーのポインタを参照
     Clay* sc = nullptr;
 
+    // バイブ用
+    XINPUT_VIBRATION vibration;
+
+    // 振動時間管理
+    float VibrationTimer_[Config::PLAYER_NUM] = {0.0f, 0.0f};
+
+    // 振動させる時間（秒）
+    static constexpr float VIBRATION_TIME = 0.2f;
 };

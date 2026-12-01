@@ -17,34 +17,8 @@
 using namespace DirectX;
 using namespace Config;
 
-// ↓こいつがないと文字が表示されない
 namespace
 {
-    // PlaySceneなどで既にロード済みのフォント(Rye-Regular)を探す
-    // 見つからなければImGuiのデフォルトフォントを返す
-    ImFont* FindLoadedFont()
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        for (int i = 0; i < io.Fonts->Fonts.Size; i++)
-        {
-            ImFont* f = io.Fonts->Fonts[i];
-            const char* name = f->GetDebugName();
-            if (name && strstr(name, "Rye-Regular"))
-            {
-                return f;
-            }
-        }
-        return ImGui::GetFont();
-    }
-
-    // 文字を描画する(フォント追加は一切しない)
-    void DrawTextAt(float x, float y, float size, const char* text)
-    {
-        ImFont* font = FindLoadedFont();
-        ImGui::GetBackgroundDrawList()->AddText(
-            font, size, ImVec2(x, y), IM_COL32(255, 255, 255, 255), text);
-    }
-
     // ↓====== 定数部屋 ======↓
     const int str_num = 64;
 
@@ -59,7 +33,12 @@ namespace
 
 //コンストラクタ
 ClearScene::ClearScene(GameObject * parent)
-    : GameObject(parent, "ClearScene"), hImage_{ -1,-1,-1,-1 }
+    : GameObject(parent, "ClearScene"),
+    position_{{ 0.0f,0.0f,0.0f }}, // 位置
+    rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
+    scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率
+    hImage_{(-1)},   // 画像読み込み
+    hSound_{(-1)}    // サウンド読み込み
 {
 }
 
@@ -104,6 +83,13 @@ void ClearScene::Initialize()
         */
     }
 
+    // サウンドデータのロード
+    {
+        hSound_
+            = Audio::Load("Audio/ClayShooting/Shoot_Gun.wav"); // 弾
+        assert(hSound_ >= 0);
+    }
+
     textP_num_.Initialize("Fonts/Rye-Regular.ttf", 72.0f);
     textFinal_S_.Initialize("Fonts/Rye-Regular.ttf", 72.0f);
 }
@@ -111,6 +97,8 @@ void ClearScene::Initialize()
 //更新
 void ClearScene::Update()
 {
+    // SEを常時流す
+    Audio::Play(hSound_);
 }
 
 //描画
@@ -169,19 +157,14 @@ void ClearScene::Draw()
     {
         char str[str_num];
         sprintf_s(str, "%.5d", Clay::GetTotalScore_1P());
-        //textFinal_S_.Draw(370, 280, str);
-        DrawTextAt(370, 280, 72.0f, str);
+        textFinal_S_.Draw(370, 280, str);
 
-        //char str[64];
         sprintf_s(str, "%.5d", Clay::GetTotalScore_2P());
-        //textFinal_S_.Draw(700, 280, str);
-        DrawTextAt(700, 280, 72.0f, str);
+        textFinal_S_.Draw(700, 280, str);
     }
 
-    // textP_num_.Draw(360, 140, "Player1");
-    // textP_num_.Draw(680, 140, "Player2");
-    DrawTextAt(360, 140, 72.0f, "Player1");
-    DrawTextAt(680, 140, 72.0f, "Player2");
+    textP_num_.Draw(360, 140, "Player1");
+    textP_num_.Draw(680, 140, "Player2");
 }
 
 //開放

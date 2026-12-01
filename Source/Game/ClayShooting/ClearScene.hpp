@@ -47,6 +47,8 @@ private:
 
     //画像番号
     int hImage_[CImage_Max];
+    // サウンド読み込み
+    int hSound_;
 
     //Clay* sc = nullptr;
 

@@ -134,7 +134,7 @@ void Gun::Move()
     for (int i = 0; i < PLAYER_NUM; i++)
     {
         //移動ベクトル
-        XMFLOAT3 moveVector = Input::GetPadStickL(i);
+        XMFLOAT3 moveVector = Input::GetPadStickL(1, i);
 
         // XMFLOAT3 から float への変換が必要
         rotate_[i].z += moveVector.y * Rot_Z_Speed;
@@ -152,4 +152,26 @@ void Gun::Move()
     if (Input::IsKey(DIK_K)) rotate_[PLAYER_2].z -= Rot_Z_Speed; //下
     if (Input::IsKey(DIK_L)) rotate_[PLAYER_2].y += Rot_Y_Speed; //右旋回
     if (Input::IsKey(DIK_J)) rotate_[PLAYER_2].y -= Rot_Y_Speed; //左旋回
+
+    // 発砲ごとに上に上がる(仮)
+    {
+        bool triggerNow[PLAYER_NUM]
+            = {Input::GetPadTrrigerR(PLAYER_1) > TRIGGER_THRESHOLD,
+                Input::GetPadTrrigerR(PLAYER_2) > TRIGGER_THRESHOLD};
+
+        if ((Input::IsMouseButtonDown(PLAYER_1)
+             || Input::IsPadButtonDown(XINPUT_GAMEPAD_B, PLAYER_1)
+             || triggerNow[PLAYER_1] && !triggerOld_[PLAYER_1]))
+        {
+            // 発砲ごとに上に上がる(仮)
+            rotate_[PLAYER_1].z += Rot_Z_Speed * 2.0f;  // 上
+        }
+        if ((Input::IsMouseButtonDown(PLAYER_2)
+             || Input::IsPadButtonDown(XINPUT_GAMEPAD_B, PLAYER_2)
+             || triggerNow[PLAYER_2] && !triggerOld_[PLAYER_2]))
+        {
+            // 発砲ごとに上に上がる(仮)
+            rotate_[PLAYER_2].z += Rot_Z_Speed * 2.0f;  // 上
+        }
+    }
 }

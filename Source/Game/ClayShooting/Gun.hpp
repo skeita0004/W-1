@@ -42,4 +42,5 @@ private:
     //移動
     void Move();
 
+    bool triggerOld_[Config::PLAYER_NUM] = {false, false};
 };

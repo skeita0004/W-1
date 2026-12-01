@@ -39,7 +39,8 @@ UI::UI(GameObject* parent)
     hImage_    {(-1)},   // 画像読み込み
     hSound_    {(-1)},   // サウンド読み込み
     Bullet_num {{999},{999}},  // 弾の弾数
-    Game_Timer (31.0f)   // 試合時間
+    Game_Timer (31.0f),   // 試合時間
+    VibrationTimer_ {0.0f,0.0f}
 {
 }
 
@@ -71,7 +72,7 @@ void UI::Initialize()
     // サウンドデータのロード
     {
         hSound_
-            = Audio::Load("Audio/ClayShooting/Shoot_Gun.wav"); // 弾
+            = Audio::Load("Audio/ClayShooting/Wind.wav"); // 風の音
         assert(hSound_ >= 0);
     }
 
@@ -122,6 +123,9 @@ void UI::Update()
             {
                 Audio::Play(hSound_);
                 Bullet_num[PLAYER_1]--;
+
+                // 振動時間をリセット
+                VibrationTimer_[PLAYER_1] = VIBRATION_TIME;
             }
             if ((Input::IsMouseButtonDown(PLAYER_2)
                  || Input::IsPadButtonDown(XINPUT_GAMEPAD_B, PLAYER_2)
@@ -129,6 +133,32 @@ void UI::Update()
             {
                 Audio::Play(hSound_);
                 Bullet_num[PLAYER_2]--;
+
+                // 振動時間をリセット
+                VibrationTimer_[PLAYER_2] = VIBRATION_TIME;
+            }
+        }
+
+        // 仮追加
+        // 振動時間の更新
+        for (int i = 0; i < PLAYER_NUM; i++)
+        {
+            if (VibrationTimer_[i] > 0.0f)
+            {
+                VibrationTimer_[i] -= 0.02f;
+
+                // 振動開始
+                ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));
+                vibration.wLeftMotorSpeed  = 65535 / 2;     // 左モーターの強さ
+                vibration.wRightMotorSpeed = 65535; // 右モーターの強さ
+                XInputSetState(i, &vibration);
+            }
+            else
+            {
+                // 振動停止
+                VibrationTimer_[i] = 0.0f;
+                ZeroMemory(&vibration, sizeof(XINPUT_VIBRATION));
+                XInputSetState(i, &vibration);
             }
         }
 

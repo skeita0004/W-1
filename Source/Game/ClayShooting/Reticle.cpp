@@ -166,13 +166,13 @@ void Reticle::Move()
     for (int i = 0; i < PLAYER_NUM; i++)
     {
         //移動ベクトル
-        XMFLOAT3 moveVector = Input::GetPadStickL(i);
+        XMFLOAT3 moveVector = Input::GetPadStickL(1, i);
 
         // XMFLOAT3 から float への変換が必要
         position_[i].x += moveVector.x * Speed;
         position_[i].y += moveVector.y * Speed;
     }
-
+    
     // 1P
     if (Input::IsKey(DIK_W)) position_[PLAYER_1].y += Speed;  // 上
     if (Input::IsKey(DIK_S)) position_[PLAYER_1].y -= Speed;  // 下
@@ -205,21 +205,8 @@ void Reticle::Shoot(int player)
             pClay->TryBreak(player,XMFLOAT2(position_[player].x, position_[player].y));
         }
 
-        //弾をシーンに追加
-        //GameObject* playScene = FindObject("PlayScene");
-        //Bullet* pBullet = Instantiate<Bullet>(FindObject("PlayScene"));
-
-        //発射方向 = 先端 - 根本
-        //XMFLOAT3 dir;
-        //XMStoreFloat3(&dir, XMLoadFloat3(&position_) - XMLoadFloat3(&rotate_));
-
-        //砲台の先端と根本の位置を取得
-        //XMMATRIX shotPos = Image::GetMatrix(hImage_);    //先端
-        //XMMATRIX cannonRoot = Image::GetMatrix(hImage_); //根本
-        // position_.x;
-
-        //撃つ
-        //pBullet->Shot(position_, dir);
+        // 発砲ごとに上に上がる(仮)
+        position_[player].y += Speed * 10;  // 上
     }
 
     triggerOld_[player] = triggerNow;
