@@ -199,6 +199,11 @@
       <Filter>Game\HorseRace\PlayScene\Obstacle</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Game\HorseRace\GoalBorder.cpp" />
+    <ClCompile Include="Source\Game\HorseRace\SpeedLine.cpp" />
+    <ClCompile Include="Source\Game\HorseRace\Timer.cpp">
+      <Filter>Game\HorseRace\PlayScene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -400,6 +405,11 @@
       <Filter>Game\HorseRace\PlayScene\Obstacle</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Game\HorseRace\GoalBorder.h" />
+    <ClInclude Include="Source\Game\HorseRace\SpeedLine.hpp" />
+    <ClInclude Include="Source\Game\HorseRace\Timer.hpp">
+      <Filter>Game\HorseRace\PlayScene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

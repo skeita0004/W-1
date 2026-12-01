@@ -4,11 +4,12 @@
 #include "CameraSet.hpp"
 #include "Input.hpp"
 #include "DeltaTime.hpp"
+
 #include <imgui.h>
 
 Horse::Horse(GameObject* parent)
 	:GameObject(parent, "Horse"), hModel_(-1), sModel_(-1), speed_(0.0f), jumpPower_(600.0f),
-	velocity_(-9.8f), gravity_(-980.0f), isGround_(true), isHit_(false)
+	velocity_(-9.8f), gravity_(-980.0f), isGround_(true), isHit_(false), isStart_(false)
 {
 }
 
@@ -29,74 +30,86 @@ void Horse::Initialize()
 	XMFLOAT3 centerPos = { 0, 75, 0 };
 	colPos_ = centerPos;
 	AddCollider(new BoxCollider(colPos_, { 100, 100, 150 }));
+
+	pText_ = new Text();
+	pText_->Initialize();
 }
 
 void Horse::Update()
 {
-	static float dt;
-	dt += DeltaTime::DeltaTime();
-
-	if (knockbackTime_ > 0.0f)
-	{
-		NockBack();
-	}
+    if (isStart_ == false)
+    {
+        if (Input::IsPadButtonDown(XINPUT_GAMEPAD_A) || Input::IsKeyDown(DIK_SPACE))
+        {
+            isStart_ = true;
+        }
+    }
 	else
 	{
-		Run();
+		static float dt;
+		dt += DeltaTime::DeltaTime();
 
-		Jump();
-
-		// 左右移動
-		if (transform_.position.x < -1000.0f)
+		if (knockbackTime_ > 0.0f)
 		{
-			transform_.position.x = -1000.0f;
-		}
-		else if (transform_.position.x > 1000.0f)
-		{
-			transform_.position.x = 1000.0f;
-		}
-		if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_LEFT) || Input::IsKey(DIK_LEFT))
-		{
-			transform_.position.x -= 10.0f;
-			transform_.rotate.y = -15.0f;
-		}
-		else if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_RIGHT) || Input::IsKey(DIK_RIGHT))
-		{
-			transform_.position.x += 10.0f;
-			transform_.rotate.y = 15.0f;
+			NockBack();
 		}
 		else
 		{
-			transform_.rotate.y = 0.0f;
+			Run();
+
+			Jump();
+
+			// 左右移動
+			if (transform_.position.x < -1000.0f)
+			{
+				transform_.position.x = -1000.0f;
+			}
+			else if (transform_.position.x > 1000.0f)
+			{
+				transform_.position.x = 1000.0f;
+			}
+			if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_LEFT) || Input::IsKey(DIK_LEFT))
+			{
+				transform_.position.x -= 8.0f;
+				transform_.rotate.y = -15.0f;
+			}
+			else if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_RIGHT) || Input::IsKey(DIK_RIGHT))
+			{
+				transform_.position.x += 8.0f;
+				transform_.rotate.y = 15.0f;
+			}
+			else
+			{
+				transform_.rotate.y = 0.0f;
+			}
+		}
+
+		if (speed_ >= 1.0f)
+		{
+			Input::SetPadVibration(0, 0, 0);
 		}
 	}
 
-	if (speed_ >= 1.0f)
-	{
-		Input::SetPadVibration(0, 0, 0);
-	}
+		const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
+		camera->GetFarClip() = 5000;
+		camera->GetTransform().position = XMFLOAT3(0.0f, 800.0f, transform_.position.z - 100.0f);
+		camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.0f, transform_.position.z + 500.0f);
 
-	const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
-	camera->GetFarClip() = 5000;
-    camera->GetTransform().position = XMFLOAT3(0.0f,  800.0f, transform_.position.z - 100.0f);
-    camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.0f, transform_.position.z + 500.0f);
-
-	ImGui::Begin("Horse Info");
-	ImGui::InputFloat("Position X", &transform_.position.x);
-	ImGui::InputFloat("Position Y", &transform_.position.y);
-	ImGui::InputFloat("Position Z", &transform_.position.z);
-	ImGui::InputFloat("Speed", &speed_);
-	ImGui::Text("Is Hit: %s", isHit_ ? "true" : "false");
-	ImGui::End();
-
-	ImGui::Begin("Time Info");
-	ImGui::InputFloat("Time", &dt);
-	ImGui::End();
+		ImGui::Begin("Horse Info");
+		ImGui::InputFloat("Position X", &transform_.position.x);
+		ImGui::InputFloat("Position Y", &transform_.position.y);
+		ImGui::InputFloat("Position Z", &transform_.position.z);
+		ImGui::InputFloat("Speed", &speed_);
+		ImGui::Text("Is Hit: %s", isHit_ ? "true" : "false");
+		ImGui::End();
 }
 
 
 void Horse::Draw()
 {
+	if(isStart_ == false)
+	pText_->Draw(512, 300, "Push A Button");
+
 	// 馬本体
 	Model::SetTransform(hModel_, transform_);
 	Renderer::Draw(hModel_);
@@ -116,6 +129,7 @@ void Horse::Draw()
 	Model::SetTransform(sModel_, shadowTransform);
 	Renderer::Draw(sModel_);
 
+	
 	//CollisionDraw();
 }
 

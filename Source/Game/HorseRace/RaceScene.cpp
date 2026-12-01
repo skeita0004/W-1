@@ -5,6 +5,7 @@
 #include "SceneManager.hpp"
 
 #include "SpeedLine.hpp"
+#include "Timer.hpp"
 
 RaceScene::RaceScene(GameObject* parent)
 	:GameObject(parent, "RaceScene"), hImage_(-1)
@@ -18,6 +19,7 @@ void RaceScene::Initialize()
 	hBgm_ = Audio::Load("Audio/HorseRace/HorseBgm.wav");
 
 	Instantiate<Stage>(this);
+    Instantiate<Timer>(this);
 
 	speedLine_ = Instantiate<SpeedLine>(this);
 	speedLine_->DisableDraw();
@@ -27,7 +29,7 @@ void RaceScene::Initialize()
 
 void RaceScene::Update()
 {
-	//Audio::Play(hBgm_);
+	Audio::Play(hBgm_);
 	
 	if (horse == nullptr)
 		return;

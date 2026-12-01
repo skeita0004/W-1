@@ -2,6 +2,7 @@
 #include "Image.hpp"
 #include "SceneManager.hpp"
 #include "DeltaTime.hpp"
+#include "Timer.hpp"
 
 //コンストラクタ
 ResultScene::ResultScene(GameObject* parent)
@@ -16,6 +17,9 @@ void ResultScene::Initialize()
 	hPict_ = Image::Load("Picture/HorseRace/ResultScreen.jpg");
 	assert(hPict_ >= 0);
 	Image::SetRect(hPict_, 0, 0, 1280, 720);
+
+	pText_ = new Text();
+	pText_->Initialize();
 }
 
 //更新
@@ -36,6 +40,10 @@ void ResultScene::Draw()
 {
 	Image::SetTransform(hPict_, transform_);
 	Image::Draw(hPict_);
+
+	pText_->Draw(512, 16, "ClearTime");
+	pText_->Draw(512, 64, std::to_string(Timer::GetTime()).c_str());
+
 }
 
 //開放

@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 #include "BoxCollider.hpp"
+#include "Text.hpp"
 
 class Horse : public GameObject
 {
@@ -19,11 +20,14 @@ public:
 
 	XMFLOAT3 GetPosition(){return transform_.position;}
     float GetSpeed(){return speed_;}
+    bool IsStart(){return isStart_;}
 private:
 	int hModel_;
 	int sModel_;
 
-	
+	Text* pText_;
+
+	bool isStart_;
 	
 	float speed_;
 

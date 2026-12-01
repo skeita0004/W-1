@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 #include "Horse.hpp"
+#include "Text.hpp"
 
 class ResultScene : public GameObject
 {
@@ -13,4 +14,6 @@ public:
 private:
 	int hPict_;
 	Horse* horse;
+
+	Text* pText_;
 };
