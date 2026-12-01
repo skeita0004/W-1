@@ -39,7 +39,7 @@ UI::UI(GameObject* parent)
     hImage_    {(-1)},   // 画像読み込み
     hSound_    {(-1)},   // サウンド読み込み
     Bullet_num {{999},{999}},  // 弾の弾数
-    Game_Timer (31.0f),   // 試合時間
+    Game_Timer (21.0f),   // 試合時間
     VibrationTimer_ {0.0f,0.0f}
 {
 }

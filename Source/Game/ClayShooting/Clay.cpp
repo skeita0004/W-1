@@ -48,7 +48,7 @@ namespace
         {0.4f,0.4f,0.4f},
         {0.3f,0.3f,0.3f},
         {0.3f,0.3f,0.3f},
-        {0.3f,0.3f,0.3f}
+        {0.1f,0.1f,0.1f}
     };
 
     const int InitialScore[Clay::Clay_Max] // 各スコア
@@ -112,7 +112,7 @@ void Clay::Initialize()
         hModel_[Bottle_B]
             = Model::Load("Model/ClayShooting/bin_mock.fbx");
         hModel_[Bomb]
-            = Model::Load("Model/ClayShooting/bin_mock.fbx");
+            = Model::Load("Model/ClayShooting/Dynamite.fbx");
 
         assert(hModel_[Clay_A] >= 0);
         assert(hModel_[Clay_B] >= 0);
