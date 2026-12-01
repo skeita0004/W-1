@@ -30,9 +30,4 @@ protected:
 	SphereCollider* sCollider_;
 
 	Horse* horse_;
-
-	bool isColl_;
-
-	XMFLOAT3 basePos_;
-	XMFLOAT3 size_;
 };

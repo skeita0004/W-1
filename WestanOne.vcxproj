@@ -192,6 +192,7 @@
     <ClCompile Include="Source\Game\HorseRace\cactus2.cpp" />
     <ClCompile Include="Source\Game\HorseRace\FallingRock.cpp" />
     <ClCompile Include="Source\Game\HorseRace\Fence.cpp" />
+    <ClCompile Include="Source\Game\HorseRace\GoalBorder.cpp" />
     <ClCompile Include="Source\Game\HorseRace\Horse.cpp" />
     <ClCompile Include="Source\Game\HorseRace\Obstacle.cpp" />
     <ClCompile Include="Source\Game\HorseRace\RaceScene.cpp" />
@@ -262,6 +263,7 @@
     <ClInclude Include="Source\Game\HorseRace\cactus2.hpp" />
     <ClInclude Include="Source\Game\HorseRace\FallingRock.hpp" />
     <ClInclude Include="Source\Game\HorseRace\Fence.hpp" />
+    <ClInclude Include="Source\Game\HorseRace\GoalBorder.h" />
     <ClInclude Include="Source\Game\HorseRace\Horse.hpp" />
     <ClInclude Include="Source\Game\HorseRace\Obstacle.hpp" />
     <ClInclude Include="Source\Game\HorseRace\RaceScene.hpp" />

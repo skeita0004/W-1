@@ -11,6 +11,6 @@ public:
 	void Draw() override;
 	void Release() override;
 private:
-	int hImage_;
+	int hPict_;
 	Horse* horse;
 };

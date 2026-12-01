@@ -57,12 +57,12 @@ void Horse::Update()
 		}
 		if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_LEFT) || Input::IsKey(DIK_LEFT))
 		{
-			transform_.position.x -= 5.0f;
+			transform_.position.x -= 10.0f;
 			transform_.rotate.y = -15.0f;
 		}
 		else if (Input::IsPadButton(XINPUT_GAMEPAD_DPAD_RIGHT) || Input::IsKey(DIK_RIGHT))
 		{
-			transform_.position.x += 5.0f;
+			transform_.position.x += 10.0f;
 			transform_.rotate.y = 15.0f;
 		}
 		else
@@ -127,12 +127,12 @@ void Horse::Run()
 {
 	transform_.position.z += speed_;
 
-	if (speed_ < 15.0f)
+	if (speed_ < 10.0f)
 	{
-		speed_ += 0.1f;
+		speed_ += (10.0f - speed_) * DeltaTime::DeltaTime();
 	}
 }
-
+ 
 void Horse::Jump()
 {
 	// ジャンプ
@@ -202,7 +202,7 @@ void Horse::OnCollision(GameObject* pTarget)
 	}
 
     // ノックバックの強さ
-	float power = 500.0f;
+	float power = 700.0f;
 
 	knockbackVelocity_.x = dir.x * power;
 	knockbackVelocity_.y = 0.0f;

@@ -8,6 +8,8 @@
 #include "cactus2.hpp"
 #include "Tumbleweed.hpp"
 
+#include "GoalBorder.h"
+
 
 Stage::Stage(GameObject* parent)
 	:GameObject(parent, "Stage"), hModel_(-1)
@@ -24,6 +26,8 @@ void Stage::Initialize()
 	transform_.scale = XMFLOAT3(2, 1, 2);
 
 	horse_ = Instantiate<Horse>(GetParent());
+
+    Instantiate<GoalBorder>(GetParent());
 
     for (int z = 0; z < lengthCount_; z++)
     {

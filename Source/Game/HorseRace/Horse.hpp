@@ -24,6 +24,7 @@ private:
 	int sModel_;
 
 	
+	
 	float speed_;
 
 	XMFLOAT3 colPos_;

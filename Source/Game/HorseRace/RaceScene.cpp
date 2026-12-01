@@ -41,7 +41,7 @@ void RaceScene::Update()
 		sceneManager->ChangeScene(SceneManager::SceneID::RESULT);
 	}
 
-	if (horse->GetSpeed() <= 10.0f)
+	if (horse->GetSpeed() <= 8.0f)
 	{
 		speedLine_->DisableDraw();
 	}
@@ -49,7 +49,7 @@ void RaceScene::Update()
 
 void RaceScene::Draw()
 {
-	if (horse->GetSpeed() >= 12.0f)
+	if (horse->GetSpeed() >= 9.9f)
 	{
 		speedLine_->EnableDraw();
 	}
