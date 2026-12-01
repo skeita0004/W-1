@@ -64,12 +64,12 @@ void Judge::Judgement()
 		float p1WaterLevel = pPlayers_[0]->GetWaterLevel();
 		float p2WaterLevel = pPlayers_[1]->GetWaterLevel();
 
-		if (p1WaterLevel > p2WaterLevel)
+		if (fabs(p1WaterLevel - p2WaterLevel) < FLT_EPSILON)
 		{
 			winnerName = pPlayers_[0]->GetObjectName();
 			reason = { "Player1's water level was greater of Player2." };
 		}
-		else if (fabs(p1WaterLevel - p2WaterLevel) < FLT_EPSILON) // draw
+		else if (p1WaterLevel > p2WaterLevel) // draw
 		{
 			winnerName = "Draw";
 			reason = { "Both are same water level." };
