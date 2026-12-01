@@ -16,7 +16,8 @@ using namespace DirectX;
 //-----------------------------------------------------------
 namespace Input
 {
-	const unsigned int UNASSIGNED = 0xFFFFFFFF;
+	constexpr unsigned int UNASSIGNED{0xFFFFFFFF};
+	constexpr int MAX_PAD_NUM{4};
 
     enum MOUSE : int
     {
@@ -98,13 +99,11 @@ namespace Input
 
 	//左スティックの傾きを取得
 	//戻値:傾き具合（-1～1）
-	XMFLOAT3 GetPadStickL(float _sensitivity = 1.0f,
-                          int padID = 0);
+	XMFLOAT3 GetPadStickL(int padID = 0);
 
 	//右スティックの傾きを取得
 	//戻値:傾き具合（-1～1）
-	XMFLOAT3 GetPadStickR(float _sensitivity = 1.0f,
-                          int padID = 0);
+	XMFLOAT3 GetPadStickR(int padID = 0);
 
 	//左トリガーの押し込み具合を取得
 	//戻値:押し込み具合（0～1）

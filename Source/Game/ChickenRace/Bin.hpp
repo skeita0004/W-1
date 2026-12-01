@@ -31,6 +31,9 @@ public:
 	// 液量確定
 	void Conform();
 
+	// 液量確定キャンセル
+	void ConformCancel();
+
 private:
 	inline static int binCount_{ 0 };
 	int binID_;

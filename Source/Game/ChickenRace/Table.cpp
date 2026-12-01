@@ -42,6 +42,11 @@ void Table::Initialize()
 							   InputBinding(DIK_RETURN,
 										  Input::UNASSIGNED,
 										  Pad(p1->GetPlayerID(), Input::UNASSIGNED))));
+	pIS1.insert(std::make_pair(PlayerAction::CANCEL,
+							   InputBinding(DIK_BACKSPACE,
+											Input::UNASSIGNED,
+											Pad(p1->GetPlayerID(), 
+												XINPUT_GAMEPAD_B))));
 
 	pIS2.insert(std::make_pair(PlayerAction::POUR,
 							   InputBinding(DIK_LSHIFT,
@@ -51,6 +56,11 @@ void Table::Initialize()
 							   InputBinding(DIK_RSHIFT,
 											Input::UNASSIGNED,
 											Pad(p2->GetPlayerID(), Input::UNASSIGNED))));
+	pIS2.insert(std::make_pair(PlayerAction::CANCEL,
+							   InputBinding(DIK_DELETE,
+											Input::UNASSIGNED,
+											Pad(p2->GetPlayerID(), 
+												XINPUT_GAMEPAD_A))));
 
 	p1->SetPosition(XMFLOAT3(-0.6f, 0.1f, 0));
 	p1->SetRotate(XMFLOAT3(0, 0, 0));

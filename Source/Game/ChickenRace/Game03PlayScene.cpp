@@ -1,22 +1,23 @@
-﻿#include "ChickenRaceScene.hpp"
+﻿#include "Game03PlayScene.hpp"
 
 #include "Stage.hpp"
 #include "BackGround.hpp"
 #include "Judge.hpp"
+#include "GuideImage.hpp"
 
 #include "CameraSet.hpp"
 #include "SceneManager.hpp"
 
 #include <imgui.h>
 
-ChickenRaceScene::ChickenRaceScene(GameObject *_pParent) :
-	GameObject(_pParent, "ChickenRaceScene"),
+Game03PlayScene::Game03PlayScene(GameObject *_pParent) :
+	GameObject(_pParent, "Game03PlayScene"),
 	pSceneManager_(nullptr),
 	pJudge_(nullptr)
 {
 }
 
-void ChickenRaceScene::Initialize()
+void Game03PlayScene::Initialize()
 {
 	pSceneManager_ = (FindObject<SceneManager>("SceneManager"));
 
@@ -27,9 +28,10 @@ void ChickenRaceScene::Initialize()
 	Instantiate<Stage>(this);
 
 	pJudge_ = Instantiate<Judge>(this);
+	Instantiate<GuideImage>(this)->SetPosition(0.f, 0.75f, 0.f);
 }
 
-void ChickenRaceScene::Update()
+void Game03PlayScene::Update()
 {
 #ifdef _DEBUG
 	std::string panelName{"ObjectTS : " + objectName_};
@@ -59,15 +61,15 @@ void ChickenRaceScene::Update()
 
 		if (changeCounter % (60 * changeSecond) == 0)
 		{
-			//pSceneManager_->ChangeScene(SCENE_ID_RESULT);
+			pSceneManager_->ChangeScene(SceneManager::SceneID::RESULT_03);
 		}
 	}
 }
 
-void ChickenRaceScene::Draw()
+void Game03PlayScene::Draw()
 {
 }
 
-void ChickenRaceScene::Release()
+void Game03PlayScene::Release()
 {
 }

@@ -168,3 +168,15 @@ void Bin::Conform()
 		pWFO_->DisableDraw();
 	}
 }
+
+void Bin::ConformCancel()
+{
+	isConfirmed_ = false;
+	transform_.rotate.z = -20.f;
+	transform_.position.x += 0.25f;
+
+	if (pWFO_)
+	{
+		pWFO_->EnableDraw();
+	}
+}

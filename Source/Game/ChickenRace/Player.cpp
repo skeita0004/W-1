@@ -65,7 +65,8 @@ void Player::Update()
         pBin_->Pouring();
     }
 
-    if (pBeermug_->GetWaterLevel() > Beermug::wlhSpawnLevel and not(pBeermug_->IsOverFlow()))
+    if (pBeermug_->GetWaterLevel() > Beermug::wlhSpawnLevel and
+        not(pBeermug_->IsOverFlow()))
     {
         bool stickInputConform{ Input::GetPadStickL(playerID_ - 1).y <= -0.5f };
         if ((IsDown(inputSet_.at(PlayerAction::CONFIRMED)) and not(pBin_->IsConfirmed())) or
@@ -75,6 +76,23 @@ void Player::Update()
             Judge::confirmedCount += 1;
         }
     }
+
+#if _DEBUG
+    float x{Input::GetPadStickL(playerID_ - 1).x};
+    float y{Input::GetPadStickL(playerID_ - 1).y};
+    ImGui::Begin("Pad");
+    ImGui::InputInt("pID", &playerID_);
+    ImGui::InputFloat("x", &x);
+    ImGui::InputFloat("x", &y);
+    ImGui::End();
+#endif
+
+    //if (pBin_->IsConfirmed() and
+    //    IsDown(inputSet_.at(PlayerAction::CANCEL)))
+    //{
+    //    pBin_->ConformCancel();
+    //    Judge::confirmedCount -= 1;
+    //}
 
     if (pBeermug_->IsOverFlow() and not(pBin_->IsConfirmed()))
     {

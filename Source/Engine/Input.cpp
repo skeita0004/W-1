@@ -21,7 +21,6 @@ namespace Input
 	POINT mousePos_;							//マウスカーソルの位置
 
 	//コントローラー
-	const int MAX_PAD_NUM = 4;
 	XINPUT_STATE controllerState_[MAX_PAD_NUM];
 	XINPUT_STATE prevControllerState_[MAX_PAD_NUM];
 
@@ -293,19 +292,19 @@ namespace Input
 
 
 	//左スティックの傾きを取得
-	XMFLOAT3 GetPadStickL(float _sensitivity, int padID)
+	XMFLOAT3 GetPadStickL(int padID)
 	{
 		float x = GetAnalogValue(controllerState_[padID].Gamepad.sThumbLX, 32767, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
 		float y = GetAnalogValue(controllerState_[padID].Gamepad.sThumbLY, 32767, XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE);
-		return XMFLOAT3(x * _sensitivity, y * _sensitivity, 0);
+		return XMFLOAT3(x, y, 0);
 	}
 
 	//右スティックの傾きを取得
-	XMFLOAT3 GetPadStickR(float _sensitivity, int padID)
+	XMFLOAT3 GetPadStickR(int padID)
 	{
 		float x = GetAnalogValue(controllerState_[padID].Gamepad.sThumbRX, 32767, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
 		float y = GetAnalogValue(controllerState_[padID].Gamepad.sThumbRY, 32767, XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE);
-		return XMFLOAT3(x * _sensitivity, y * _sensitivity, 0);
+		return XMFLOAT3(x, y, 0);
 	}
 
 	//左トリガーの押し込み具合を取得

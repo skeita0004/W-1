@@ -2,7 +2,9 @@
 #include "GameObject.hpp"
 
 #include "../Game/TestScene.hpp"
-#include "../Game/ChickenRace/ChickenRaceScene.hpp"
+#include "../Game/ChickenRace/Game03TitleScene.hpp"
+#include "../Game/ChickenRace/Game03PlayScene.hpp"
+#include "../Game/ChickenRace/Game03ResultScene.hpp"
 
 #include <array>
 
@@ -25,8 +27,10 @@ public:
     //ゲームに登場するシーン
     enum class SceneID : int
     {
-        TEST = 0,
-        CHICKEN_RACE_SCENE,
+        TEST     = 0,
+        TITLE_03    ,
+        PLAY_03     ,
+        RESULT_03   ,
         MAX_SCENE_ID
     };
 
@@ -39,7 +43,9 @@ private:
     // 型の配列として扱う
     using SceneList = std::tuple<
         TestScene,
-        ChickenRaceScene
+        Game03TitleScene,
+        Game03PlayScene,
+        Game03ResultScene
     >;
 
     // SceneIDとSceneListの対応付け
@@ -61,13 +67,15 @@ private:
     static const inline std::array<SceneFactoryFn, sceneNum> sceneTable =
     {
         &SceneManager::InstantiateByID<SceneID::TEST>,
-        &SceneManager::InstantiateByID<SceneID::CHICKEN_RACE_SCENE>
+        &SceneManager::InstantiateByID<SceneID::TITLE_03>,
+        &SceneManager::InstantiateByID<SceneID::PLAY_03>,
+        &SceneManager::InstantiateByID<SceneID::RESULT_03>
     };
 
     GameObject* InstantiateScene(SceneID _sid,
                                  GameObject* _pParent);
 
-    static const inline SceneID INITIAL_SCENE{SceneID::CHICKEN_RACE_SCENE};
+    static const inline SceneID INITIAL_SCENE{SceneID::TITLE_03};
 
 	SceneID currentSceneID_;	//現在のシーン
 	SceneID nextSceneID_;		//次のシーン

@@ -3,12 +3,12 @@
 #include "GameObject.hpp"
 
 class SceneManager;
-class Judge;
+class TitleMessage;
 
-class ChickenRaceScene : public GameObject
+class Game03TitleScene : public GameObject
 {
 public:
-	ChickenRaceScene(GameObject *_pParent);
+	Game03TitleScene(GameObject* _pParent);
 
 	void Initialize() override;
 	void Update()     override;
@@ -16,6 +16,9 @@ public:
 	void Release()    override;
 
 private:
-	SceneManager *pSceneManager_;
-	Judge        *pJudge_;
+	SceneManager* pSceneManager_;
+
+	TitleMessage* pTitleMessage_;
+
+	bool isEnterSceneChange_;
 };
