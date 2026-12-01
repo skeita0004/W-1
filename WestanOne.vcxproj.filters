@@ -186,6 +186,16 @@
     <ClCompile Include="Source\Engine\FontText.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Game\QuickDraw\QuickDrawSky.cpp">
+      <Filter>Game\QuickDraw</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\HeartBeat.cpp">
+      <Filter>Game\QuickDraw</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\DebugCamera.cpp">
+      <Filter>Game\QuickDraw</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -388,6 +398,16 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\FontText.hpp">
       <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawSky.hpp">
+      <Filter>Game\QuickDraw</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\HeartBeat.hpp">
+      <Filter>Game\QuickDraw</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\DebugCamera.hpp">
+      <Filter>Game\QuickDraw</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

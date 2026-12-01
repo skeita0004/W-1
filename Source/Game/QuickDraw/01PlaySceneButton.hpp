@@ -70,6 +70,11 @@ private:
 
     bool leftPressed_ = false;
     bool rightPressed_ = false;
+
+    //次ラウンド開始時の準備状態
+    bool leftReady_ = false;
+    bool rightReady_ = false;
+
     bool hasResult_ = false;
     bool gameFinished_ = false;
 

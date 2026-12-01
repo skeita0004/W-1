@@ -35,8 +35,10 @@ void QuickDrawScene::Initialize()
 
     bgmHandle_ = Audio::Load("Audio/QuickDraw/Game01Bgm00.wav", true);
     Audio::Play(bgmHandle_);
+
     //左プレイヤー
     leftPlayer_ = new Game01Player(this,"Models/QuickDraw/Cowboy01.fbx",-4.0f,90.0f);
+    //leftPlayer_ = new Game01Player(this, "Models/QuickDraw/Tumbleweed03.fbx", -4.0f, 90.0f);
 
     PushBackChild(leftPlayer_);
     leftPlayer_->Initialize();
