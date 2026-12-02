@@ -10,9 +10,6 @@
     <Filter Include="Engine\Shader">
       <UniqueIdentifier>{32ff0f99-b3fb-4684-909a-4be1e5720727}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\HorseRace">
-      <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Library">
       <UniqueIdentifier>{39e487e2-4fa3-421a-9d63-8f4637013c9f}</UniqueIdentifier>
     </Filter>
@@ -24,6 +21,15 @@
     </Filter>
     <Filter Include="Library\effekseer">
       <UniqueIdentifier>{bb9fb69c-c1c1-4355-8393-5c4298975380}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\05_Rodeo">
+      <UniqueIdentifier>{2137fc55-6a47-4e25-bdf7-880cda1aa223}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\05_Rodeo\PlayScene">
+      <UniqueIdentifier>{6b790364-3c69-41de-bd61-39d216cf6ef3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\05_Rodeo\ResultScene">
+      <UniqueIdentifier>{ff101fbb-339a-4d18-a3be-d5c54cb14d75}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -152,6 +158,7 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\FontText.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Game\TestScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -315,6 +322,7 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Game\TestScene.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
