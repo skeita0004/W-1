@@ -170,6 +170,9 @@
     <ClCompile Include="Source\Game\ClayShooting\ClayGameScene.cpp">
       <Filter>Game\ClayShooting</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\Ground.cpp">
+      <Filter>Game\ClayShooting</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -352,6 +355,9 @@
     <ClInclude Include="Source\Game\TestScene.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\ClearScene.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\ClayGameScene.hpp">
+      <Filter>Game\ClayShooting</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Ground.hpp">
       <Filter>Game\ClayShooting</Filter>
     </ClInclude>
   </ItemGroup>

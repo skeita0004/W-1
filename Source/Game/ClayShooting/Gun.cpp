@@ -37,7 +37,7 @@ namespace
 
 // コンストラクタ
 Gun::Gun(GameObject* parent)
-    :GameObject(parent, "Reticle"),
+    :GameObject(parent, "Gun"),
     position_{{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
     scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率

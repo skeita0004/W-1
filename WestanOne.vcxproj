@@ -190,6 +190,7 @@
     <ClCompile Include="source\engine\VirtualCameraPersp.cpp" />
     <ClCompile Include="Source\Game\ClayShooting\ClayGameScene.cpp" />
     <ClCompile Include="Source\Game\ClayShooting\ClearScene.cpp" />
+    <ClCompile Include="Source\Game\ClayShooting\Ground.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
     <ClCompile Include="Source\Game\ClayShooting\Clay.cpp" />
     <ClCompile Include="Source\Game\ClayShooting\Gun.cpp" />
@@ -256,6 +257,7 @@
     <ClInclude Include="Source\Game\ClayShooting\ClayGameScene.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\ClearScene.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\Config.hpp" />
+    <ClInclude Include="Source\Game\ClayShooting\Ground.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\Gun.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\Reticle.hpp" />
     <ClInclude Include="Source\Game\ClayShooting\UI.hpp" />

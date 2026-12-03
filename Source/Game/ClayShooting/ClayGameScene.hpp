@@ -27,13 +27,6 @@ public:
     void Release() override;
 
 private:
-    // 背景のモデルタイプ
-    enum BDModel
-    {
-        Ground,      // 地面
-        Model_Max    // モデルの限界値
-    };
-
     // サウンドの種類
     enum SoundType
     {
@@ -45,12 +38,10 @@ private:
     FontText textPlay_;
 
     // 背景モデルの座標
-    XMFLOAT3 position_[Model_Max]; // 位置
-    XMFLOAT3 rotate_[Model_Max];   // 回転
-    XMFLOAT3 scale_[Model_Max];    // 拡大率
+    XMFLOAT3 position_; // 位置
+    XMFLOAT3 rotate_;   // 回転
+    XMFLOAT3 scale_;    // 拡大率
 
-    // モデル番号
-    int hModel_[Model_Max]; 
     // サウンド読み込み
     int hSound_[Sound_Max];
     // 背景の画像読み込み
