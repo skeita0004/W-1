@@ -189,6 +189,13 @@
     <ClCompile Include="source\engine\VirtualCameraOrtho.cpp" />
     <ClCompile Include="source\engine\VirtualCameraPersp.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp" />
+    <ClCompile Include="Source\Game\TPS\Bullet.cpp" />
+    <ClCompile Include="Source\Game\TPS\Player.cpp" />
+    <ClCompile Include="Source\Game\TPS\ResultScene.cpp" />
+    <ClCompile Include="Source\Game\TPS\Stage.cpp" />
+    <ClCompile Include="Source\Game\TPS\TpsScene.cpp" />
+    <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\FontText.hpp" />
@@ -247,6 +254,13 @@
     <ClInclude Include="source\engine\VirtualCameraPersp.hpp" />
     <ClInclude Include="Source\Engine\Vertex.hpp" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp" />
+    <ClInclude Include="Source\Game\TPS\Bullet.hpp" />
+    <ClInclude Include="Source\Game\TPS\Player.hpp" />
+    <ClInclude Include="Source\Game\TPS\ResultScene.hpp" />
+    <ClInclude Include="Source\Game\TPS\Stage.hpp" />
+    <ClInclude Include="Source\Game\TPS\TpsScene.hpp" />
+    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
