@@ -2,6 +2,8 @@
 #include "GameObject.hpp"
 
 #include "../Game/TestScene.hpp"
+#include "../Game/TPS/TpsScene.hpp"
+#include "../Game/TPS/ResultScene.hpp"
 
 #include <array>
 
@@ -26,6 +28,8 @@ public:
     enum class SceneID : int
     {
         TEST = 0,
+        PLAY,
+        RESULT,
         MAX_SCENE_ID
     };
 
@@ -37,7 +41,9 @@ private:
 
     // 型の配列として扱う
     using SceneList = std::tuple<
-        TestScene
+        TestScene,
+        TpsScene,
+        ResultScene
     >;
 
     // SceneIDとSceneListの対応付け
@@ -58,7 +64,9 @@ private:
     static inline const size_t sceneNum{static_cast<size_t>(SceneID::MAX_SCENE_ID)};
     static const inline std::array<SceneFactoryFn, sceneNum> sceneTable =
     {
-        &SceneManager::InstantiateByID<SceneID::TEST>
+        &SceneManager::InstantiateByID<SceneID::TEST>,
+        &SceneManager::InstantiateByID<SceneID::PLAY>,
+        &SceneManager::InstantiateByID<SceneID::RESULT>
     };
 
     GameObject* InstantiateScene(SceneID _sid,
