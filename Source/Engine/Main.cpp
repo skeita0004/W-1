@@ -89,8 +89,12 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
     ImGui::CreateContext();
 
     ImGuiIO& io = ImGui::GetIO();
+    io.ConfigFlags or_eq ImGuiConfigFlags_DockingEnable;
+    io.ConfigFlags or_eq ImGuiConfigFlags_ViewportsEnable;
     io.ConfigFlags or_eq ImGuiConfigFlags_NavEnableKeyboard;
     io.ConfigFlags or_eq ImGuiConfigFlags_NavEnableGamepad;
+    io.ConfigViewportsNoAutoMerge = true;
+    io.ConfigViewportsNoTaskBarIcon = true;
 
     ImGui_ImplWin32_Init(hWnd);
     ImGui_ImplDX11_Init(Direct3D::pDevice_, Direct3D::pContext_);
@@ -167,13 +171,15 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
                 Direct3D::BeginDraw();
 
                 pRootObject->DrawSub();
-                
+
                 // エフェクト描画
                 EffekseerLib::gEfk->Draw();
 
                 // ImGui描画 TODO:ウィンドウ外にも出せるようにしろ
                 ImGui::Render();
                 ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+                ImGui::UpdatePlatformWindows();
+                ImGui::RenderPlatformWindowsDefault();
 
                 Direct3D::EndDraw();
 
@@ -182,7 +188,7 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
             timeEndPeriod(1);	//時間計測の制度を戻す
         }
     }
-    
+
     Audio::AllRelease();
     Model::AllRelease();
     Image::AllRelease();
@@ -221,7 +227,7 @@ HWND InitApp(HINSTANCE hInstance, int screenWidth, int screenHeight, int nCmdSho
     RegisterClassEx(&wc);
 
     //ウィンドウサイズの計算
-    RECT winRect = { 0, 0, screenWidth, screenHeight };
+    RECT winRect = {0, 0, screenWidth, screenHeight};
     AdjustWindowRect(&winRect, WS_OVERLAPPEDWINDOW, FALSE);
 
     //タイトルバーに表示する内容
@@ -264,16 +270,16 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
     switch (msg)
     {
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
 
-    case WM_MOUSEMOVE:
-        Input::SetMousePosition(LOWORD(lParam), HIWORD(lParam));
+        case WM_MOUSEMOVE:
+            Input::SetMousePosition(LOWORD(lParam), HIWORD(lParam));
 
-        //SetCursorPos(centerX, centerY);
+            //SetCursorPos(centerX, centerY);
 
-        return 0;
+            return 0;
     }
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }

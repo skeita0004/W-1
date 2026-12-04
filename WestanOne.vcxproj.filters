@@ -10,97 +10,145 @@
     <Filter Include="Engine\Shader">
       <UniqueIdentifier>{32ff0f99-b3fb-4684-909a-4be1e5720727}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Library">
-      <UniqueIdentifier>{39e487e2-4fa3-421a-9d63-8f4637013c9f}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Library\ImGui">
-      <UniqueIdentifier>{f5c5d119-b3a5-4053-8279-52544c315d23}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Library\fastgltf">
-      <UniqueIdentifier>{342b9af3-7ed5-4547-bca9-7d8feaf72d43}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Library\effekseer">
-      <UniqueIdentifier>{bb9fb69c-c1c1-4355-8393-5c4298975380}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Game\BombGame">
       <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Library">
+      <UniqueIdentifier>{e4065c45-67ae-4ab3-8b0f-909b2c964e4b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\effekseer">
+      <UniqueIdentifier>{c6cbadd8-f0c6-46eb-8e75-12ce7baaee6c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\fastgltf">
+      <UniqueIdentifier>{d72705c1-b76a-4dbd-8ed3-f8cbde336aa5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Library\ImGui">
+      <UniqueIdentifier>{e38b2859-478b-40cc-80a1-a82fee5a8ff5}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="source\engine\Audio.cpp">
+    <ClCompile Include="Source\Engine\FontText.cpp" />
+    <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Game\BombGame\Clay.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\ClayGameScene.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\ClearScene.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\Ground.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\Gun.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\Reticle.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\UI.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Engine\Audio.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\BillBoard.cpp">
+    <ClCompile Include="Source\Engine\BillBoard.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\BoxCollider.cpp">
+    <ClCompile Include="Source\Engine\BoxCollider.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\CameraSet.cpp">
+    <ClCompile Include="Source\Engine\CameraSet.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Collider.cpp">
+    <ClCompile Include="Source\Engine\Collider.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\CsvReader.cpp">
+    <ClCompile Include="Source\Engine\CsvReader.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Debug.cpp">
+    <ClCompile Include="Source\Engine\Debug.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Direct3D.cpp">
+    <ClCompile Include="Source\Engine\Direct3D.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Fbx.cpp">
+    <ClCompile Include="Source\Engine\Fbx.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\FbxParts.cpp">
+    <ClCompile Include="Source\Engine\FbxParts.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\GameObject.cpp">
+    <ClCompile Include="Source\Engine\GameObject.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Image.cpp">
+    <ClCompile Include="Source\Engine\Image.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Input.cpp">
+    <ClCompile Include="Source\Engine\Input.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Main.cpp">
+    <ClCompile Include="Source\Engine\Main.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Model.cpp">
+    <ClCompile Include="Source\Engine\Model.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Renderer.cpp">
+    <ClCompile Include="Source\Engine\RayCast.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\RootObject.cpp">
+    <ClCompile Include="Source\Engine\Renderer.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\SceneManager.cpp">
+    <ClCompile Include="Source\Engine\RootObject.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\SphereCollider.cpp">
+    <ClCompile Include="Source\Engine\SceneManager.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Sprite.cpp">
+    <ClCompile Include="Source\Engine\SkinInstance.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Text.cpp">
+    <ClCompile Include="Source\Engine\SphereCollider.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Texture.cpp">
+    <ClCompile Include="Source\Engine\Sprite.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\Transform.cpp">
+    <ClCompile Include="Source\Engine\Text.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\VirtualCameraOrtho.cpp">
+    <ClCompile Include="Source\Engine\Texture.cpp">
       <Filter>Engine</Filter>
     </ClCompile>
-    <ClCompile Include="source\engine\VirtualCameraPersp.cpp">
+    <ClCompile Include="Source\Engine\Transform.cpp">
       <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\VirtualCameraOrtho.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\VirtualCameraPersp.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\effekseerlib\EffekseerVFX.cpp">
+      <Filter>Library\effekseer</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\fastgltf\base64.cpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\fastgltf\fastgltf.cpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\fastgltf\fastgltf.ixx">
+      <Filter>Library\fastgltf</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\fastgltf\io.cpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClCompile>
+    <ClCompile Include="Library\fastgltf\simdjson.cpp">
+      <Filter>Library\fastgltf</Filter>
     </ClCompile>
     <ClCompile Include="Library\ImGui\cpp\imgui.cpp">
       <Filter>Library\ImGui</Filter>
@@ -126,126 +174,169 @@
     <ClCompile Include="Library\ImGui\cpp\imgui_widgets.cpp">
       <Filter>Library\ImGui</Filter>
     </ClCompile>
-    <ClCompile Include="Library\fastgltf\base64.cpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClCompile>
-    <ClCompile Include="Library\fastgltf\fastgltf.cpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClCompile>
-    <ClCompile Include="Library\fastgltf\fastgltf.ixx">
-      <Filter>Library\fastgltf</Filter>
-    </ClCompile>
-    <ClCompile Include="Library\fastgltf\io.cpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClCompile>
-    <ClCompile Include="Library\fastgltf\simdjson.cpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\RayCast.cpp">
-      <Filter>Engine</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\SkinInstance.cpp">
-      <Filter>Engine</Filter>
-    </ClCompile>
-    <ClCompile Include="Library\effekseerlib\EffekseerVFX.cpp">
-      <Filter>Library\effekseer</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Engine\FontText.cpp" />
-    <ClCompile Include="Source\Engine\DeltaTime.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="source\engine\Audio.hpp">
+    <ClInclude Include="Source\Engine\FontText.hpp" />
+    <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Game\BombGame\Clay.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\ClayGameScene.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\ClearScene.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\Config.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\Ground.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\Gun.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\Reticle.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\UI.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Engine\Audio.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\BillBoard.hpp">
+    <ClInclude Include="Source\Engine\BillBoard.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\BoxCollider.hpp">
+    <ClInclude Include="Source\Engine\BoxCollider.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\CameraSet.hpp">
+    <ClInclude Include="Source\Engine\CameraSet.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Collider.hpp">
+    <ClInclude Include="Source\Engine\CameraType.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\CsvReader.hpp">
+    <ClInclude Include="Source\Engine\Collider.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Debug.hpp">
+    <ClInclude Include="Source\Engine\CsvReader.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Direct3D.hpp">
+    <ClInclude Include="Source\Engine\Debug.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Fbx.hpp">
+    <ClInclude Include="Source\Engine\Direct3D.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\FbxParts.hpp">
+    <ClInclude Include="Source\Engine\Fbx.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\GameObject.hpp">
+    <ClInclude Include="Source\Engine\FbxParts.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Image.hpp">
+    <ClInclude Include="Source\Engine\GameObject.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Input.hpp">
+    <ClInclude Include="Source\Engine\glTF.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\IVirtualCamera.hpp">
+    <ClInclude Include="Source\Engine\glTFParts.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Model.hpp">
+    <ClInclude Include="Source\Engine\Image.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\Renderer.hpp">
+    <ClInclude Include="Source\Engine\Input.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\RootObject.hpp">
+    <ClInclude Include="Source\Engine\InputBinding.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="source\engine\SafeCleaning.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\SceneManager.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\Screen.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\SphereCollider.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\Sprite.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\Text.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\Texture.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\Transform.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\VirtualCameraOrtho.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="source\engine\VirtualCameraPersp.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\Vertex.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\RayCast.hpp">
+    <ClInclude Include="Source\Engine\IVirtualCamera.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Material.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\CameraType.hpp">
+    <ClInclude Include="Source\Engine\Model.hpp">
       <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\RayCast.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Renderer.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\RootObject.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\SafeCleaning.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\SceneManager.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Screen.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\SkinInstance.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\SphereCollider.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Sprite.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Text.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Texture.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Transform.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Vertex.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\VirtualCameraOrtho.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\VirtualCameraPersp.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\effekseerlib\EffekseerVFX.h">
+      <Filter>Library\effekseer</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\base64.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\core.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\dxmath_element_traits.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\glm_element_traits.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\math.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\tools.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\types.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\fastgltf\util.hpp">
+      <Filter>Library\fastgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="Library\fastgltf\simdjson.h">
+      <Filter>Library\fastgltf</Filter>
     </ClInclude>
     <ClInclude Include="Library\ImGui\include\imconfig.h">
       <Filter>Library\ImGui</Filter>
@@ -271,50 +362,6 @@
     <ClInclude Include="Library\ImGui\include\imstb_truetype.h">
       <Filter>Library\ImGui</Filter>
     </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\base64.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\core.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\dxmath_element_traits.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\glm_element_traits.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\math.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\simdjson.h">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\tools.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\types.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\fastgltf\fastgltf\util.hpp">
-      <Filter>Library\fastgltf</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\SkinInstance.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Library\effekseerlib\EffekseerVFX.h">
-      <Filter>Library\effekseer</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\glTF.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\glTFParts.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\InputBinding.hpp">
-      <Filter>Engine</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Engine\FontText.hpp" />
-    <ClInclude Include="Source\Engine\DeltaTime.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

@@ -22,6 +22,7 @@ namespace Renderer
     void Release();
 
     void Draw(int _modelHandle);
+    void DrawDebug(int _modelHandle);
     void DrawShadowMap(int _modelHandle);
     void DrawReflectionMap(int _modelHandle);
 
@@ -33,7 +34,7 @@ namespace Renderer
         -10.f,
         1.f
     };
-    
+
     // target to light
     inline static XMFLOAT4 lightTar_{
         0.f,
@@ -100,12 +101,19 @@ namespace Renderer
 
     HRESULT InitConstantBuffer();
 
-    void Draw(Transform&                   _transform,
+    void Draw(Transform& _transform,
               int32_t                      _materialCount,
-              ID3D11Buffer*                _pVertexBuffer,
+              ID3D11Buffer* _pVertexBuffer,
               std::span<ID3D11Buffer*>     _pIndexBuffer,
               std::span<int32_t>           _indexCountArr,
               const std::vector<Material>& _materialList);
+
+    void DrawDebug(Transform& _transform,
+                   int32_t                      _materialCount,
+                   ID3D11Buffer* _pVertexBuffer,
+                   std::span<ID3D11Buffer*>     _pIndexBuffer,
+                   std::span<int32_t>           _indexCountArr,
+                   const std::vector<Material>& _materialList);
 
     void DrawShadowMap(Transform& _transform,
                        int32_t                           _materialCount,
@@ -117,8 +125,8 @@ namespace Renderer
     void DrawReflectionMap(Transform& _transform,
                            int32_t                           _materialCount,
                            ID3D11Buffer* _pVertexBuffer,
-                           std::span<ID3D11Buffer*>          _pIndexBuffer,
-                           std::span<int32_t>                _indexCountArr,
+                           std::span<ID3D11Buffer*>     _pIndexBuffer,
+                           std::span<int32_t>           _indexCountArr,
                            const std::vector<Material>& _materialList);
 
     //void DrawReflect(Transform& _transform,
