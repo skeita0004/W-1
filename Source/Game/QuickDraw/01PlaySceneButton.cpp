@@ -21,11 +21,11 @@ bool PlaySceneButton::Initialize(
     font_ = font;
     japaneseFont_ = japaneseFont;
     timer_ = timer;
-    buttonSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se04.wav", false, 3);
-    winnerSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se00.wav");
-    winnerFollowupSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se02.wav");
-    falseStartSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se06.wav");
-    countdownSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se07.wav");
+    buttonSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se04.mp3", false, 3);
+    winnerSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se00.mp3");
+    winnerFollowupSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se02.mp3");
+    falseStartSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se06.mp3");
+    countdownSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se07.mp3");
     SetScreenSize(screenWidth, screenHeight);
 
     startButton_.reset(new GuiButton(0, 0, 180, 56, "START"));
@@ -314,9 +314,37 @@ void PlaySceneButton::OnStopClicked(int side)
     }
 }
 
-void PlaySceneButton::Draw()
+void PlaySceneButton::Update()
 {
-    //コントローラー振動停止処理
+    if (!timer_)
+        return;
+
+    UpdateVibration();
+    UpdateTimer();
+
+    if (falseStartPending_
+        && std::chrono::steady_clock::now() >= falseStartMessageEndTime_)
+    {
+        falseStartPending_ = false;
+        ResetRound(true);
+    }
+
+    if (startButton_) startButton_->Update();
+    if (leftStopButton_) leftStopButton_->Update();
+    if (rightStopButton_) rightStopButton_->Update();
+
+    UpdateInput();
+
+    if (winnerFollowupPending_
+        && std::chrono::steady_clock::now() >= winnerFollowupTime_)
+    {
+        Audio::Play(winnerFollowupSeHandle_);
+        winnerFollowupPending_ = false;
+    }
+}
+
+void PlaySceneButton::UpdateVibration()
+{
     for (int i = 0; i < 2; ++i)
     {
         if (vibrationPending_[i] &&
@@ -326,108 +354,86 @@ void PlaySceneButton::Draw()
             vibrationPending_[i] = false;
         }
     }
+}
 
-    //タイマー更新
+void PlaySceneButton::UpdateTimer()
+{
     const bool wasWaiting = timer_->IsWaiting();
     timer_->Update();
 
-    //計測開始時
     if (wasWaiting && timer_->IsRunning())
-    {
         Audio::Play(countdownSeHandle_);
-    }
 
-    //心拍振動更新
+    const float deltaTime = ImGui::GetCurrentContext()
+        ? ImGui::GetIO().DeltaTime
+        : 0.0f;
+
     if (timer_->IsRunning())
     {
         if (!heartBeat_.IsActive())
             heartBeat_.Start();
 
-        heartBeat_.Update(ImGui::GetIO().DeltaTime);
+        heartBeat_.Update(deltaTime);
     }
     else if (heartBeat_.IsActive())
     {
         heartBeat_.Stop();
     }
+}
 
-    controllerTest_.Draw();
-
-    if (!font_ || !timer_)
+void PlaySceneButton::UpdateInput()
+{
+    if (falseStartPending_)
         return;
 
-    //フライング表示が終了したらラウンドを仕切り直す
-    if (falseStartPending_
-        && std::chrono::steady_clock::now() >= falseStartMessageEndTime_)
-    {
-        falseStartPending_ = false;
-        ResetRound(true);
-    }
-
-    //コントローラーのAボタン入力
     const bool pad0A = Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 0);
     const bool pad1A = Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 1);
 
-    //フライング表示中は入力を受け付けない
-    if (!falseStartPending_)
+    if (gameFinished_)
     {
-        //試合終了後：次ラウンドの準備
-        if (gameFinished_)
-        {
-            if (pad0A && !leftReady_)
-                leftReady_ = true;
+        if (pad0A && !leftReady_)
+            leftReady_ = true;
 
-            if (pad1A && !rightReady_)
-                rightReady_ = true;
+        if (pad1A && !rightReady_)
+            rightReady_ = true;
 
-            //両者READYで次ラウンド開始
-            if (leftReady_ && rightReady_)
-            {
-                OnStartClicked();
-            }
-        }
-        //ゲーム開始前
-        else if (!timer_->IsWaiting() && !timer_->IsRunning() && !hasResult_)
-        {
-            if (pad0A || pad1A)
-            {
-                OnStartClicked();
-            }
-        }
-        //ゲーム中：各プレイヤーのSTOP
-        else
-        {
-            if (pad0A)
-            {
-                OnStopClicked(-1);
-            }
+        if (leftReady_ && rightReady_)
+            OnStartClicked();
 
-            if (pad1A)
-            {
-                OnStopClicked(1);
-            }
-        }
-    }
-
-    if (!ImGui::GetCurrentContext())
         return;
-
-    if (winnerFollowupPending_
-        && std::chrono::steady_clock::now() >= winnerFollowupTime_)
-    {
-        Audio::Play(winnerFollowupSeHandle_);
-        winnerFollowupPending_ = false;
     }
 
-    const bool wasWaitingForCountdown = timer_->IsWaiting();
-    timer_->Update();
+    if (!timer_->IsWaiting() && !timer_->IsRunning() && !hasResult_)
+    {
+        if (pad0A || pad1A)
+            OnStartClicked();
 
-    if (wasWaitingForCountdown && timer_->IsRunning())
-        Audio::Play(countdownSeHandle_);
+        return;
+    }
+
+    if (pad0A)
+        OnStopClicked(-1);
+
+    if (pad1A)
+        OnStopClicked(1);
+}
+
+void PlaySceneButton::Draw()
+{
+    controllerTest_.Draw();
+
+    if (!font_ || !timer_ || !ImGui::GetCurrentContext())
+        return;
 
     if (startButton_) startButton_->Draw();
     if (leftStopButton_) leftStopButton_->Draw();
     if (rightStopButton_) rightStopButton_->Draw();
 
+    DrawInterface();
+}
+
+void PlaySceneButton::DrawInterface()
+{
     char buffer[64]{};
 
     if (timer_->GetTargetSeconds() > 0)

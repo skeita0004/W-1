@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 #include "FontText.hpp"
-#include "GuiButton.hpp"
 #include "01GameTimer.hpp"
 #include "01PlaySceneButton.hpp"
 #include "Game01Player.hpp"
@@ -19,6 +18,8 @@ class QuickDrawScene : public GameObject
 	PlaySceneButton playSceneButton_;
 	DebugCamera debugCamera_;
 	bool debugCameraEnabled_ = false;
+	bool debugCameraToggleRequested_ = false;
+	bool resetDebugWindowThisFrame_ = false;
 public:
 	//コンストラクタ
 	//引数：parent  親オブジェクト（SceneManager）
@@ -37,7 +38,6 @@ public:
 	void Release() override;
 
 private:
-	GuiButton* startButton = nullptr;
 	Game01Player* leftPlayer_ = nullptr;
 	Game01Player* rightPlayer_ = nullptr;
     QuickDrawSky* sky_ = nullptr;//背景

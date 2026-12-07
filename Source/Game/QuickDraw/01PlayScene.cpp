@@ -79,25 +79,45 @@ void QuickDrawScene::Initialize()
 //更新
 void QuickDrawScene::Update()
 {
+    resetDebugWindowThisFrame_ = ImGui::IsKeyPressed(ImGuiKey_F1);
+
+    if (debugCameraToggleRequested_)
+    {
+        debugCameraEnabled_ = !debugCameraEnabled_;
+
+        if (debugCameraEnabled_)
+            debugCamera_.Enable();
+        else
+            debugCamera_.Disable();
+
+        debugCameraToggleRequested_ = false;
+    }
+
+    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    playSceneButton_.SetScreenSize(size.x, size.y);
+    playSceneButton_.Update();
     debugCamera_.Update();
+
+    if (!playSceneButton_.IsGameFinished())
+    {
+        leftPlayer_->SetFallen(false);
+        rightPlayer_->SetFallen(false);
+        return;
+    }
+
+    const int winner = playSceneButton_.GetWinnerSide();
+    leftPlayer_->SetFallen(winner == 1);
+    rightPlayer_->SetFallen(winner == -1);
 }
 
 //描画
 void QuickDrawScene::Draw()
 {
-    const ImVec2 size = ImGui::GetIO().DisplaySize;
-    playSceneButton_.SetScreenSize(size.x, size.y);
     playSceneButton_.Draw();
-
-    //F1でデバッグウィンドウをリセット
-    static bool resetWindow = false;
-
-    if (ImGui::IsKeyPressed(ImGuiKey_F1))
-        resetWindow = true;
 
     //デバッグカメラのON/OFFボタン
 #ifdef _DEBUG
-    if (resetWindow)
+    if (resetDebugWindowThisFrame_)
     {
         ImGui::SetNextWindowPos(
             ImGui::GetMainViewport()->Pos,
@@ -112,50 +132,11 @@ void QuickDrawScene::Draw()
     ImGui::Begin("Debag Camera");
 
     if (ImGui::Button(debugCameraEnabled_ ? "DebugCamera OFF" : "DebugCamera ON"))
-    {
-        debugCameraEnabled_ = !debugCameraEnabled_;
-
-        if (debugCameraEnabled_)
-            debugCamera_.Enable();
-        else
-            debugCamera_.Disable();
-    }
+        debugCameraToggleRequested_ = true;
 
     ImGui::End();
 
-    resetWindow = false;
 #endif
-
-    //試合終了時の処理
-    if (playSceneButton_.IsGameFinished())
-    {
-        const int winner = playSceneButton_.GetWinnerSide();
-
-        //左が勝利 → 右が倒れる
-        if (winner == -1)
-        {
-            leftPlayer_->SetFallen(false);
-            rightPlayer_->SetFallen(true);
-        }
-        //右が勝利 → 左が倒れる
-        else if (winner == 1)
-        {
-            leftPlayer_->SetFallen(true);
-            rightPlayer_->SetFallen(false);
-        }
-        //引き分け
-        else
-        {
-            leftPlayer_->SetFallen(false);
-            rightPlayer_->SetFallen(false);
-        }
-    }
-    else
-    {
-        //試合中は両者起立
-        leftPlayer_->SetFallen(false);
-        rightPlayer_->SetFallen(false);
-    }
 }
 
 //開放

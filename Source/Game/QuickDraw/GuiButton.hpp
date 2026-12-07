@@ -16,6 +16,7 @@ public:
 
 
     void Draw();
+    void Update();
 
     void SetPosition(int x, int y);
     void SetSize(int width, int height);
@@ -51,6 +52,7 @@ private:
 
     bool active_ = true;
     bool focused_ = false;
+    bool hovered_ = false;
     std::string description_;
     void* textureId_ = nullptr;
 

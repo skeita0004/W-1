@@ -22,6 +22,7 @@ public:
     PlaySceneButton& operator=(const PlaySceneButton&) = delete;
 
     void Draw();
+    void Update();
 
     void SetScreenSize(float screenWidth, float screenHeight);
 
@@ -46,6 +47,10 @@ private:
     void OnStopClicked(int side);
     void UpdateButtonPositions();
     void ResetRound(bool restartTimer);
+    void UpdateVibration();
+    void UpdateTimer();
+    void UpdateInput();
+    void DrawInterface();
 
     float screenWidth_ = 800.0f;
     float screenHeight_ = 600.0f;

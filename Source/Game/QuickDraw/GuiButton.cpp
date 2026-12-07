@@ -58,6 +58,29 @@ GuiButton::GuiButton(
 {
 }
 
+void GuiButton::Update()
+{
+    if (!active_ || width <= 0 || height <= 0)
+    {
+        hovered_ = false;
+        return;
+    }
+
+    if (ImGui::GetCurrentContext() == nullptr)
+    {
+        hovered_ = false;
+        return;
+    }
+
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const ImVec2 buttonMin(viewport->Pos.x + x, viewport->Pos.y + y);
+    const ImVec2 buttonMax(buttonMin.x + width, buttonMin.y + height);
+    hovered_ = ImGui::IsMouseHoveringRect(buttonMin, buttonMax);
+
+    if (hovered_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && onClick)
+        onClick();
+}
+
 void GuiButton::Draw()
 {
     if (!active_ || width <= 0 || height <= 0)
@@ -120,22 +143,13 @@ void GuiButton::Draw()
 
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
-    //マウスがボタンの範囲内にあるか
-    const bool isButtonHovered =
-        ImGui::IsMouseHoveringRect(buttonMin, buttonMax);
-
-    //ホバー中に左クリックされたか
-    const bool clicked =
-        isButtonHovered &&
-        ImGui::IsMouseClicked(ImGuiMouseButton_Left);
-
     //背景色
     unsigned int backgroundColor = normalColor_;
 
-    if (isButtonHovered)
+    if (hovered_)
         backgroundColor = hoveredColor_;
 
-    if (isButtonHovered &&
+    if (hovered_ &&
         ImGui::IsMouseDown(ImGuiMouseButton_Left))
     {
         backgroundColor = activeColor_;
@@ -182,7 +196,7 @@ void GuiButton::Draw()
     }
 
     //説明を表示
-    if (isButtonHovered && !description_.empty())
+    if (hovered_ && !description_.empty())
     {
         ImGui::SetTooltip(
             "%s",
@@ -213,11 +227,6 @@ void GuiButton::Draw()
 
     ImGui::End();
 
-    //クリック時のコールバック
-    if (clicked && onClick)
-    {
-        onClick();
-    }
 }
 
 void GuiButton::SetPosition(int newX, int newY)
