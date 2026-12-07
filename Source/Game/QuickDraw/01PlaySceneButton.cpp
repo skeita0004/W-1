@@ -1,46 +1,53 @@
-﻿
-#include "01PlaySceneButton.hpp"
+﻿#include "01PlaySceneButton.hpp"
 #include "Audio.hpp"
 #include "Input.hpp"
 #include <imgui.h>
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <random>
-#include <cmath>
-#include <string>
+
+namespace
+{
+    constexpr int BUTTON_WIDTH = 180;
+    constexpr int BUTTON_HEIGHT = 56;
+    constexpr int SCREEN_MARGIN = 24;
+}
 
 //初期化
 bool PlaySceneButton::Initialize(
-    float screenWidth, float screenHeight,
-    FontText* font, FontText* japaneseFont, GameTimer* timer)
+    float screenWidth,
+    float screenHeight,
+    FontText* font,
+    FontText* japaneseFont,
+    GameTimer* timer)
 {
-    //フォントとタイマーが有効か確認
     if (!font || !japaneseFont || !timer)
         return false;
 
     font_ = font;
     japaneseFont_ = japaneseFont;
     timer_ = timer;
-    buttonSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se04.mp3", false, 3);
-    winnerSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se00.mp3");
-    winnerFollowupSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se02.mp3");
-    falseStartSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se06.mp3");
+
+    buttonSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se04.mp3", false, PLAYER_COUNT);
+    gunshotSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se00.mp3");
+    fallSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se02.mp3");
+    falseStartSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se06.mp3", false, PLAYER_COUNT);
     countdownSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se07.mp3");
+
+    startButton_.reset(new GuiButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, "START"));
+    startButton_->SetDescription("Start the round (Space / Enter)");
+    startButton_->onClick = [this]() { OnStartButtonClicked(); };
+
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        stopButtons_[i].reset(new GuiButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, "STOP"));
+        stopButtons_[i]->SetDescription(
+            "P" + std::to_string(i + 1) + " Stop (" + std::to_string(i + 1) + " / Pad A)");
+        stopButtons_[i]->onClick = [this, i]() { OnStopClicked(i); };
+    }
+
     SetScreenSize(screenWidth, screenHeight);
-
-    startButton_.reset(new GuiButton(0, 0, 180, 56, "START"));
-    leftStopButton_.reset(new GuiButton(0, 0, 180, 56, "STOP"));
-    rightStopButton_.reset(new GuiButton(0, 0, 180, 56, "STOP"));
-
-    startButton_->SetDescription("CountStart");
-    leftStopButton_->SetDescription("L Stop");
-    rightStopButton_->SetDescription("R Stop");
-
-    startButton_->onClick = [this]() { OnStartClicked(); };
-    leftStopButton_->onClick = [this]() { OnStopClicked(-1); };
-    rightStopButton_->onClick = [this]() { OnStopClicked(1); };
-
-    UpdateButtonPositions();//
     Reset();
     return true;
 }
@@ -54,26 +61,30 @@ void PlaySceneButton::SetScreenSize(float screenWidth, float screenHeight)
 
 void PlaySceneButton::UpdateButtonPositions()
 {
-    const int buttonWidth = 180;
-    const int buttonHeight = 56;
-    const int bottomMargin = 24;
-    const int y = (std::max)(0, static_cast<int>(screenHeight_) - buttonHeight - bottomMargin);
-
     if (startButton_)
     {
-        startButton_->SetPosition((static_cast<int>(screenWidth_) - buttonWidth) / 2, y);
-        startButton_->SetSize(buttonWidth, buttonHeight);
+        startButton_->SetPosition(
+            (static_cast<int>(screenWidth_) - BUTTON_WIDTH) / 2,
+            static_cast<int>(screenHeight_ * 0.5f + 80.0f));
+        startButton_->SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
     }
-    if (leftStopButton_)
+
+    for (int i = 0; i < PLAYER_COUNT; ++i)
     {
-        leftStopButton_->SetPosition(24, y);
-        leftStopButton_->SetSize(buttonWidth, buttonHeight);
-    }
-    if (rightStopButton_)
-    {
-        rightStopButton_->SetPosition(
-            (std::max)(0, static_cast<int>(screenWidth_) - buttonWidth - 24), y);
-        rightStopButton_->SetSize(buttonWidth, buttonHeight);
+        if (!stopButtons_[i])
+            continue;
+
+        const bool rightSide = i == 1 || i == 3;
+        const bool upperSide = i == 0 || i == 1;
+        const int x = rightSide
+            ? (std::max)(0, static_cast<int>(screenWidth_) - BUTTON_WIDTH - SCREEN_MARGIN)
+            : SCREEN_MARGIN;
+        const int y = upperSide
+            ? SCREEN_MARGIN
+            : (std::max)(0, static_cast<int>(screenHeight_) - BUTTON_HEIGHT - SCREEN_MARGIN);
+
+        stopButtons_[i]->SetPosition(x, y);
+        stopButtons_[i]->SetSize(BUTTON_WIDTH, BUTTON_HEIGHT);
     }
 }
 
@@ -82,28 +93,90 @@ void PlaySceneButton::Reset()
     if (timer_)
         timer_->Reset();
 
-    leftPressed_ = false;
-    rightPressed_ = false;
+    for (auto& player : players_)
+    {
+        player.stock = INITIAL_STOCK;
+        player.pressed = false;
+        player.falseStart = false;
+        player.ready = false;
+        player.lostStockThisRound = false;
+        player.pressTime = 0.0;
+    }
+
+    vibrationPending_.fill(false);
+    heartBeat_.Stop();
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+        Input::SetPadVibration(0, 0, i);
     hasResult_ = false;
     gameFinished_ = false;
-
-    leftReady_ = false;
-    rightReady_ = false;
-
-    leftTime_ = 0.0;
-    rightTime_ = 0.0;
-    leftFalseStarts_ = 0;
-    rightFalseStarts_ = 0;
-    winnerSide_ = 0;
+    gameOver_ = false;
+    roundFinishedThisFrame_ = false;
+    winnerPlayer_ = -1;
     resultText_.clear();
-    winnerFollowupPending_ = false;
 
-    //フライング表示もリセット
-    falseStartPending_ = false;
+    if (startButton_)
+    {
+        startButton_->SetText("START");
+        startButton_->SetActive(true);
+    }
 
-    if (startButton_) startButton_->SetActive(true);
-    if (leftStopButton_) leftStopButton_->SetActive(false);
-    if (rightStopButton_) rightStopButton_->SetActive(false);
+    for (auto& button : stopButtons_)
+    {
+        if (button)
+            button->SetActive(false);
+    }
+}
+
+bool PlaySceneButton::ShouldPlayerFall(int playerIndex) const
+{
+    if (playerIndex < 0 || playerIndex >= PLAYER_COUNT || !gameFinished_)
+        return false;
+
+    return players_[playerIndex].lostStockThisRound;
+}
+
+int PlaySceneButton::GetAliveCount() const
+{
+    int aliveCount = 0;
+    for (const auto& player : players_)
+    {
+        if (player.stock > 0)
+            ++aliveCount;
+    }
+    return aliveCount;
+}
+
+bool PlaySceneButton::AreAlivePlayersReady() const
+{
+    bool hasAlivePlayer = false;
+    for (const auto& player : players_)
+    {
+        if (player.stock <= 0)
+            continue;
+
+        hasAlivePlayer = true;
+        if (!player.ready)
+            return false;
+    }
+    return hasAlivePlayer;
+}
+
+void PlaySceneButton::OnStartButtonClicked()
+{
+    if (gameOver_)
+    {
+        Reset();
+    }
+    else if (gameFinished_)
+    {
+        for (auto& player : players_)
+        {
+            if (player.stock > 0)
+                player.ready = true;
+        }
+    }
+
+    OnStartClicked();
 }
 
 void PlaySceneButton::OnStartClicked()
@@ -111,206 +184,187 @@ void PlaySceneButton::OnStartClicked()
     if (!timer_ || timer_->IsWaiting() || timer_->IsRunning())
         return;
 
-    //試合終了後は両者READYになるまで開始不可
-    if (gameFinished_ && !(leftReady_ && rightReady_))
+    if (gameFinished_ && !AreAlivePlayersReady())
         return;
 
+    if (GetAliveCount() <= 1)
+        return;
 
     if (startButton_ && startButton_->IsActive())
         Audio::Play(buttonSeHandle_);
 
-    //READY状態をリセット
-    leftReady_ = false;
-    rightReady_ = false;
+    for (auto& player : players_)
+    {
+        if (player.stock <= 0)
+            continue;
 
-    //新しいゲーム開始時はフライング回数をリセット
-    leftFalseStarts_ = 0;
-    rightFalseStarts_ = 0;
-
-    leftPressed_ = false;
-    rightPressed_ = false;
+        player.pressed = false;
+        player.falseStart = false;
+        player.ready = false;
+        player.lostStockThisRound = false;
+        player.pressTime = 0.0;
+    }
 
     hasResult_ = false;
     gameFinished_ = false;
-
-    leftTime_ = 0.0;
-    rightTime_ = 0.0;
-
-    winnerSide_ = 0;
+    roundFinishedThisFrame_ = false;
+    winnerPlayer_ = -1;
     resultText_.clear();
 
-    static std::mt19937 engine((std::random_device())());
-    std::uniform_int_distribution<int> distribution(10, 15);
-
-    //タイマー開始
-    timer_->Start(distribution(engine));
+    static std::mt19937 randomEngine((std::random_device())());
+    std::uniform_int_distribution<int> targetDistribution(10, 15);
+    timer_->Start(targetDistribution(randomEngine));
     countdownStartTime_ = std::chrono::steady_clock::now();
 
-    //ボタン状態更新
     if (startButton_)
         startButton_->SetActive(false);
 
-    if (leftStopButton_)
-        leftStopButton_->SetActive(true);
-
-    if (rightStopButton_)
-        rightStopButton_->SetActive(true);
-}
-
-void PlaySceneButton::ResetRound(bool restartTimer)
-{
-    leftPressed_ = false;
-    rightPressed_ = false;
-    leftTime_ = 0.0;
-    rightTime_ = 0.0;
-    hasResult_ = false;
-    gameFinished_ = false;
-    winnerSide_ = 0;
-    resultText_.clear();
-
-    if (leftStopButton_) leftStopButton_->SetActive(true);
-    if (rightStopButton_) rightStopButton_->SetActive(true);
-    if (startButton_) startButton_->SetActive(false);
-
-    //
-    if (restartTimer && timer_)
+    for (int i = 0; i < PLAYER_COUNT; ++i)
     {
-        timer_->Start(timer_->GetTargetSeconds());
-        countdownStartTime_ = std::chrono::steady_clock::now();
+        if (stopButtons_[i])
+            stopButtons_[i]->SetActive(players_[i].stock > 0);
     }
 }
 
-void PlaySceneButton::OnStopClicked(int side)
+void PlaySceneButton::OnStopClicked(int playerIndex)
 {
-    GuiButton* pressedButton = (side < 0) ? leftStopButton_.get() : rightStopButton_.get();
-    if (!pressedButton || !pressedButton->IsActive())
+    if (playerIndex < 0 || playerIndex >= PLAYER_COUNT)
         return;
 
-    //ボタン押した音
-    Audio::Play(buttonSeHandle_);
+    GuiButton* pressedButton = stopButtons_[playerIndex].get();
+    auto& player = players_[playerIndex];
+    if (!pressedButton || !pressedButton->IsActive() || player.pressed || player.stock <= 0)
+        return;
 
-    //コントローラー振動
-    const int padID = (side < 0) ? 0 : 1;
-    Input::SetPadVibration(50000, 50000, padID);
-    vibrationPending_[padID] = true;
-    vibrationEndTime_[padID] =std::chrono::steady_clock::now() + std::chrono::milliseconds(150);
+    Audio::Play(buttonSeHandle_);
+    Input::SetPadVibration(50000, 50000, playerIndex);
+    vibrationPending_[playerIndex] = true;
+    vibrationEndTime_[playerIndex] =
+        std::chrono::steady_clock::now() + std::chrono::milliseconds(150);
 
     if (!timer_ || !timer_->IsRunning() || gameFinished_)
         return;
 
     const double elapsed = timer_->GetElapsedSeconds();
     const double target = static_cast<double>(timer_->GetTargetSeconds());
+    player.pressed = true;
+    player.pressTime = elapsed;
 
-    //ターゲット時間より前ならフライング。Xを加算して両者とも再挑戦。
+    //フライングでも時計は止めず、全員の入力を待つ
     if (elapsed < target)
     {
+        player.falseStart = true;
         Audio::Play(falseStartSeHandle_);
-
-        if (side < 0)
-            ++leftFalseStarts_;
-        else
-            ++rightFalseStarts_;
-
-        const int falseStartCount = (side < 0) ? leftFalseStarts_ : rightFalseStarts_;
-        if (falseStartCount >= 3)
-        {
-            //3回目のフライングで、そのプレイヤーの負けとしてラウンド終了。
-            hasResult_ = true;
-            gameFinished_ = true;
-            winnerSide_ = (side < 0) ? 1 : -1;
-            resultText_ = (side < 0) ? "L LOSE - R WIN" : "R LOSE - L WIN";
-
-            timer_->Stop();
-
-            //次ラウンドの準備状態をリセット
-            leftReady_ = false;
-            rightReady_ = false;
-
-            if (startButton_) startButton_->SetActive(true);
-            if (leftStopButton_) leftStopButton_->SetActive(false);
-            if (rightStopButton_) rightStopButton_->SetActive(false);
-            return;
-        }
-
-        //フライング表示後、n秒待って仕切り直す
-        timer_->Stop();
-
-        falseStartPending_ = true;
-        falseStartMessageEndTime_ =
-            std::chrono::steady_clock::now() + std::chrono::seconds(3);//<-まつ秒すう
-
-        //操作を無効化
-        leftStopButton_->SetActive(false);
-        rightStopButton_->SetActive(false);
-
-        return;
     }
 
-    //このプレイヤーの押下時刻を記録。タイマー自体は止めない。
-    if (side < 0)
-    {
-        if (leftPressed_)
-            return;
+    pressedButton->SetActive(false);
+    FinishRound();
+}
 
-        leftPressed_ = true;
-        leftTime_ = elapsed;
-        leftStopButton_->SetActive(false);
+void PlaySceneButton::FinishRound()
+{
+    //生存者全員の入力後に結果を確定
+    for (const auto& player : players_)
+    {
+        if (player.stock > 0 && !player.pressed)
+            return;
+    }
+
+    timer_->Stop();
+    hasResult_ = true;
+    gameFinished_ = true;
+    roundFinishedThisFrame_ = true;
+
+    bool hasFalseStart = false;
+    for (const auto& player : players_)
+        hasFalseStart = hasFalseStart || (player.stock > 0 && player.falseStart);
+
+    if (hasFalseStart)
+    {
+        //フライングした人だけストックを減らす
+        resultText_ = "FALSE START:";
+        bool firstPlayer = true;
+        for (int i = 0; i < PLAYER_COUNT; ++i)
+        {
+            auto& player = players_[i];
+            if (player.stock <= 0 || !player.falseStart)
+                continue;
+
+            player.stock--;
+            player.lostStockThisRound = true;
+            resultText_ += firstPlayer ? " P" : ", P";
+            resultText_ += std::to_string(i + 1);
+            firstPlayer = false;
+        }
+        resultText_ += " -1 STOCK";
     }
     else
     {
-        if (rightPressed_)
-            return;
+        //正しい入力で最も早かった人以外のストックを減らす
+        double bestTime = 1.0e30;
+        for (int i = 0; i < PLAYER_COUNT; ++i)
+        {
+            const auto& player = players_[i];
+            if (player.stock > 0 && player.pressTime < bestTime)
+            {
+                bestTime = player.pressTime;
+                winnerPlayer_ = i;
+            }
+        }
 
-        rightPressed_ = true;
-        rightTime_ = elapsed;
-        rightStopButton_->SetActive(false);
+        resultText_ = "P" + std::to_string(winnerPlayer_ + 1) + " WINS ROUND";
+        for (int i = 0; i < PLAYER_COUNT; ++i)
+        {
+            auto& player = players_[i];
+            if (player.stock <= 0 || i == winnerPlayer_)
+                continue;
+
+            player.stock--;
+            player.lostStockThisRound = true;
+        }
+
     }
 
-    //L/R両方の押下が揃った時点で勝敗判定
-    if (leftPressed_ && rightPressed_)
+    const bool someoneLostStock = std::any_of(
+        players_.begin(), players_.end(),
+        [](const auto& player) { return player.lostStockThisRound; });
+    if (someoneLostStock)
     {
-        hasResult_ = true;
-        gameFinished_ = true;
+        Audio::Play(gunshotSeHandle_);
+        Audio::Play(fallSeHandle_);
+    }
 
-        const double leftDifference = std::abs(leftTime_ - target);
-        const double rightDifference = std::abs(rightTime_ - target);
-
-        if (leftDifference < rightDifference)
+    const int aliveCount = GetAliveCount();
+    if (aliveCount == 1)
+    {
+        for (int i = 0; i < PLAYER_COUNT; ++i)
         {
-            winnerSide_ = -1;
-            resultText_ = "L WIN";
+            if (players_[i].stock > 0)
+            {
+                winnerPlayer_ = i;
+                break;
+            }
         }
-        else if (rightDifference < leftDifference)
-        {
-            winnerSide_ = 1;
-            resultText_ = "R WIN";
-        }
-        else
-        {
-            winnerSide_ = 0;
-            resultText_ = "DRAW";
-        }
+        gameOver_ = true;
+        resultText_ = "P" + std::to_string(winnerPlayer_ + 1) + " WINS THE GAME";
+    }
+    else if (aliveCount == 0)
+    {
+        gameOver_ = true;
+        winnerPlayer_ = -1;
+        resultText_ = "DRAW - ALL PLAYERS OUT";
+    }
 
-        if (winnerSide_ != 0)
-        {
-            Audio::Play(winnerSeHandle_);
-            winnerFollowupPending_ = true;
-            winnerFollowupTime_ = std::chrono::steady_clock::now()
-                + std::chrono::milliseconds(500);
-        }
+    for (auto& button : stopButtons_)
+    {
+        if (button)
+            button->SetActive(false);
+    }
 
-        //2人とも押したのでタイマーを止める（押下時刻は個別に記録済み）。
-        timer_->Stop();
-
-        //次ラウンドの準備状態をリセット
-        leftReady_ = false;
-        rightReady_ = false;
-
-        //リザルト画面へ
-        //SceneManager::ChangeScene();
-
-        if (startButton_)
-            startButton_->SetActive(false);
+    if (startButton_)
+    {
+        startButton_->SetText(gameOver_ ? "RESTART" : "NEXT ROUND");
+        startButton_->SetActive(true);
     }
 }
 
@@ -319,33 +373,30 @@ void PlaySceneButton::Update()
     if (!timer_)
         return;
 
-    UpdateVibration();
     UpdateTimer();
+    UpdateVibration();
 
-    if (falseStartPending_
-        && std::chrono::steady_clock::now() >= falseStartMessageEndTime_)
+    if (startButton_)
+        startButton_->Update();
+    for (auto& button : stopButtons_)
     {
-        falseStartPending_ = false;
-        ResetRound(true);
+        if (button)
+            button->Update();
     }
 
-    if (startButton_) startButton_->Update();
-    if (leftStopButton_) leftStopButton_->Update();
-    if (rightStopButton_) rightStopButton_->Update();
-
-    UpdateInput();
-
-    if (winnerFollowupPending_
-        && std::chrono::steady_clock::now() >= winnerFollowupTime_)
+    if (roundFinishedThisFrame_)
+        roundFinishedThisFrame_ = false;
+    else
     {
-        Audio::Play(winnerFollowupSeHandle_);
-        winnerFollowupPending_ = false;
+        UpdateInput();
+        roundFinishedThisFrame_ = false;
     }
+
 }
 
 void PlaySceneButton::UpdateVibration()
 {
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < PLAYER_COUNT; ++i)
     {
         if (vibrationPending_[i] &&
             std::chrono::steady_clock::now() >= vibrationEndTime_[i])
@@ -372,7 +423,6 @@ void PlaySceneButton::UpdateTimer()
     {
         if (!heartBeat_.IsActive())
             heartBeat_.Start();
-
         heartBeat_.Update(deltaTime);
     }
     else if (heartBeat_.IsActive())
@@ -383,39 +433,76 @@ void PlaySceneButton::UpdateTimer()
 
 void PlaySceneButton::UpdateInput()
 {
-    if (falseStartPending_)
-        return;
+    const bool keyboardStart =
+        Input::IsKeyDown(DIK_SPACE) || Input::IsKeyDown(DIK_RETURN);
 
-    const bool pad0A = Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 0);
-    const bool pad1A = Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 1);
+    if (gameOver_)
+    {
+        if (keyboardStart)
+            OnStartButtonClicked();
+        return;
+    }
 
     if (gameFinished_)
     {
-        if (pad0A && !leftReady_)
-            leftReady_ = true;
+        for (int i = 0; i < PLAYER_COUNT; ++i)
+        {
+            if (players_[i].stock > 0 &&
+                Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i))
+            {
+                players_[i].ready = true;
+            }
+        }
 
-        if (pad1A && !rightReady_)
-            rightReady_ = true;
+        if (keyboardStart)
+        {
+            for (auto& player : players_)
+            {
+                if (player.stock > 0)
+                    player.ready = true;
+            }
+        }
 
-        if (leftReady_ && rightReady_)
+        if (AreAlivePlayersReady())
             OnStartClicked();
-
         return;
     }
 
     if (!timer_->IsWaiting() && !timer_->IsRunning() && !hasResult_)
     {
-        if (pad0A || pad1A)
+        if (keyboardStart)
+        {
             OnStartClicked();
+            return;
+        }
 
+        for (int i = 0; i < PLAYER_COUNT; ++i)
+        {
+            if (players_[i].stock > 0 &&
+                Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i))
+            {
+                OnStartClicked();
+                return;
+            }
+        }
         return;
     }
 
-    if (pad0A)
-        OnStopClicked(-1);
+    if (!timer_->IsRunning())
+        return;
 
-    if (pad1A)
-        OnStopClicked(1);
+    constexpr int STOP_KEYS[PLAYER_COUNT] = {
+        DIK_1, DIK_2, DIK_3, DIK_4
+    };
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        if (players_[i].stock > 0 &&
+            (Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i) ||
+             Input::IsKeyDown(STOP_KEYS[i])))
+        {
+            OnStopClicked(i);
+        }
+    }
 }
 
 void PlaySceneButton::Draw()
@@ -425,194 +512,130 @@ void PlaySceneButton::Draw()
     if (!font_ || !timer_ || !ImGui::GetCurrentContext())
         return;
 
-    if (startButton_) startButton_->Draw();
-    if (leftStopButton_) leftStopButton_->Draw();
-    if (rightStopButton_) rightStopButton_->Draw();
+    if (startButton_)
+        startButton_->Draw();
+    for (auto& button : stopButtons_)
+    {
+        if (button)
+            button->Draw();
+    }
 
     DrawInterface();
 }
 
 void PlaySceneButton::DrawInterface()
 {
-    char buffer[64]{};
+    char buffer[96]{};
+    const float resultY = screenHeight_ * 0.5f - 40.0f;
 
     if (timer_->GetTargetSeconds() > 0)
     {
-        std::snprintf(buffer, sizeof(buffer), "Target: %d", timer_->GetTargetSeconds());
-        font_->Draw(screenWidth_ - 190.0f, 20.0f, buffer, 0xFFFFFFFF);
+        std::snprintf(buffer, sizeof(buffer), "TARGET: %d", timer_->GetTargetSeconds());
+        font_->Draw(screenWidth_ * 0.5f - 100.0f, 20.0f, buffer, 0xFFFFFFFF);
     }
 
-    //待機時間にゲーム説明
     if (timer_->IsWaiting())
     {
-        //待機開始からの経過時間
-        const double elapsed =
-            std::chrono::duration<double>(
-                std::chrono::steady_clock::now() - countdownStartTime_
-            ).count();
-
-        //最初のFADE_START秒は不透明、最後のFADE_END秒でフェードアウト
+        const double waitElapsed = std::chrono::duration<double>(
+            std::chrono::steady_clock::now() - countdownStartTime_).count();
         constexpr double FADE_START = 3.0;
         constexpr double FADE_END = 5.0;
+        const double opacity = waitElapsed <= FADE_START
+            ? 1.0
+            : (std::max)(0.0, 1.0 - (waitElapsed - FADE_START) / (FADE_END - FADE_START));
+        const unsigned int alpha = static_cast<unsigned int>(opacity * 255.0);
+        const unsigned int messageColor = (alpha << 24) | 0x00FFFFFF;
 
-        double opacity = 1.0;
-
-        if (elapsed > FADE_START)
-        {
-            opacity = (std::max)(
-                0.0,
-                1.0 - (elapsed - FADE_START) / (FADE_END - FADE_START)
-            );
-        }
-
-        const unsigned int alpha =
-            static_cast<unsigned int>(opacity * 255.0);
-
-        const unsigned int messageColor =
-            (alpha << 24) | 0x00FFFFFF;
-
-        //ターゲット時間
-        std::snprintf(buffer, sizeof(buffer), "Target: %d second", timer_->GetTargetSeconds());
-
+        std::snprintf(buffer, sizeof(buffer), "Target: %d seconds", timer_->GetTargetSeconds());
         japaneseFont_->Draw(
-            screenWidth_ * 0.4f - 100.0f,
-            screenHeight_ * 0.5f - 40.0f,
+            screenWidth_ * 0.5f - 160.0f,
+            screenHeight_ * 0.5f - 100.0f,
             buffer,
-            messageColor
-        );
-
+            messageColor);
         japaneseFont_->Draw(
-            screenWidth_ * 0.3f - 130.0f,
-            screenHeight_ * 0.5f + 10.0f,
-            "Click[STOP] or XBOX(A)",
-            messageColor
-        );
+            screenWidth_ * 0.5f - 270.0f,
+            screenHeight_ * 0.5f - 45.0f,
+            "Press STOP key 1-4 or Xbox A after the signal",
+            messageColor);
     }
-    else if (timer_->IsRunning() && timer_->GetTargetSeconds() > 0)
+    if (timer_->GetTargetSeconds() > 0 &&
+        (timer_->IsRunning() || (gameFinished_ && timer_->IsStopped())))
     {
         const double elapsed = timer_->GetElapsedSeconds();
-        constexpr double FADE_SECONDS = 5.0;//この秒数まで徐々に透明化していく
-
+        constexpr double FADE_SECONDS = 5.0;
         const double opacity = (std::max)(0.0, 1.0 - elapsed / FADE_SECONDS);
-
-        const unsigned int alpha =
-            static_cast<unsigned int>(opacity * 255.0);
-
-        const unsigned int timerColor =
-            (alpha << 24) | 0x00FFFFFF;
-
+        const unsigned int alpha = static_cast<unsigned int>(opacity * 255.0);
         std::snprintf(buffer, sizeof(buffer), "%05.2f", elapsed);
-
         font_->Draw(
             screenWidth_ * 0.5f - 45.0f,
-            20.0f,
+            65.0f,
             buffer,
-            timerColor
-        );
+            (alpha << 24) | 0x00FFFFFF);
     }
 
-    //フライング表示
-    if (falseStartPending_)
+    for (int i = 0; i < PLAYER_COUNT; ++i)
     {
-        font_->Draw(
-            screenWidth_ * 0.5f - 130.0f,
-            screenHeight_ * 0.5f - 30.0f,
-            "TOO EARLY!",
-            0xFFFF5555
-        );
+        const bool rightSide = i == 1 || i == 3;
+        const bool upperSide = i == 0 || i == 1;
+        const float x = rightSide ? screenWidth_ - 230.0f : 24.0f;
+        const float y = upperSide ? 88.0f : screenHeight_ - 118.0f;
+
+        std::snprintf(buffer, sizeof(buffer), "P%d  STOCK: %d", i + 1, players_[i].stock);
+        font_->Draw(x, y, buffer, players_[i].stock > 0 ? 0xFFFFFFFF : 0xFF777777);
+
+        if (players_[i].pressed)
+        {
+            if (!gameFinished_)
+            {
+                font_->Draw(x, y + 30.0f, "LOCK", 0xFFFF5555);
+            }
+            else if (players_[i].falseStart)
+            {
+                font_->Draw(x, y + 30.0f, "FALSE START", 0xFFFF5555);
+            }
+            else
+            {
+                std::snprintf(buffer, sizeof(buffer), "%.2f", players_[i].pressTime);
+                font_->Draw(x, y + 30.0f, buffer, 0xFFFFFFFF);
+            }
+
+            if (players_[i].stock <= 0)
+                font_->Draw(x, y + 58.0f, "OUT", 0xFFFF5555);
+        }
+        else if (players_[i].stock <= 0)
+            font_->Draw(x, y + 30.0f, "OUT", 0xFFFF5555);
+        else if (gameFinished_ && !gameOver_)
+        {
+            font_->Draw(
+                x, y + 30.0f,
+                players_[i].ready ? "READY" : "PRESS A",
+                players_[i].ready ? 0xFF55FF55 : 0xFFFFFFFF);
+        }
     }
 
-    //各ボタンの下にフライング回数をXで表示
-    const float resultY = screenHeight_ - 56.0f - 24.0f - 36.0f;
-
-    std::string leftMarks;
-    std::string rightMarks;
-
-    for (int i = 0; i < leftFalseStarts_; ++i)
-        leftMarks += "X ";
-
-    for (int i = 0; i < rightFalseStarts_; ++i)
-        rightMarks += "X ";
-
-    if (!leftMarks.empty())
-        font_->Draw(
-            24.0f + 48.0f,
-            resultY + 28.0f,
-            leftMarks.c_str(),
-            0xFFFF5555
-        );
-
-    if (!rightMarks.empty())
-        font_->Draw(
-            screenWidth_ - 180.0f - 24.0f + 48.0f,
-            resultY + 28.0f,
-            rightMarks.c_str(),
-            0xFFFF5555
-        );
-
-    //押した瞬間の時間を、それぞれのボタンの近くに表示
-    if (leftPressed_)
-    {
-        std::snprintf(buffer, sizeof(buffer), "%.2f", leftTime_);
-
-        font_->Draw(
-            24.0f + 48.0f,
-            resultY,
-            buffer,
-            0xFFFFFFFF
-        );
-    }
-
-    if (rightPressed_)
-    {
-        std::snprintf(buffer, sizeof(buffer), "%.2f", rightTime_);
-
-        font_->Draw(
-            screenWidth_ - 180.0f - 24.0f + 48.0f,
-            resultY,
-            buffer,
-            0xFFFFFFFF
-        );
-    }
-
-    //試合結果
     if (hasResult_)
     {
         font_->Draw(
-            screenWidth_ * 0.5f - 40.0f,
-            resultY - 40.0f,
+            screenWidth_ * 0.5f - 250.0f,
+            resultY,
             resultText_.c_str(),
-            0xFFFFFFFF
-        );
-    }
+            0xFFFFFFFF);
 
-    //次ラウンド準備表示
-    if (gameFinished_)
-    {
-        const float readyY = screenHeight_ * 0.5f + 80.0f;
-
-        //中央のREADY案内
-        font_->Draw(
-            screenWidth_ * 0.5f - 90.0f,
-            readyY - 40.0f,
-            "READY...",
-            0xFFFFFFFF
-        );
-
-        //左プレイヤー準備状態
-        font_->Draw(
-            72.0f,
-            readyY,
-            leftReady_ ? "READY" : "PRESS A",
-            leftReady_ ? 0xFF55FF55 : 0xFFFFFFFF
-        );
-
-        //右プレイヤー準備状態
-        font_->Draw(
-            screenWidth_ - 180.0f + 0.0f,
-            readyY,
-            rightReady_ ? "READY" : "PRESS A",
-            rightReady_ ? 0xFF55FF55 : 0xFFFFFFFF
-        );
+        if (!gameOver_)
+        {
+            font_->Draw(
+                screenWidth_ * 0.5f - 155.0f,
+                resultY + 40.0f,
+                "A / SPACE / ENTER / NEXT ROUND",
+                0xFFFFFFFF);
+        }
+        else
+        {
+            font_->Draw(
+                screenWidth_ * 0.5f - 155.0f,
+                resultY + 40.0f,
+                "SPACE / ENTER TO RESTART",
+                0xFFFFFFFF);
+        }
     }
 }

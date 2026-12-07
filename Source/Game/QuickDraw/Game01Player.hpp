@@ -11,6 +11,7 @@ public:
         GameObject* parent,
         const std::string& modelPath,
         float posX,
+        float posZ,
         float rotateY
     );
 

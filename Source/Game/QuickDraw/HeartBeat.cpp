@@ -33,8 +33,8 @@ void HeartBeat::Stop()
 //振動設定
 void HeartBeat::SetVibration(int power)
 {
-    Input::SetPadVibration(0, power, 0);
-    Input::SetPadVibration(0, power, 1);
+	for (int padID = 0; padID < 4; ++padID)
+		Input::SetPadVibration(0, power, padID);
 }
 
 //鼓動開始

@@ -4,11 +4,16 @@
 
 #include <cassert>
 
-Game01Player::Game01Player(GameObject* parent,const std::string& modelPath,float posX,float rotateY)
+Game01Player::Game01Player(
+    GameObject* parent,
+    const std::string& modelPath,
+    float posX,
+    float posZ,
+    float rotateY)
     : GameObject(parent, "Game01Player"),modelPath_(modelPath),defaultRotateY_(rotateY)
 {
     //初期位置
-    transform_.position = XMFLOAT3(posX,0.0f,-1.0f);
+    transform_.position = XMFLOAT3(posX,0.0f,posZ);
 
     //拡大率
     transform_.scale = XMFLOAT3(0.015f,0.015f,0.015f);

@@ -6,6 +6,7 @@
 #include "Game01Player.hpp"
 #include "QuickDrawSky.hpp"
 #include "DebugCamera.hpp"
+#include <array>
 
 //プレイシーンを管理するクラス
 class QuickDrawScene : public GameObject
@@ -38,7 +39,6 @@ public:
 	void Release() override;
 
 private:
-	Game01Player* leftPlayer_ = nullptr;
-	Game01Player* rightPlayer_ = nullptr;
+	std::array<Game01Player*, PlaySceneButton::PLAYER_COUNT> players_{};
     QuickDrawSky* sky_ = nullptr;//背景
 };

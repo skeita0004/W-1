@@ -18,8 +18,8 @@ namespace
 //振動を停止
 void ControllerTest::StopAll()
 {
-    Input::SetPadVibration(0, 0, 0);
-    Input::SetPadVibration(0, 0, 1);
+    for (int padID = 0; padID < 4; ++padID)
+        Input::SetPadVibration(0, 0, padID);
 
     targetPad_ = -1;
 }
@@ -61,49 +61,30 @@ void ControllerTest::StartIdentifyStep()
     //まず両方の振動を停止
     StopAll();
 
-    //5段階終了したら完了
-    if (step_ >= 5)
+    //8段階終了したら完了
+    if (step_ >= 7)
     {
         mode_ = VibrationMode::None;
         timer_ = 0.0f;
         return;
     }
 
-    //0: L振動
-    //1: 間隔
-    //2: R振動
-    //3: 間隔
-    //4: R振動
-
-    if (step_ == 0)
+    //0,2,4,6:各パッドを振動
+    //1,3,5:間隔
+    if (step_ % 2 == 0)
     {
-        targetPad_ = 0;
+        targetPad_ = step_ / 2;
 
         Input::SetPadVibration(
             VIBRATION_POWER,
             VIBRATION_POWER,
-            0
+            targetPad_
         );
 
         timer_ = VIBRATION_TIME;
-    }
-    else if (step_ == 1 || step_ == 3)
-    {
-        //無振動の時間
-        timer_ = VIBRATION_INTERVAL;
     }
     else
-    {
-        targetPad_ = 1;
-
-        Input::SetPadVibration(
-            VIBRATION_POWER,
-            VIBRATION_POWER,
-            1
-        );
-        
-        timer_ = VIBRATION_TIME;
-    }
+        timer_ = VIBRATION_INTERVAL;
 }
 
 
@@ -155,22 +136,34 @@ void ControllerTest::Draw()
         ImGui::Text("Controller Assignment");
         ImGui::Separator();
 
-        ImGui::Text("L : XInput Pad 0");
-        ImGui::Text("R : XInput Pad 1");
+        ImGui::Text("P1 : XInput Pad 0");
+        ImGui::Text("P2 : XInput Pad 1");
+        ImGui::Text("P3 : XInput Pad 2");
+        ImGui::Text("P4 : XInput Pad 3");
 
         ImGui::Spacing();
 
-        if (ImGui::Button("L-Check"))
+        if (ImGui::Button("P1-Check"))
         {
             StartSingle(0);
         }
 
         ImGui::SameLine();
 
-        if (ImGui::Button("R-Check"))
+        if (ImGui::Button("P2-Check"))
         {
             StartSingle(1);
         }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("P3-Check"))
+            StartSingle(2);
+
+        ImGui::SameLine();
+
+        if (ImGui::Button("P4-Check"))
+            StartSingle(3);
 
         ImGui::Spacing();
 

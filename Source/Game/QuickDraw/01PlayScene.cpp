@@ -13,6 +13,8 @@
 #include <CameraSet.hpp>
 #include "QuickDrawSky.hpp"
 #include "DebugCamera.hpp"
+#include <array>
+#include <string>
 
 //コンストラクタ
 QuickDrawScene::QuickDrawScene(GameObject * parent)
@@ -25,8 +27,8 @@ void QuickDrawScene::Initialize()
 {
     //カメラ設定
     auto camera = CameraSet::GetCurrent();
-    camera->GetTransform().position = XMFLOAT3(0.0f, 0.8f, -4.0f);
-    camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.0f, 0.0f);
+    camera->GetTransform().position = XMFLOAT3(0.0f, 5.0f, -11.0f);
+    camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.5f, 0.0f);
 
     //背景
     sky_ = new QuickDrawSky(this);
@@ -36,18 +38,34 @@ void QuickDrawScene::Initialize()
     bgmHandle_ = Audio::Load("Audio/QuickDraw/Game01Bgm00.wav", true);
     Audio::Play(bgmHandle_);
 
-    //左プレイヤー
-    leftPlayer_ = new Game01Player(this,"Models/QuickDraw/Cowboy01.fbx",-4.0f,90.0f);
-    //leftPlayer_ = new Game01Player(this, "Models/QuickDraw/Tumbleweed03.fbx", -4.0f, 90.0f);
+    //4人を四隅に置き、中央を向かせる
+    const std::array<std::string, PlaySceneButton::PLAYER_COUNT> playerModels = {
+        "Models/QuickDraw/Cowboy00.fbx",
+        "Models/QuickDraw/Cowboy01.fbx",
+        "Models/QuickDraw/Cowboy02.fbx",
+        "Models/QuickDraw/Cowboy00.fbx"
+    };
+    const std::array<XMFLOAT3, PlaySceneButton::PLAYER_COUNT> playerPositions = {
+        XMFLOAT3(-2.8f, 0.0f, 1.8f),
+        XMFLOAT3(2.8f, 0.0f, 1.8f),
+        XMFLOAT3(-2.8f, 0.0f, -1.8f),
+        XMFLOAT3(2.8f, 0.0f, -1.8f)
+    };
+    const std::array<float, PlaySceneButton::PLAYER_COUNT> playerRotations = {
+        123.0f, 237.0f, 57.0f, 303.0f
+    };
 
-    PushBackChild(leftPlayer_);
-    leftPlayer_->Initialize();
-
-    //右プレイヤー
-    rightPlayer_ = new Game01Player(this,"Models/QuickDraw/Cowboy02.fbx",4.0f,270.0f);
-
-    PushBackChild(rightPlayer_);
-    rightPlayer_->Initialize();
+    for (int i = 0; i < PlaySceneButton::PLAYER_COUNT; ++i)
+    {
+        players_[i] = new Game01Player(
+            this,
+            playerModels[i],
+            playerPositions[i].x,
+            playerPositions[i].z,
+            playerRotations[i]);
+        PushBackChild(players_[i]);
+        players_[i]->Initialize();
+    }
 
     //地面
     Instantiate<Ground>(this);
@@ -98,16 +116,10 @@ void QuickDrawScene::Update()
     playSceneButton_.Update();
     debugCamera_.Update();
 
-    if (!playSceneButton_.IsGameFinished())
+    for (int i = 0; i < PlaySceneButton::PLAYER_COUNT; ++i)
     {
-        leftPlayer_->SetFallen(false);
-        rightPlayer_->SetFallen(false);
-        return;
+        players_[i]->SetFallen(playSceneButton_.ShouldPlayerFall(i));
     }
-
-    const int winner = playSceneButton_.GetWinnerSide();
-    leftPlayer_->SetFallen(winner == 1);
-    rightPlayer_->SetFallen(winner == -1);
 }
 
 //描画
