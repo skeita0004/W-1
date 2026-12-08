@@ -41,10 +41,10 @@ private:
         Selection_Board_A,  // 木板の画像(1P or 2P用)
         Selection_Board_B,  // 木板の画像(3P用)
         Selection_Board_C,  // 木板の画像(4P用)
-        Button_A,           // x-Box ボタン(A)
-        Button_B,           // x-Box ボタン(B)
-        Button_Y,           // x-Box ボタン(Y)
-        Button_X,           // x-Box ボタン(X)
+        Button_A,           // X-box ボタン(A)
+        Button_B,           // X-box ボタン(B)
+        Button_Y,           // X-box ボタン(Y)
+        Button_X,           // X-box ボタン(X)
         UI_Max              // UIの限界値
     };
 

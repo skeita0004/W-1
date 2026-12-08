@@ -26,10 +26,10 @@ namespace
         {-0.45f,-0.6f,0.0f},
         {  0.0f,-0.6f,0.0f},
         { 0.45f,-0.6f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f}
+        {-0.45f,-0.35f,0.0f},
+        {  0.0f,-0.35f,0.0f},
+        { 0.45f,-0.35f,0.0f},
+        { 0.45f,-0.35f,0.0f}
     };
     const XMFLOAT3 Init_Rot[UI::Image_Max] = { // 回転
         {0.0f,0.0f,0.0f},
@@ -43,13 +43,13 @@ namespace
     };
     const XMFLOAT3 Init_Sca[UI::Image_Max] = { // 拡大率
         {1.6f,1.0f,0.0f},
-        {0.4f,0.8f,0.0f},
-        {0.4f,0.8f,0.0f},
-        {0.4f,0.8f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f},
-        {0.0f,0.0f,0.0f}
+        {0.285f,0.225f,0.0f},
+        {0.285f,0.225f,0.0f},
+        {0.285f,0.225f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f}
     };
 }
 
@@ -76,13 +76,21 @@ void UI::Initialize()
     // UIの画像のロード
     {
         hImage_[Back_Board]
-            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+            = Image::Load("Image/BombGame/UI_1.png");    // 木材
         hImage_[Selection_Board_A]
-            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+            = Image::Load("Image/BombGame/Paper.png");   // 羊皮紙
         hImage_[Selection_Board_B]
-            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+            = Image::Load("Image/BombGame/Paper.png");   // 羊皮紙
         hImage_[Selection_Board_C]
-            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+            = Image::Load("Image/BombGame/Paper.png");   // 羊皮紙
+        hImage_[Button_A]
+            = Image::Load("Image/BombGame/Button_A.png");   // X-box ボタン(A)
+        hImage_[Button_B]
+            = Image::Load("Image/BombGame/Button_B.png");   // X-box ボタン(B)
+        hImage_[Button_Y]
+            = Image::Load("Image/BombGame/Button_Y.png");   // X-box ボタン(Y)
+        hImage_[Button_X]
+            = Image::Load("Image/BombGame/Button_X.png");   // X-box ボタン(X)
 
         assert(hImage_[Back_Board] >= 0);
         assert(hImage_[Selection_Board_A] >= 0);
@@ -107,7 +115,7 @@ void UI::Initialize()
 
     //sc = FindObject<Clay>("Clay");
 
-    textSelection_.Initialize("Fonts/Rye-Regular.ttf", 64.0f);
+    textSelection_.Initialize("Fonts/Rye-Regular.ttf", 52.0f);
     textTimer_.Initialize("Fonts/Rye-Regular.ttf", 86.0f);
 }
 
@@ -206,54 +214,6 @@ void UI::Draw()
         Image::Draw(hImage_[i]);
     }
 
-
-
-
-    // UI表示（弾）
-    {
-        // 1P
-        {
-            /*
-            transform_.position = {Init_Pos[Bullet_UI1p]};  // 位置
-            transform_.scale    = {Init_Sca[Bullet_UI1p]};  // 拡大率
-            Image::SetTransform(hImage_[Bullet_UI1p], transform_);
-            Image::Draw(hImage_[Bullet_UI1p]);
-
-            transform_.position = {Init_Pos[Board_1p]};  // 位置
-            transform_.scale    = {Init_Sca[Board_1p]};  // 拡大率
-            Image::SetTransform(hImage_[Board_1p], transform_);
-            Image::Draw(hImage_[Board_1p]);
-
-            // 弾の残数
-            char str[str_num];
-            sprintf_s(str, "x %d", Bullet_num[PLAYER_1]);
-            // sprintf_s(str, "x ---");
-            textB_num_.Draw(90, 600, str);
-            */
-        }
-
-        // 2P
-        {
-            /*
-            transform_.position = {Init_Pos[Bullet_UI2p]};  // 位置
-            transform_.scale = {Init_Sca[Bullet_UI2p]};     // 拡大率
-            Image::SetTransform(hImage_[Bullet_UI2p], transform_);
-            Image::Draw(hImage_[Bullet_UI2p]);
-
-            transform_.position = {Init_Pos[Board_2p]};  // 位置
-            transform_.scale = {Init_Sca[Board_2p]};     // 拡大率
-            Image::SetTransform(hImage_[Board_2p], transform_);
-            Image::Draw(hImage_[Board_2p]);
-
-            // 弾の残数
-            char str[str_num];
-            sprintf_s(str, "x %d", Bullet_num[PLAYER_2]);
-            // sprintf_s(str, "x ---");
-            textB_num_.Draw(1080, 600, str);
-            */
-        }
-    }
-
     // タイマー表示
     {
         char str[str_num];
@@ -269,24 +229,30 @@ void UI::Draw()
     }
 
     // スコア表示
-    //{
-    //    char str[str_num];
-    //    const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
-    //    const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
+    {
+        char str[str_num];
+        //const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
+        //const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
 
-    //    sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
-    //    textSelection_.Draw(120, 20, str);
+        //sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
+        //textSelection_.Draw(120, 20, str);
 
-    //    //char str[64];
-    //    sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
-    //    textSelection_.Draw(880, 20, str);
-    //}
+        //sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
+        //textSelection_.Draw(880, 20, str);
 
-    // レティクル表示
-    //transform_.position_ = { position_[1].x,position_[1].y,position_[1].z };  // 位置
-    //transform_.scale_ = { scale_[1].x,scale_[1].y,scale_[1].z };  // 拡大率
-    //Image::SetTransform(hImage_[1], transform_);
-    //Image::Draw(hImage_[1]);
+        // とりあえず仮にプレイヤーの選択肢を表示
+        {
+            sprintf_s(str, "Player2");
+            textSelection_.Draw(265, 550, str);
+
+            sprintf_s(str, "Player3");
+            textSelection_.Draw(555, 550, str);
+
+            sprintf_s(str, "Player4");
+            textSelection_.Draw(845, 550, str);
+        }
+    }
+
 
     // ImGui (デバック用)
     {
