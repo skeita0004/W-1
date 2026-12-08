@@ -1,5 +1,7 @@
 ﻿#include "TpsScene.hpp"
 
+#include "Stage.hpp"
+
 TpsScene::TpsScene(GameObject* parent)
     :GameObject(parent, "TpsScene")
 {

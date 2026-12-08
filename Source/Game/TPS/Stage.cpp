@@ -3,7 +3,8 @@
 #include "Player.hpp"
 
 #include "BreakableBlock.hpp"
-#include "UnbreakableBlock.h"
+#include "UnbreakableBlock.hpp"
+#include "Wall.hpp"
 
 Stage::Stage(GameObject* parent)
     : GameObject(parent, "Stage")

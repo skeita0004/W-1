@@ -196,6 +196,7 @@
     <ClCompile Include="Source\Game\TPS\Stage.cpp" />
     <ClCompile Include="Source\Game\TPS\TpsScene.cpp" />
     <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp" />
+    <ClCompile Include="Source\Game\TPS\Wall.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\FontText.hpp" />
@@ -260,7 +261,8 @@
     <ClInclude Include="Source\Game\TPS\ResultScene.hpp" />
     <ClInclude Include="Source\Game\TPS\Stage.hpp" />
     <ClInclude Include="Source\Game\TPS\TpsScene.hpp" />
-    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.h" />
+    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp" />
+    <ClInclude Include="Source\Game\TPS\Wall.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
