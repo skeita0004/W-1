@@ -188,12 +188,10 @@
     <ClCompile Include="Source\Engine\Transform.cpp" />
     <ClCompile Include="Source\Engine\VirtualCameraOrtho.cpp" />
     <ClCompile Include="Source\Engine\VirtualCameraPersp.cpp" />
-    <ClCompile Include="Source\Game\BombGame\Clay.cpp" />
-    <ClCompile Include="Source\Game\BombGame\ClayGameScene.cpp" />
+    <ClCompile Include="Source\Game\BombGame\Bomb.cpp" />
+    <ClCompile Include="Source\Game\BombGame\BombGameScene.cpp" />
     <ClCompile Include="Source\Game\BombGame\ClearScene.cpp" />
     <ClCompile Include="Source\Game\BombGame\Ground.cpp" />
-    <ClCompile Include="Source\Game\BombGame\Gun.cpp" />
-    <ClCompile Include="Source\Game\BombGame\Reticle.cpp" />
     <ClCompile Include="Source\Game\BombGame\UI.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
   </ItemGroup>
@@ -253,13 +251,11 @@
     <ClInclude Include="Source\Engine\Vertex.hpp" />
     <ClInclude Include="Source\Engine\VirtualCameraOrtho.hpp" />
     <ClInclude Include="Source\Engine\VirtualCameraPersp.hpp" />
-    <ClInclude Include="Source\Game\BombGame\Clay.hpp" />
-    <ClInclude Include="Source\Game\BombGame\ClayGameScene.hpp" />
+    <ClInclude Include="Source\Game\BombGame\Bomb.hpp" />
+    <ClInclude Include="Source\Game\BombGame\BombGameScene.hpp" />
     <ClInclude Include="Source\Game\BombGame\ClearScene.hpp" />
     <ClInclude Include="Source\Game\BombGame\Config.hpp" />
     <ClInclude Include="Source\Game\BombGame\Ground.hpp" />
-    <ClInclude Include="Source\Game\BombGame\Gun.hpp" />
-    <ClInclude Include="Source\Game\BombGame\Reticle.hpp" />
     <ClInclude Include="Source\Game\BombGame\UI.hpp" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
   </ItemGroup>

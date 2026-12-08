@@ -6,7 +6,7 @@
 // Game
 #include "Config.hpp"
 
-class Clay;
+//class Clay;
 
 // UIを管理するクラス
 class UI : public GameObject
@@ -34,16 +34,14 @@ private:
     // UIの画像タイプ
     enum UIModel
     {
-        Bullet_UI1p,  // 弾の画像(1P用)
-        Bullet_UI2p,  // 弾の画像(2P用)
-        Board_1p,     // 木板の画像(1P用)
-        Board_2p,     // 木板の画像(2P用)
+        Board_1or2p,  // 木板の画像(1P or 2P用)
+        Board_3p,     // 木板の画像(3P用)
+        Board_4p,     // 木板の画像(4P用)
         UI_Max        // UIの限界値
     };
 
     //　テキスト描画用のオブジェクト
-    FontText textB_num_;
-    FontText textScore_;
+    FontText textSelection_;
     FontText textTimer_;
 
     // UIの座標
@@ -53,24 +51,10 @@ private:
 
     // 画像読み込み
     int hImage_[UI_Max];
+
     // サウンド読み込み
     int hSound_;
-    // 残弾数
-    int Bullet_num[Config::PLAYER_NUM];
+
     // 試合時間
     float Game_Timer;
-
-    bool triggerOld_[Config::PLAYER_NUM] = {false,false};
-
-    // クレーのポインタを参照
-    Clay* sc = nullptr;
-
-    // バイブ用
-    XINPUT_VIBRATION vibration;
-
-    // 振動時間管理
-    float VibrationTimer_[Config::PLAYER_NUM] = {0.0f, 0.0f};
-
-    // 振動させる時間（秒）
-    static constexpr float VIBRATION_TIME = 0.2f;
 };

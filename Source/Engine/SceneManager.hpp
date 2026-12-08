@@ -2,7 +2,7 @@
 #include "GameObject.hpp"
 
 #include  "../Game/TestScene.hpp"
-#include "../Game/BombGame/ClayGameScene.hpp"
+#include "../Game/BombGame/BombGameScene.hpp"
 #include "../Game/BombGame/ClearScene.hpp"
 
 #include <tuple>
@@ -29,7 +29,7 @@ public:
     enum class SceneID : int
     {
         TEST=0,
-        CLAY_GAME,
+        BOMB_GAME,
         RESULT,
         MAX_SCENE_ID
     };
@@ -43,7 +43,7 @@ private:
     // 型の配列として扱う
     using SceneList = std::tuple<
         TestScene,
-        ClayGameScene,
+        BombGameScene,
         ClearScene
     >;
 
@@ -66,14 +66,14 @@ private:
     static const inline std::array<SceneFactoryFn, sceneNum> sceneTable =
     {
         &SceneManager::InstantiateByID<SceneID::TEST>,
-        &SceneManager::InstantiateByID<SceneID::CLAY_GAME>,
-        & SceneManager::InstantiateByID<SceneID::RESULT>,
+        &SceneManager::InstantiateByID<SceneID::BOMB_GAME>,
+        &SceneManager::InstantiateByID<SceneID::RESULT>,
     };
 
     GameObject* InstantiateScene(SceneID _sid,
                                  GameObject* _pParent);
 
-    static const inline SceneID INITIAL_SCENE{SceneID::CLAY_GAME};
+    static const inline SceneID INITIAL_SCENE{SceneID::BOMB_GAME};
 
 	SceneID currentSceneID_;	//現在のシーン
 	SceneID nextSceneID_;		//次のシーン

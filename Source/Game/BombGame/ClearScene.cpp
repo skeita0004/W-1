@@ -8,14 +8,13 @@
 
 // Game
 #include "ClearScene.hpp"
-#include "Clay.hpp"
 
 // その他
 #include <DirectXMath.h>
 #include "imgui.h"
 
 using namespace DirectX;
-using namespace Config;
+using namespace std;
 
 namespace
 {
@@ -48,13 +47,13 @@ void ClearScene::Initialize()
     //画像データのロード
     {
         hImage_[BG]
-            = Image::Load("Image/ClayShooting/BG.jpg");
+            = Image::Load("Image/BombGame/BG.jpg");
         hImage_[WIN]
-            = Image::Load("Image/ClayShooting/WIN.png");
+            = Image::Load("Image/BombGame/WIN.png");
         hImage_[LOSE]
-            = Image::Load("Image/ClayShooting/LOSE.png");
+            = Image::Load("Image/BombGame/LOSE.png");
         hImage_[Board]
-            = Image::Load("Image/ClayShooting/UI_1.png");
+            = Image::Load("Image/BombGame/UI_1.png");
 
         assert(hImage_[BG] >= 0);
         assert(hImage_[WIN] >= 0);
@@ -86,7 +85,7 @@ void ClearScene::Initialize()
     // サウンドデータのロード
     {
         hSound_
-            = Audio::Load("Audio/ClayShooting/Shoot_Gun.wav"); // 弾
+            = Audio::Load("Audio/BombGame/Shoot_Gun.wav"); // 弾
         assert(hSound_ >= 0);
     }
 
@@ -113,6 +112,7 @@ void ClearScene::Draw()
     Image::SetTransform(hImage_[Board], transform_);
     Image::Draw(hImage_[Board]);
 
+    /*
     // プレイヤー１の勝ち
     if (Clay::GetTotalScore_1P() > Clay::GetTotalScore_2P()) {
         // プレイヤー１に「WIN」表示
@@ -162,6 +162,7 @@ void ClearScene::Draw()
         sprintf_s(str, "%.5d", Clay::GetTotalScore_2P());
         textFinal_S_.Draw(700, 280, str);
     }
+    */
 
     textP_num_.Draw(360, 140, "Player1");
     textP_num_.Draw(680, 140, "Player2");

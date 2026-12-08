@@ -8,9 +8,11 @@ namespace Config
     constexpr int SCREEN_HEIGHT = 720;   // 画面の縦幅(px)
 
     // ---- プレイヤー関係 ----
-    constexpr int PLAYER_NUM = 2;   // プレイヤー人数
+    constexpr int PLAYER_NUM = 4;   // プレイヤー人数
     constexpr int PLAYER_1 = 0;     // 配列の添字（1P）
     constexpr int PLAYER_2 = 1;     // 配列の添字（2P）
+    constexpr int PLAYER_3 = 2;     // 配列の添字（3P）
+    constexpr int PLAYER_4 = 3;     // 配列の添字（4P）
 
     // ---- 入力 ----
     // 各プレイヤーが発砲に使うマウスボタン（0：左クリック / 1：右クリック）

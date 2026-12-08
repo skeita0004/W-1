@@ -49,13 +49,13 @@ void Ground::Initialize()
     // モデルデータのロード
     {
         hModel_[Ground_mod]
-            = Model::Load("Model/ClayShooting/Game01_Bg00.fbx");
+            = Model::Load("Model/BombGame/Game01_Bg00.fbx");
         hModel_[Fence]
-            = Model::Load("Model/ClayShooting/Fence01.fbx");
+            = Model::Load("Model/BombGame/Fence01.fbx");
         hModel_[Cactus]
-            = Model::Load("Model/ClayShooting/Cactus00.fbx");
+            = Model::Load("Model/BombGame/Cactus00.fbx");
         hModel_[Rock]
-            = Model::Load("Model/ClayShooting/Rock00.fbx");
+            = Model::Load("Model/BombGame/Rock00.fbx");
 
         assert(hModel_[Ground_mod] >= 0);
         assert(hModel_[Fence] >= 0);

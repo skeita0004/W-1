@@ -29,22 +29,13 @@
   <ItemGroup>
     <ClCompile Include="Source\Engine\FontText.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
-    <ClCompile Include="Source\Game\BombGame\Clay.cpp">
-      <Filter>Game\BombGame</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\BombGame\ClayGameScene.cpp">
+    <ClCompile Include="Source\Game\BombGame\BombGameScene.cpp">
       <Filter>Game\BombGame</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\BombGame\ClearScene.cpp">
       <Filter>Game\BombGame</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\BombGame\Ground.cpp">
-      <Filter>Game\BombGame</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\BombGame\Gun.cpp">
-      <Filter>Game\BombGame</Filter>
-    </ClCompile>
-    <ClCompile Include="Source\Game\BombGame\Reticle.cpp">
       <Filter>Game\BombGame</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\BombGame\UI.cpp">
@@ -174,14 +165,14 @@
     <ClCompile Include="Library\ImGui\cpp\imgui_widgets.cpp">
       <Filter>Library\ImGui</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\Bomb.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
-    <ClInclude Include="Source\Game\BombGame\Clay.hpp">
-      <Filter>Game\BombGame</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\BombGame\ClayGameScene.hpp">
+    <ClInclude Include="Source\Game\BombGame\BombGameScene.hpp">
       <Filter>Game\BombGame</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\BombGame\ClearScene.hpp">
@@ -191,12 +182,6 @@
       <Filter>Game\BombGame</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\BombGame\Ground.hpp">
-      <Filter>Game\BombGame</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\BombGame\Gun.hpp">
-      <Filter>Game\BombGame</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\Game\BombGame\Reticle.hpp">
       <Filter>Game\BombGame</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\BombGame\UI.hpp">
@@ -361,6 +346,9 @@
     </ClInclude>
     <ClInclude Include="Library\ImGui\include\imstb_truetype.h">
       <Filter>Library\ImGui</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\Bomb.hpp">
+      <Filter>Game\BombGame</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

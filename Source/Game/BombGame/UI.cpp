@@ -7,7 +7,6 @@
 
 // Game
 #include "UI.hpp"
-#include "Clay.hpp"
 
 // その他
 #include <DirectXMath.h>
@@ -22,12 +21,12 @@ namespace
     const int str_num = 64;
 
     // UIの初期値(一応あると楽だからここに)
-    const XMFLOAT3 Init_Pos[4] // 位置
-        = {{-0.92f,-0.75f,0.0f},{0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f},{0.6f,0.85f,0.0f}};
-    const XMFLOAT3 Init_Rot[4] // 回転
-        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[4] // 拡大率
-        = {{0.3f,0.3f,0.0f},{0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f},{0.7f,0.4f,0.0f}};
+    const XMFLOAT3 Init_Pos[3] // 位置
+        = {{-0.92f,-0.75f,0.0f},{0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f}};
+    const XMFLOAT3 Init_Rot[3] // 回転
+        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
+    const XMFLOAT3 Init_Sca[3] // 拡大率
+        = {{0.3f,0.3f,0.0f},{0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f}};
 }
 
 // コンストラクタ
@@ -38,9 +37,7 @@ UI::UI(GameObject* parent)
     scale_     {{ 0.0f,0.0f,0.0f }}, // 拡大率
     hImage_    {(-1)},   // 画像読み込み
     hSound_    {(-1)},   // サウンド読み込み
-    Bullet_num {{999},{999}},  // 弾の弾数
-    Game_Timer (120.0f),   // 試合時間
-    VibrationTimer_ {0.0f,0.0f}
+    Game_Timer (10.0f)   // 試合時間
 {
 }
 
@@ -54,25 +51,22 @@ void UI::Initialize()
 {
     // UIの画像のロード
     {
-        hImage_[Bullet_UI1p]
-            = Image::Load("Image/ClayShooting/Bullet.png"); // 弾
-        hImage_[Bullet_UI2p]
-            = Image::Load("Image/ClayShooting/Bullet.png"); // 弾
-        hImage_[Board_1p]
-            = Image::Load("Image/ClayShooting/UI_1.png");   // 木材
-        hImage_[Board_2p]
-            = Image::Load("Image/ClayShooting/UI_1.png");   // 木材
+        hImage_[Board_1or2p]
+            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+        hImage_[Board_3p]
+            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+        hImage_[Board_4p]
+            = Image::Load("Image/BombGame/UI_1.png");   // 木材
 
-        assert(hImage_[Bullet_UI1p] >= 0);
-        assert(hImage_[Bullet_UI2p] >= 0);
-        assert(hImage_[Board_1p] >= 0);
-        assert(hImage_[Board_2p] >= 0);
+        assert(hImage_[Board_1or2p] >= 0);
+        assert(hImage_[Board_3p] >= 0);
+        assert(hImage_[Board_4p] >= 0);
     }
 
     // サウンドデータのロード
     {
         hSound_
-            = Audio::Load("Audio/ClayShooting/Wind.wav"); // 風の音
+            = Audio::Load("Audio/BombGame/Wind.wav"); // 風の音
         assert(hSound_ >= 0);
     }
 
@@ -80,14 +74,13 @@ void UI::Initialize()
     for (int i = 0; i < UI_Max; i++)
     {
         position_[i] = Init_Pos[i];
-        rotate_[i] = Init_Rot[i];
-        scale_[i] = Init_Sca[i];
+        rotate_[i]   = Init_Rot[i];
+        scale_[i]    = Init_Sca[i];
     }
 
-    sc = FindObject<Clay>("Clay");
+    //sc = FindObject<Clay>("Clay");
 
-    textB_num_.Initialize("Fonts/Rye-Regular.ttf", 64.0f);
-    textScore_.Initialize("Fonts/Rye-Regular.ttf", 64.0f);
+    textSelection_.Initialize("Fonts/Rye-Regular.ttf", 64.0f);
     textTimer_.Initialize("Fonts/Rye-Regular.ttf", 86.0f);
 }
 
@@ -99,18 +92,24 @@ void UI::Update()
     {
         Game_Timer -= 0.02f;
 
-        //敵がもういなかったらクリア画面へ
         if (Game_Timer <= 0.0f) {
+
+            Game_Timer = 0.0f;
+
+            /*
+            // 敵がもういなかったらクリア画面へ
             SceneManager* pSceneManager = FindObject<SceneManager>("SceneManager");
             if (pSceneManager)
             {
                 pSceneManager->ChangeScene(SceneManager::SceneID::RESULT);
             }
+            */
         }
     }
 
     // 発砲ごとに残弾数消費
     {
+        /*
         bool triggerNow[PLAYER_NUM]
             = { Input::GetPadTrrigerR(PLAYER_1) > TRIGGER_THRESHOLD,
                 Input::GetPadTrrigerR(PLAYER_2) > TRIGGER_THRESHOLD};
@@ -164,6 +163,7 @@ void UI::Update()
 
         triggerOld_[PLAYER_1] = triggerNow[PLAYER_1];
         triggerOld_[PLAYER_2] = triggerNow[PLAYER_2];
+        */
     }
 }
 
@@ -174,6 +174,7 @@ void UI::Draw()
     {
         // 1P
         {
+            /*
             transform_.position = {Init_Pos[Bullet_UI1p]};  // 位置
             transform_.scale    = {Init_Sca[Bullet_UI1p]};  // 拡大率
             Image::SetTransform(hImage_[Bullet_UI1p], transform_);
@@ -189,10 +190,12 @@ void UI::Draw()
             sprintf_s(str, "x %d", Bullet_num[PLAYER_1]);
             // sprintf_s(str, "x ---");
             textB_num_.Draw(90, 600, str);
+            */
         }
 
         // 2P
         {
+            /*
             transform_.position = {Init_Pos[Bullet_UI2p]};  // 位置
             transform_.scale = {Init_Sca[Bullet_UI2p]};     // 拡大率
             Image::SetTransform(hImage_[Bullet_UI2p], transform_);
@@ -208,6 +211,7 @@ void UI::Draw()
             sprintf_s(str, "x %d", Bullet_num[PLAYER_2]);
             // sprintf_s(str, "x ---");
             textB_num_.Draw(1080, 600, str);
+            */
         }
     }
 
@@ -226,18 +230,18 @@ void UI::Draw()
     }
 
     // スコア表示
-    {
-        char str[str_num];
-        const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
-        const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
+    //{
+    //    char str[str_num];
+    //    const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
+    //    const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
 
-        sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
-        textScore_.Draw(120, 20, str);
+    //    sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
+    //    textSelection_.Draw(120, 20, str);
 
-        //char str[64];
-        sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
-        textScore_.Draw(880, 20, str);
-    }
+    //    //char str[64];
+    //    sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
+    //    textSelection_.Draw(880, 20, str);
+    //}
 
     // レティクル表示
     //transform_.position_ = { position_[1].x,position_[1].y,position_[1].z };  // 位置

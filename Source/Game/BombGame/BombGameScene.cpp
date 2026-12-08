@@ -7,11 +7,9 @@
 #include "FontText.hpp"
 
 // Game
-#include "ClayGameScene.hpp"
-#include "Reticle.hpp"
+#include "BombGameScene.hpp"
 #include "UI.hpp"
-#include "Gun.hpp"
-#include "Clay.hpp"
+#include "Bomb.hpp"
 #include "Ground.hpp"
 
 // その他
@@ -36,11 +34,11 @@ namespace
 }
 
 // コンストラクタ
-ClayGameScene::ClayGameScene(GameObject * parent)
-    : GameObject(parent, "ClayGameScene"),
-    position_{ 0.0f,0.0f,0.0f }, // 位置
-    rotate_  { 0.0f,0.0f,0.0f }, // 回転
-    scale_   { 0.0f,0.0f,0.0f }, // 拡大率
+BombGameScene::BombGameScene(GameObject * parent)
+    : GameObject(parent, "BombGameScene"),
+    position_{Init_Pos}, // 位置
+    rotate_  {Init_Rot}, // 回転
+    scale_   {Init_Sca}, // 拡大率
     hSound_  {(-1)}, // サウンド読み込み
     hBackGround_(-1) // 背景画像
     //, ENEMY_NUM(5)
@@ -48,12 +46,12 @@ ClayGameScene::ClayGameScene(GameObject * parent)
 }
 
 // 初期化
-void ClayGameScene::Initialize()
+void BombGameScene::Initialize()
 {
     // レティクルの画像のロード
     {
         hBackGround_
-            = Image::Load("Image/ClayShooting/BG.jpg");
+            = Image::Load("Image/BombGame/BG.jpg");
 
         assert(hBackGround_ >= 0);
 
@@ -63,29 +61,27 @@ void ClayGameScene::Initialize()
     // サウンドデータのロード
     {
         hSound_[Wind]
-            = Audio::Load("Audio/ClayShooting/Wind.wav"); // 風の音
+            = Audio::Load("Audio/BombGame/Wind.wav"); // 風の音
 
        // assert(hSound_[Wind] >= 0);
     }
 
+    Instantiate<Bomb>(this);
     Instantiate<Ground>(this);
-    Instantiate<Clay>(this);
-    Instantiate<Reticle>(this);
-    Instantiate<Gun>(this);
     Instantiate<UI>(this);
 
     textPlay_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
 // 更新
-void ClayGameScene::Update()
+void BombGameScene::Update()
 {
     // SEを常時流す
     Audio::Play(hSound_[Wind]);
 }
 
 // 描画
-void ClayGameScene::Draw()
+void BombGameScene::Draw()
 {
     // 背景画像の配置
     Image::SetTransform(hBackGround_, transform_);
@@ -93,6 +89,6 @@ void ClayGameScene::Draw()
 }
 
 // 開放
-void ClayGameScene::Release()
+void BombGameScene::Release()
 {
 }
