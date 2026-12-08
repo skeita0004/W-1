@@ -265,6 +265,7 @@
     <ClInclude Include="Source\Engine\Vertex.hpp" />
     <ClInclude Include="Source\Game\QuickDraw\DebugCamera.hpp" />
     <ClInclude Include="Source\Game\QuickDraw\HeartBeat.hpp" />
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawRules.hpp" />
     <ClInclude Include="Source\Game\QuickDraw\QuickDrawSky.hpp" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
     <ClInclude Include="Source\Game\QuickDraw\ClearScene.hpp" />

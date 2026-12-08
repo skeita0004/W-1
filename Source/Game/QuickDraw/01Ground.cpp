@@ -18,14 +18,14 @@ void Ground::Initialize()
 {
 	//モデルデータのロード
 	hModel_ = Model::Load("Models/QuickDraw/Game01_Bg00.fbx");
-	transform_.scale = XMFLOAT3(5.0f, 0.01f, 2.0f);
+	transform_.scale = XMFLOAT3(15.0f, 0.01f, 5.0f);
     transform_.rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);	
 	assert(hModel_ >= 0);
 
 	//タンブルウィード
 	hTumbleweed_ = Model::Load("Models/QuickDraw/Tumbleweed02.fbx");
 	assert(hTumbleweed_ >= 0);
-	tumbleweedTransform_.scale = XMFLOAT3(15.0f, 15.0f, 15.0f);
+	tumbleweedTransform_.scale = XMFLOAT3(2.0f, 2.0f, 2.0f);
 	tumbleweedTransform_.position = XMFLOAT3(0.0f, 1.0f, 0.0f);
 	tumbleweedTransform_.rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);
 }

@@ -1,9 +1,10 @@
-#pragma once
+﻿#pragma once
 
 #include "GuiButton.hpp"
 #include "01GameTimer.hpp"
 #include "ControllerTest.hpp"
 #include "HeartBeat.hpp"
+#include "QuickDrawRules.hpp"
 #include <array>
 #include <chrono>
 #include <memory>
@@ -25,10 +26,21 @@ public:
     void Update();
     void SetScreenSize(float screenWidth, float screenHeight);
     void Reset();
+    QuickDrawRuleMode GetRuleMode() const
+    {
+        return ruleMode_;
+    }
+    void SetRuleMode(QuickDrawRuleMode mode);
 
-    bool IsGameFinished() const { return gameFinished_; }
+    bool IsGameFinished() const
+    {
+        return gameFinished_;
+    }
     bool ShouldPlayerFall(int playerIndex) const;
-    int GetWinnerPlayer() const { return winnerPlayer_; }
+    int GetWinnerPlayer() const
+    {
+        return winnerPlayer_;
+    }
 
     bool Initialize(
         float screenWidth,
@@ -83,6 +95,7 @@ private:
     bool hasResult_ = false;
     bool gameFinished_ = false;
     bool gameOver_ = false;
+    QuickDrawRuleMode ruleMode_ = QuickDrawRuleMode::CombinedPenalty;
     bool roundFinishedThisFrame_ = false;
     int winnerPlayer_ = -1;
     std::string resultText_;

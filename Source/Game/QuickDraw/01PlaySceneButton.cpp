@@ -127,6 +127,15 @@ void PlaySceneButton::Reset()
     }
 }
 
+void PlaySceneButton::SetRuleMode(QuickDrawRuleMode mode)
+{
+    if (ruleMode_ == mode)
+        return;
+
+    ruleMode_ = mode;
+    Reset();
+}
+
 bool PlaySceneButton::ShouldPlayerFall(int playerIndex) const
 {
     if (playerIndex < 0 || playerIndex >= PLAYER_COUNT || !gameFinished_)
@@ -275,60 +284,47 @@ void PlaySceneButton::FinishRound()
     gameFinished_ = true;
     roundFinishedThisFrame_ = true;
 
-    bool hasFalseStart = false;
-    for (const auto& player : players_)
-        hasFalseStart = hasFalseStart || (player.stock > 0 && player.falseStart);
-
-    if (hasFalseStart)
+    std::array<bool, PLAYER_COUNT> alive{};
+    std::array<bool, PLAYER_COUNT> falseStarts{};
+    std::array<double, PLAYER_COUNT> pressTimes{};
+    for (int i = 0; i < PLAYER_COUNT; ++i)
     {
-        //フライングした人だけストックを減らす
-        resultText_ = "FALSE START:";
-        bool firstPlayer = true;
-        for (int i = 0; i < PLAYER_COUNT; ++i)
-        {
-            auto& player = players_[i];
-            if (player.stock <= 0 || !player.falseStart)
-                continue;
-
-            player.stock--;
-            player.lostStockThisRound = true;
-            resultText_ += firstPlayer ? " P" : ", P";
-            resultText_ += std::to_string(i + 1);
-            firstPlayer = false;
-        }
-        resultText_ += " -1 STOCK";
+        alive[i] = players_[i].stock > 0;
+        falseStarts[i] = players_[i].falseStart;
+        pressTimes[i] = players_[i].pressTime;
     }
+
+    const auto resolution = QuickDrawRules::Resolve(ruleMode_, alive, falseStarts, pressTimes);
+    winnerPlayer_ = resolution.winnerPlayer;
+    bool anyStockLoss = false;
+    bool firstLoss = true;
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        auto& player = players_[i];
+        const int loss = resolution.stockLoss[i];
+        if (loss <= 0)
+            continue;
+
+        player.stock = (std::max)(0, player.stock - loss);
+        player.lostStockThisRound = true;
+        anyStockLoss = true;
+        if (!firstLoss)
+            resultText_ += ", ";
+        resultText_ += "P" + std::to_string(i + 1) + " -" + std::to_string(loss);
+        firstLoss = false;
+    }
+
+    if (!anyStockLoss)
+        resultText_ = "NO STOCK LOST";
     else
-    {
-        //正しい入力で最も早かった人以外のストックを減らす
-        double bestTime = 1.0e30;
-        for (int i = 0; i < PLAYER_COUNT; ++i)
-        {
-            const auto& player = players_[i];
-            if (player.stock > 0 && player.pressTime < bestTime)
-            {
-                bestTime = player.pressTime;
-                winnerPlayer_ = i;
-            }
-        }
+        resultText_ += " STOCK";
 
-        resultText_ = "P" + std::to_string(winnerPlayer_ + 1) + " WINS ROUND";
-        for (int i = 0; i < PLAYER_COUNT; ++i)
-        {
-            auto& player = players_[i];
-            if (player.stock <= 0 || i == winnerPlayer_)
-                continue;
+    if (winnerPlayer_ >= 0)
+        resultText_ = "P" + std::to_string(winnerPlayer_ + 1) + " WINS / " + resultText_;
+    else if (resolution.hasFalseStart)
+        resultText_ = "NO VALID WINNER / " + resultText_;
 
-            player.stock--;
-            player.lostStockThisRound = true;
-        }
-
-    }
-
-    const bool someoneLostStock = std::any_of(
-        players_.begin(), players_.end(),
-        [](const auto& player) { return player.lostStockThisRound; });
-    if (someoneLostStock)
+    if (anyStockLoss)
     {
         Audio::Play(gunshotSeHandle_);
         Audio::Play(fallSeHandle_);
@@ -363,7 +359,7 @@ void PlaySceneButton::FinishRound()
 
     if (startButton_)
     {
-        startButton_->SetText(gameOver_ ? "RESTART" : "NEXT ROUND");
+        startButton_->SetText(gameOver_ ? "RESTART" : "NEXT");
         startButton_->SetActive(true);
     }
 }
@@ -555,7 +551,7 @@ void PlaySceneButton::DrawInterface()
         japaneseFont_->Draw(
             screenWidth_ * 0.5f - 270.0f,
             screenHeight_ * 0.5f - 45.0f,
-            "Press STOP key 1-4 or Xbox A after the signal",
+            "Press Xbox (A) STOP!",
             messageColor);
     }
     if (timer_->GetTargetSeconds() > 0 &&
@@ -626,7 +622,7 @@ void PlaySceneButton::DrawInterface()
             font_->Draw(
                 screenWidth_ * 0.5f - 155.0f,
                 resultY + 40.0f,
-                "A / SPACE / ENTER / NEXT ROUND",
+                "Push (A) NEXT ROUND",
                 0xFFFFFFFF);
         }
         else
@@ -634,7 +630,7 @@ void PlaySceneButton::DrawInterface()
             font_->Draw(
                 screenWidth_ * 0.5f - 155.0f,
                 resultY + 40.0f,
-                "SPACE / ENTER TO RESTART",
+                "RESTART",
                 0xFFFFFFFF);
         }
     }

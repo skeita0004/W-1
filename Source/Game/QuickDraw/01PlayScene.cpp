@@ -27,8 +27,8 @@ void QuickDrawScene::Initialize()
 {
     //カメラ設定
     auto camera = CameraSet::GetCurrent();
-    camera->GetTransform().position = XMFLOAT3(0.0f, 5.0f, -11.0f);
-    camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.5f, 0.0f);
+    camera->GetTransform().position = XMFLOAT3(0.0f, 2.5f, -4.0f);
+    camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.0f, 0.0f);
 
     //背景
     sky_ = new QuickDrawSky(this);
@@ -40,10 +40,10 @@ void QuickDrawScene::Initialize()
 
     //4人を四隅に置き、中央を向かせる
     const std::array<std::string, PlaySceneButton::PLAYER_COUNT> playerModels = {
-        "Models/QuickDraw/Cowboy00.fbx",
         "Models/QuickDraw/Cowboy01.fbx",
         "Models/QuickDraw/Cowboy02.fbx",
-        "Models/QuickDraw/Cowboy00.fbx"
+        "Models/QuickDraw/Cowboy03.fbx",
+        "Models/QuickDraw/Cowboy04.fbx"
     };
     const std::array<XMFLOAT3, PlaySceneButton::PLAYER_COUNT> playerPositions = {
         XMFLOAT3(-2.8f, 0.0f, 1.8f),
