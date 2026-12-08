@@ -31,16 +31,21 @@ public:
     void Release() override;
 
     // プレイ画面の表示するUIの種類の最大数
-    static constexpr int Image_Max = 3;
+    static constexpr int Image_Max = 8;
 
 private:
     // UIの画像タイプ
     enum UIModel
     {
-        Board_1or2p,  // 木板の画像(1P or 2P用)
-        Board_3p,     // 木板の画像(3P用)
-        Board_4p,     // 木板の画像(4P用)
-        UI_Max        // UIの限界値
+        Back_Board,         // 選択肢の後ろに表示する木板の画像
+        Selection_Board_A,  // 木板の画像(1P or 2P用)
+        Selection_Board_B,  // 木板の画像(3P用)
+        Selection_Board_C,  // 木板の画像(4P用)
+        Button_A,           // x-Box ボタン(A)
+        Button_B,           // x-Box ボタン(B)
+        Button_Y,           // x-Box ボタン(Y)
+        Button_X,           // x-Box ボタン(X)
+        UI_Max              // UIの限界値
     };
 
     //　テキスト描画用のオブジェクト

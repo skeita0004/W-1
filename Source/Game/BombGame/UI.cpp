@@ -21,12 +21,36 @@ namespace
     const int str_num = 64;
 
     // UIの初期値(一応あると楽だからここに)
-    const XMFLOAT3 Init_Pos[UI::Image_Max]  // 位置
-        = {{-0.92f,-0.75f,0.0f},{0.63f,-0.75f,0.0f},{-0.6f,0.85f,0.0f}};
-    const XMFLOAT3 Init_Rot[UI::Image_Max]  // 回転
-        = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[UI::Image_Max]  // 拡大率
-        = {{0.3f,0.3f,0.0f},{0.3f,0.3f,0.0f},{0.7f,0.4f,0.0f}};
+    const XMFLOAT3 Init_Pos[UI::Image_Max] = { // 位置
+        {0.0f,-0.6f,0.0f},
+        {-0.45f,-0.6f,0.0f},
+        {  0.0f,-0.6f,0.0f},
+        { 0.45f,-0.6f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f}
+    };
+    const XMFLOAT3 Init_Rot[UI::Image_Max] = { // 回転
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f}
+    };
+    const XMFLOAT3 Init_Sca[UI::Image_Max] = { // 拡大率
+        {1.6f,1.0f,0.0f},
+        {0.4f,0.8f,0.0f},
+        {0.4f,0.8f,0.0f},
+        {0.4f,0.8f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f}
+    };
 }
 
 // コンストラクタ
@@ -51,16 +75,19 @@ void UI::Initialize()
 {
     // UIの画像のロード
     {
-        hImage_[Board_1or2p]
+        hImage_[Back_Board]
             = Image::Load("Image/BombGame/UI_1.png");   // 木材
-        hImage_[Board_3p]
+        hImage_[Selection_Board_A]
             = Image::Load("Image/BombGame/UI_1.png");   // 木材
-        hImage_[Board_4p]
+        hImage_[Selection_Board_B]
+            = Image::Load("Image/BombGame/UI_1.png");   // 木材
+        hImage_[Selection_Board_C]
             = Image::Load("Image/BombGame/UI_1.png");   // 木材
 
-        assert(hImage_[Board_1or2p] >= 0);
-        assert(hImage_[Board_3p] >= 0);
-        assert(hImage_[Board_4p] >= 0);
+        assert(hImage_[Back_Board] >= 0);
+        assert(hImage_[Selection_Board_A] >= 0);
+        assert(hImage_[Selection_Board_B] >= 0);
+        assert(hImage_[Selection_Board_C] >= 0);
     }
 
     // サウンドデータのロード
@@ -170,6 +197,18 @@ void UI::Update()
 // 描画
 void UI::Draw()
 {
+    for (int i = 0; i < Image_Max; i++)
+    {
+        transform_.position = {Init_Pos[i]};  // 位置
+        transform_.scale    = {Init_Sca[i]};  // 拡大率
+
+        Image::SetTransform(hImage_[i], transform_);
+        Image::Draw(hImage_[i]);
+    }
+
+
+
+
     // UI表示（弾）
     {
         // 1P
