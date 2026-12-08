@@ -25,15 +25,18 @@ public:
     //開放
     void Release() override;
 
+    // クリア画面の表示するUIの種類の最大数
+    static constexpr int CImage_Max = 4;
+
 private:
     // 文字表示タイプ
     enum ClearImage
     {
-        BG,        // 背景
-        WIN,       // 「WIN」の表示
-        LOSE,      // 「LOSE」の表示
-        Board,     // 木板の画像
-        CImage_Max // クリア画像の限界値
+        BG,             // 背景
+        WIN,            // 「WIN」の表示
+        LOSE,           // 「LOSE」の表示
+        Board,          // 木板の画像
+        CImageType_Max  // クリア画像の限界値
     };
 
     //テキスト描画用のオブジェクト
@@ -46,7 +49,7 @@ private:
     XMFLOAT3 scale_[CImage_Max];    // 拡大率
 
     //画像番号
-    int hImage_[CImage_Max];
+    int hImage_[CImageType_Max];
     // サウンド読み込み
     int hSound_;
 

@@ -18,7 +18,7 @@ namespace
     // 銃の初期値
     const XMFLOAT3 Init_Pos[Ground::Diorama_Max] // 位置
         = {{0.0f,-10.0f,0.0f},{0.0f,-10.0f,50.0f},
-           {-80.0f,-10.0f,55.0f},{0.0f,-10.0f,12.0f}};
+           {-80.0f,-10.0f,55.0f},{10.0f,-10.0f,12.0f}};
     const XMFLOAT3 Init_Rot[Ground::Diorama_Max] // 回転
         = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},
            {0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};

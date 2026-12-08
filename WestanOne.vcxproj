@@ -192,6 +192,7 @@
     <ClCompile Include="Source\Game\BombGame\BombGameScene.cpp" />
     <ClCompile Include="Source\Game\BombGame\ClearScene.cpp" />
     <ClCompile Include="Source\Game\BombGame\Ground.cpp" />
+    <ClCompile Include="Source\Game\BombGame\Player.cpp" />
     <ClCompile Include="Source\Game\BombGame\UI.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
   </ItemGroup>
@@ -256,6 +257,7 @@
     <ClInclude Include="Source\Game\BombGame\ClearScene.hpp" />
     <ClInclude Include="Source\Game\BombGame\Config.hpp" />
     <ClInclude Include="Source\Game\BombGame\Ground.hpp" />
+    <ClInclude Include="Source\Game\BombGame\Player.hpp" />
     <ClInclude Include="Source\Game\BombGame\UI.hpp" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
   </ItemGroup>

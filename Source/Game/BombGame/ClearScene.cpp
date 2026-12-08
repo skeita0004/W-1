@@ -22,11 +22,11 @@ namespace
     const int str_num = 64;
 
     // 文字表示の初期値(一応あると楽だからここに)
-    const XMFLOAT3 Init_Pos[4] // 位置
+    const XMFLOAT3 Init_Pos[ClearScene::CImage_Max] // 位置
         = {{0.0f,0.0f,0.0f},{-0.25f,-0.3f,0.0f},{0.25f,-0.3f,0.0f},{0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Rot[4] // 回転
+    const XMFLOAT3 Init_Rot[ClearScene::CImage_Max] // 回転
         = {{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f},{0.0f,0.0f,0.0f}};
-    const XMFLOAT3 Init_Sca[4] // 拡大率
+    const XMFLOAT3 Init_Sca[ClearScene::CImage_Max] // 拡大率
         = {{1.0f,1.0f,0.0f},{0.5f,0.5f,0.0f},{0.5f,0.5f,0.0f},{1.2f,3.0f,0.0f}};
 }
 

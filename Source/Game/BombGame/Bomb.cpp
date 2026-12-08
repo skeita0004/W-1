@@ -19,7 +19,7 @@ namespace
 {
     // 銃の初期値
     const XMFLOAT3 Init_Pos // 位置
-        = { 0.0f,-10.0f,10.0f };
+        = { 0.0f,-5.0f,10.0f };
     const XMFLOAT3 Init_Rot // 回転
         = { 0.0f,0.0f,0.0f };
     const XMFLOAT3 Init_Sca // 拡大率

@@ -11,6 +11,7 @@
 #include "UI.hpp"
 #include "Bomb.hpp"
 #include "Ground.hpp"
+#include "Player.hpp"
 
 // その他
 #include <DirectXMath.h>
@@ -66,6 +67,7 @@ void BombGameScene::Initialize()
        // assert(hSound_[Wind] >= 0);
     }
 
+    Instantiate<Player>(this);
     Instantiate<Bomb>(this);
     Instantiate<Ground>(this);
     Instantiate<UI>(this);

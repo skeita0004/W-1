@@ -30,6 +30,9 @@ public:
     // 開放
     void Release() override;
 
+    // プレイ画面の表示するUIの種類の最大数
+    static constexpr int Image_Max = 3;
+
 private:
     // UIの画像タイプ
     enum UIModel
@@ -45,12 +48,12 @@ private:
     FontText textTimer_;
 
     // UIの座標
-    XMFLOAT3 position_[UI_Max]; // 位置
-    XMFLOAT3 rotate_[UI_Max];   // 回転
-    XMFLOAT3 scale_[UI_Max];    // 拡大率
+    XMFLOAT3 position_[Image_Max]; // 位置
+    XMFLOAT3 rotate_[Image_Max];   // 回転
+    XMFLOAT3 scale_[Image_Max];    // 拡大率
 
     // 画像読み込み
-    int hImage_[UI_Max];
+    int hImage_[Image_Max];
 
     // サウンド読み込み
     int hSound_;
