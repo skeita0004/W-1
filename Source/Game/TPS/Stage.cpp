@@ -9,6 +9,9 @@
 #include <cstdlib>
 #include <ctime>
 
+#include <Windows.h>
+#include <string>
+
 Stage::Stage(GameObject* parent)
     : GameObject(parent, "Stage"), hModel_(0), csv_(nullptr), rows_(0), columns_(0), mapSize_(100.0f)
 {
@@ -39,38 +42,37 @@ void Stage::Release()
 void Stage::SetStageCsv()
 {
     int stageNum = rand() % 3 + 1;
+    std::string csvFilePath = "Data/Stage0" + std::to_string(stageNum) + ".csv";
 
-    std::string csvFilePath =
-        "Data/Stage0" + std::to_string(stageNum) + ".csv";
-
-    printf("Loading CSV: %s\n", csvFilePath.c_str());
+    OutputDebugStringA(("Loading CSV: " + csvFilePath + "\n").c_str());
 
     csv_ = new CsvReader(csvFilePath);
 
     rows_ = csv_->GetLines();
 
-    printf("Rows: %d\n", rows_);
-
     if (rows_ > 0)
     {
         columns_ = csv_->GetColumns(0);
-        printf("Columns: %d\n", columns_);
     }
-    else
-    {
-        printf("CSV Load Failed!\n");
-    }
+
+    OutputDebugStringA(("Rows: " + std::to_string(rows_) + "\n").c_str());
+    OutputDebugStringA(("Columns: " + std::to_string(columns_) + "\n").c_str());
 }
 
 void Stage::CreateStage()
 {
-    if (csv_ == nullptr || rows_ == 0)
+    if (csv_ == nullptr)
         return;
 
-    float startX = -(columns_ - 1) * mapSize_ / 2.0f;
-    float startZ = -(rows_ - 1) * mapSize_ / 2.0f;
+    OutputDebugStringA("CreateStage Start\n");
 
-    for (int z = 0; z < rows_; z++)
+    int rows = rows_;
+    int columns = columns_;
+
+    float startX = -(columns - 1) * mapSize_ / 2.0f;
+    float startZ = -(rows - 1) * mapSize_ / 2.0f;
+
+    for (int z = 0; z < rows; z++)
     {
         for (int x = 0; x < csv_->GetColumns(z); x++)
         {
@@ -80,6 +82,15 @@ void Stage::CreateStage()
             pos.x = startX + x * mapSize_;
             pos.y = 0.0f;
             pos.z = startZ + z * mapSize_;
+
+            if (type != 0)
+            {
+                OutputDebugStringA(
+                    ("Type: " + std::to_string(type) +
+                     " X: " + std::to_string(pos.x) +
+                     " Z: " + std::to_string(pos.z) + "\n").c_str()
+                );
+            }
 
             switch (type)
             {
@@ -109,4 +120,6 @@ void Stage::CreateStage()
             }
         }
     }
+
+    OutputDebugStringA("CreateStage End\n");
 }
