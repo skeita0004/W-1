@@ -13,6 +13,7 @@ TpsScene::~TpsScene()
 
 void TpsScene::Initialize()
 {
+    Instantiate<Stage>(this);
 }
 
 void TpsScene::Update()

@@ -11,10 +11,6 @@ public:
 	void Draw() override;
 	void Release() override;
 
-	void SetPosition(float x, float y, float z)
-	{
-		transform_.position = { x, y, z };
-    }
 private:
     int hModel_;
 };
