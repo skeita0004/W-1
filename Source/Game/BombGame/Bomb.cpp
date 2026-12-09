@@ -10,6 +10,9 @@
 // その他
 #include <DirectXMath.h>
 #include "imgui.h"
+#include <cmath>
+#include <random>
+#include <cfloat>
 
 using namespace DirectX;
 using namespace Config;
@@ -35,7 +38,8 @@ Bomb::Bomb(GameObject* parent)
     scale_   { Init_Sca }, // 拡大率
     hModel_  (-1),  // モデル読み込み
     hSound_  (-1),  // サウンド読み込み
-    On_Bomb_{ false,false,false,false }   // 各プレイヤーの爆弾所持状況
+    On_Bomb_{ false,false,false,false },  // 各プレイヤーの爆弾所持状況
+    Possession_Num_(PLAYER_1+(rand() % PLAYER_NUM))
 {
 }
 
@@ -61,6 +65,16 @@ void Bomb::Initialize()
         assert(hSound_ >= 0);
     }
 
+    for (int i = 0; i < PLAYER_NUM; ++i)
+    {
+        On_Bomb_[i] = false;
+    }
+
+    // 1 ～ 4 プレイヤーランダムに爆弾スタート
+    {
+        Possession_Num_ = (PLAYER_1 + (rand() % PLAYER_NUM));
+    }
+
     textBomb_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
@@ -69,59 +83,59 @@ void Bomb::Update()
 {
     // 爆弾渡しをする
     {
-        for (int i = 0; i < Config::PLAYER_NUM; i++)
+        // 所持しているプレイヤーの番号でtrue
+        switch (Possession_Num_)
         {
-            if (Input::IsPadButtonDown(XINPUT_GAMEPAD_B, i))
-            {
-
-            }
-            if (Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i))
-            {
-
-            }
-            if (Input::IsPadButtonDown(XINPUT_GAMEPAD_X, i))
-            {
-
-            }
-            if (Input::IsPadButtonDown(XINPUT_GAMEPAD_Y, i))
-            {
-
-            }
+            case PLAYER_1: On_Bomb_[PLAYER_1] = true; break;
+            case PLAYER_2: On_Bomb_[PLAYER_2] = true; break;
+            case PLAYER_3: On_Bomb_[PLAYER_3] = true; break;
+            case PLAYER_4: On_Bomb_[PLAYER_4] = true; break;
+            default: On_Bomb_[PLAYER_1] = true; break;
         }
 
+        // 番号に割り当てられなかったらfalse
+        for (int i = 0; i < PLAYER_NUM; i++)
+        {
+            if ((Input::IsPadButtonDown(XINPUT_GAMEPAD_B, i) && On_Bomb_[i]) || Input::IsKeyDown(DIK_W))
+            {
+                Possession_Num_ = (PLAYER_1 + (rand() % PLAYER_NUM));
+                On_Bomb_[i] = false;
+            }
+        }
     }
 }
 
 // 描画
 void Bomb::Draw()
 {
-    transform_.position = position_; // 位置
-    transform_.rotate   = rotate_;   // 回転
-    transform_.scale    = scale_;    // 拡大率
 
-    Model::SetTransform(hModel_, transform_);
-    Renderer::Draw(hModel_);
+    // 所持しているプレイヤーの番号でtrue
+    switch (Possession_Num_)
+    {
+        case PLAYER_1: On_Bomb_[PLAYER_1] = true; break;
+        case PLAYER_2: On_Bomb_[PLAYER_2] = true; break;
+        case PLAYER_3: On_Bomb_[PLAYER_3] = true; break;
+        case PLAYER_4: On_Bomb_[PLAYER_4] = true; break;
+        default: On_Bomb_[PLAYER_1] = true; break;
+    }
 
+    // 持ったプレイヤーに爆弾が表示される
+    if (Possession_Num_ == PLAYER_1)
+    {
+        transform_.position = position_; // 位置
+        transform_.rotate = rotate_;     // 回転
+        transform_.scale = scale_;       // 拡大率
+
+        Model::SetTransform(hModel_, transform_);
+        Renderer::Draw(hModel_);
+    }
+  
     // ImGui (デバック用)
     {
-        //// ======= 銃の位置座標 =======
-        //ImGui::Begin("Bomb_position");
-        //ImGui::InputFloat("pos.X", &position_[0].x);
-        //ImGui::InputFloat("pos.Y", &position_[0].y);
-        //ImGui::InputFloat("pos.Z", &position_[0].z);
-        //ImGui::End();
-        //// ======= 銃の回転 =======
-        //ImGui::Begin("Bomb_rotate");
-        //ImGui::InputFloat("rot.X", &rotate_[0].x);
-        //ImGui::InputFloat("rot.Y", &rotate_[0].y);
-        //ImGui::InputFloat("rot.Z", &rotate_[0].z);
-        //ImGui::End();
-        //// ======= 銃の拡大率 =======
-        //ImGui::Begin("Bomb_scale");
-        //ImGui::InputFloat("sca.X", &scale_[0].x);
-        //ImGui::InputFloat("sca.Y", &scale_[0].y);
-        //ImGui::InputFloat("sca.Z", &scale_[0].z);
-        //ImGui::End();
+        // ======= プレイヤーの情報 =======
+        ImGui::Begin("Player_PossessionStatus");
+        ImGui::InputInt("Player", &Possession_Num_);
+        ImGui::End();
     }
 }
 

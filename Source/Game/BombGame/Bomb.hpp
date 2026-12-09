@@ -6,7 +6,9 @@
 // Game
 #include "Config.hpp"
 
-//銃を管理するクラス
+class UI;
+
+//爆弾を管理するクラス
 class Bomb : public GameObject
 {
 public:
@@ -41,6 +43,7 @@ private:
 
     // どのプレイヤーが爆弾を持っているのか判断する　※ false 爆弾持ってない / true　爆弾所持中
     bool On_Bomb_[Config::PLAYER_NUM];
+    int Possession_Num_;  // 所持しているプレイヤーの番号
 
     // バイブ用のオブジェクト
     XINPUT_VIBRATION vibration_;

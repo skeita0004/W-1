@@ -48,6 +48,8 @@ private:
         UI_Max              // UIの限界値
     };
 
+    // 時間の
+
     //　テキスト描画用のオブジェクト
     FontText textSelection_;
     FontText textTimer_;

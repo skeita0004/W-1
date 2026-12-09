@@ -11,6 +11,9 @@
 // その他
 #include <DirectXMath.h>
 #include "imgui.h"
+#include <cmath>
+#include <random>
+#include <cfloat>
 
 using namespace DirectX;
 using namespace Config;
@@ -61,7 +64,7 @@ UI::UI(GameObject* parent)
     scale_     {{ 0.0f,0.0f,0.0f }}, // 拡大率
     hImage_    {(-1)},   // 画像読み込み
     hSound_    {(-1)},   // サウンド読み込み
-    Game_Timer (10.0f)   // 試合時間
+    Game_Timer ((float)20 - (rand() % 10))  // 試合時間(10～20)
 {
 }
 
@@ -96,6 +99,10 @@ void UI::Initialize()
         assert(hImage_[Selection_Board_A] >= 0);
         assert(hImage_[Selection_Board_B] >= 0);
         assert(hImage_[Selection_Board_C] >= 0);
+        assert(hImage_[Button_A] >= 0);
+        assert(hImage_[Button_B] >= 0);
+        assert(hImage_[Button_Y] >= 0);
+        assert(hImage_[Button_X] >= 0);
     }
 
     // サウンドデータのロード
