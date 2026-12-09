@@ -24,6 +24,8 @@
 
 #include <EffekseerVFX.h>
 
+#include <enet.h>
+
 #pragma comment(lib,"Winmm.lib")
 
 using namespace SafeCleaning;
@@ -80,6 +82,12 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
 
     //オーディオ（効果音）の準備
     Audio::Initialize();
+
+    // enetの初期化
+    if (enet_initialize() != 0)
+    {
+        MessageBox(nullptr, L"enet_initialize failed", L"ERROR", MB_OK);
+    }
 
     EffekseerLib::gEfk = new EffekseerLib::EffekseerManager;
     EffekseerLib::gEfk->Initialize(Direct3D::pDevice_, Direct3D::pContext_);
@@ -201,6 +209,7 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
     ImGui_ImplDX11_Shutdown();
     ImGui_ImplWin32_Shutdown();
     ImGui::DestroyContext();
+    enet_deinitialize();
     ShowCursor(TRUE);
 
     return 0;

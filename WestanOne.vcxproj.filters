@@ -152,6 +152,10 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\FontText.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Engine\Server.cpp" />
+    <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Engine\Network.cpp" />
+    <ClCompile Include="Source\Engine\Client.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -315,6 +319,12 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Engine\Server.hpp" />
+    <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Engine\Network.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Client.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

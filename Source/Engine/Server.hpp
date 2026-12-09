@@ -1,12 +1,9 @@
 ﻿#pragma once
 
-#include <WinSock2.h>
-#include <WS2tcpip.h>
-
 #include <vector>
 #include <string>
 
-#pragma comment(lib, "ws2_32.lib")
+#include <enet.h>
 
 class Server
 {
@@ -20,15 +17,13 @@ public:
 	void JoinLocalClient();
 	void JoinClient();
 
-	void Send(const char* _buf);
-	void Recv(const char* _buf);
+	void        Send(const std::string& _data);
+	std::string Recv();
 
 private:
-	inline static const uint16_t PORTNUM_{15423};
+	inline static const uint16_t PORTNUM{15423};
 	inline static const std::string LOCAL_CLIENT_IP{"127.0.0.1"};
+	inline static const uint8_t MAX_CLIENTS{4};
 
-	SOCKET listenSock_;
-	SOCKADDR_IN serverAddress_;
-
-	std::vector<SOCKET> clients_;
+	ENetHost* pServer_;
 };
