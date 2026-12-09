@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "GameObject.hpp"
+#include "CsvReader.hpp"
 
 class Stage : public GameObject
 {
@@ -15,4 +16,11 @@ private:
     void CreateStage();
 
     int hModel_;
+
+	CsvReader* csv_;
+
+	int rows_;
+	int columns_;
+
+	float mapSize_;
 };
