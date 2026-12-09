@@ -576,7 +576,7 @@ void PlaySceneButton::DrawInterface()
         const float x = rightSide ? screenWidth_ - 230.0f : 24.0f;
         const float y = upperSide ? 88.0f : screenHeight_ - 118.0f;
 
-        std::snprintf(buffer, sizeof(buffer), "P%d  STOCK: %d", i + 1, players_[i].stock);
+        std::snprintf(buffer, sizeof(buffer), "P%0d  STOCK: %d", i + 1, players_[i].stock);
         font_->Draw(x, y, buffer, players_[i].stock > 0 ? 0xFFFFFFFF : 0xFF777777);
 
         if (players_[i].pressed)
