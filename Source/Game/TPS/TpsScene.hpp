@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 
+#include "CameraSet.hpp"
+
 class TpsScene : public GameObject
 {
 public:
@@ -11,4 +13,5 @@ public:
 	void Draw() override;
 	void Release() override;
 private:
+
 };

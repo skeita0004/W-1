@@ -13,11 +13,15 @@ TpsScene::~TpsScene()
 
 void TpsScene::Initialize()
 {
-    Instantiate<Stage>(this);
+    Instantiate<Stage>(GetParent());
 }
 
 void TpsScene::Update()
 {
+    const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
+    camera->GetFarClip() = 10000;
+    camera->GetTransform().SetPosition({0.0f, 1500.0f, 0.0f});
+    camera->GetTargetTransform().SetPosition({0.0f, 0.0f, 0.0f});
 }
 
 void TpsScene::Draw()

@@ -38,22 +38,37 @@ void Stage::Release()
 
 void Stage::SetStageCsv()
 {
-    int stageNum = rand() % 3 + 1; // 1から3までのランダムなステージ番号を生成
-    std::string csvFilePath = "Data/Stage0" + std::to_string(stageNum) + ".csv";
+    int stageNum = rand() % 3 + 1;
+
+    std::string csvFilePath =
+        "Data/Stage0" + std::to_string(stageNum) + ".csv";
+
+    printf("Loading CSV: %s\n", csvFilePath.c_str());
+
     csv_ = new CsvReader(csvFilePath);
 
     rows_ = csv_->GetLines();
 
+    printf("Rows: %d\n", rows_);
+
     if (rows_ > 0)
     {
         columns_ = csv_->GetColumns(0);
+        printf("Columns: %d\n", columns_);
+    }
+    else
+    {
+        printf("CSV Load Failed!\n");
     }
 }
 
 void Stage::CreateStage()
 {
-    if (csv_ == nullptr)
+    if (csv_ == nullptr || rows_ == 0)
         return;
+
+    float startX = -(columns_ - 1) * mapSize_ / 2.0f;
+    float startZ = -(rows_ - 1) * mapSize_ / 2.0f;
 
     for (int z = 0; z < rows_; z++)
     {
@@ -62,9 +77,9 @@ void Stage::CreateStage()
             int type = csv_->GetInt(z, x);
 
             XMFLOAT3 pos;
-            pos.x = x * mapSize_;
+            pos.x = startX + x * mapSize_;
             pos.y = 0.0f;
-            pos.z = z * mapSize_;
+            pos.z = startZ + z * mapSize_;
 
             switch (type)
             {
