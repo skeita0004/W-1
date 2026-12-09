@@ -28,6 +28,19 @@ void Server::Update()
 
 }
 
+void Server::Release()
+{
+}
+
+void Server::Send(const Json& _data)
+{
+}
+
+Json Server::Recv()
+{
+	return Json();
+}
+
 void Server::JoinLocalClient()
 {
 }
@@ -36,10 +49,3 @@ void Server::JoinClient()
 {
 }
 
-void Server::Send(const std::string& _data)
-{
-}
-
-std::string Server::Recv()
-{
-}

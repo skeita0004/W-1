@@ -101,7 +101,7 @@
       <OpenMPSupport>false</OpenMPSupport>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Library\ENet;$(ProjectDir)\Library\effekseerlib\effekseer\include\Effekseer;$(ProjectDir)\Library\effekseerlib;$(Projectdir)\Library\fastgltf;$(ProjectDir)\Source\Engine;C:\Program Files\Autodesk\FBX\FBX SDK\2020.3.9\include;$(ProjectDir)\Library\ImGui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Library\nlohmannjson;$(ProjectDir)\Library\ENet;$(ProjectDir)\Library\effekseerlib\effekseer\include\Effekseer;$(ProjectDir)\Library\effekseerlib;$(Projectdir)\Library\fastgltf;$(ProjectDir)\Source\Engine;C:\Program Files\Autodesk\FBX\FBX SDK\2020.3.9\include;$(ProjectDir)\Library\ImGui\include</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -131,7 +131,7 @@
       <LanguageStandard>stdcpp20</LanguageStandard>
       <OpenMPSupport>false</OpenMPSupport>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir)\Library\ENet;$(ProjectDir)\Library\effekseerlib\effekseer\include\Effekseer;$(ProjectDir)\Library\effekseerlib;$(Projectdir)\Library\fastgltf;$(ProjectDir)\Source\Engine;C:\Program Files\Autodesk\FBX\FBX SDK\2020.3.9\include;$(ProjectDir)\Library\ImGui\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)\Library\nlohmannjson;$(ProjectDir)\Library\ENet;$(ProjectDir)\Library\effekseerlib\effekseer\include\Effekseer;$(ProjectDir)\Library\effekseerlib;$(Projectdir)\Library\fastgltf;$(ProjectDir)\Source\Engine;C:\Program Files\Autodesk\FBX\FBX SDK\2020.3.9\include;$(ProjectDir)\Library\ImGui\include</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
     <Link>
@@ -195,6 +195,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\Client.hpp" />
+    <ClInclude Include="Source\Engine\IPeer.hpp" />
     <ClInclude Include="Source\Engine\Network.hpp" />
     <ClInclude Include="Source\Engine\Server.hpp" />
     <ClInclude Include="Source\Engine\FontText.hpp" />
@@ -302,6 +303,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include=".editorconfig" />
+    <None Include="Source\Engine\NetwokRole.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

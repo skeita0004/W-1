@@ -6,17 +6,20 @@
 // external library
 #include <enet.h>
 
-class Client
+#include "IPeer.hpp"
+
+class Client : public IPeer
 {
 public:
 	Client();
 	~Client();
 
-	void Initialize();
-	void Release();
+	void Initialize() override;
+	void Update()     override;
+	void Release()    override;
 
-	void Send(const std::string& _data);
-	std::string Recv();
+	void Send(const Json& _data) override;
+	Json Recv()                  override;
 
 private:
 	ENetHost* pClient_;

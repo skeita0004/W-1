@@ -1,10 +1,12 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
 
+// standard library
 #include <Windows.h>
 #include <stdlib.h>
 #include <assert.h>
 #include <time.h>
 
+// internal library
 #include "Direct3D.hpp"
 #include "SafeCleaning.hpp"
 #include "RootObject.hpp"
@@ -12,12 +14,14 @@
 #include "Image.hpp"
 #include "Renderer.hpp"
 #include "DeltaTime.hpp"
-
 #include "CameraSet.hpp"
-
 #include "Input.hpp"
 #include "Audio.hpp"
+#include "Network.hpp"
+#include "Server.hpp"
+#include "Client.hpp"
 
+// external library
 #include <imgui.h>
 #include <imgui_impl_win32.h>
 #include <imgui_impl_dx11.h>
@@ -42,6 +46,9 @@ namespace
 {
     int centerX;
     int centerY;
+
+    Server* pServer;
+    Client* pClient;
 }
 
 // エントリーポイント
@@ -65,6 +72,12 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
     centerY = screenHeight / 2;
     //ウィンドウを作成
     HWND hWnd = InitApp(hInstance, screenWidth, screenHeight, nCmdShow);
+
+    pServer = new Server();
+    pServer->Initialize();
+
+    pClient = new Client();
+    pClient->Initialize();
 
     //Direct3D準備
     Direct3D::Initialize(hWnd, screenWidth, screenHeight);

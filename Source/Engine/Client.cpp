@@ -18,15 +18,14 @@ void Client::Initialize()
     }
 }
 
+void Client::Update()
+{
+}
+
 void Client::Release()
 {
 }
 
-void Client::Send(const std::string& _data)
+void Client::Send(const Json& _data)
 {
-}
-
-std::string Client::Recv()
-{
-    return std::string();
 }

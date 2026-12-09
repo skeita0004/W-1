@@ -1,17 +1,25 @@
 ﻿#include "Network.hpp"
 
-Network::Network()
-{
-}
+#include "Server.hpp"
+#include "Client.hpp"
 
-Network::~Network()
+void Network::Initialize(NetworkRole _role)
 {
-}
-
-void Network::Initialize()
-{
-	if (enet_initialize() != 0)
+	switch (_role)
 	{
-		MessageBox(nullptr, L"enet_initialize failed", L"ERROR", MB_OK);
+		case NetworkRole::SERVER:
+			peer<Server> = new Server();
+			break;
+		case NetworkRole::CLIENT:
+			peer<Client> = new Client();
+			break;
+		case NetworkRole::MAX:
+			break;
+		default:
+			break;
 	}
+}
+
+void Network::Update()
+{
 }
