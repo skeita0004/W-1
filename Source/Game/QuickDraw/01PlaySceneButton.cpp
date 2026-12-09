@@ -579,25 +579,43 @@ void PlaySceneButton::DrawInterface()
         std::snprintf(buffer, sizeof(buffer), "P%0d  STOCK: %d", i + 1, players_[i].stock);
         font_->Draw(x, y, buffer, players_[i].stock > 0 ? 0xFFFFFFFF : 0xFF777777);
 
+
+        //プレイヤーの状態に応じて表示を変更
+        //"LOCK"は押したがまだ結果が出ていない状態
         if (players_[i].pressed)
         {
             if (!gameFinished_)
             {
                 font_->Draw(x, y + 30.0f, "LOCK", 0xFFFF5555);
             }
-            else if (players_[i].falseStart)
-            {
-                font_->Draw(x, y + 30.0f, "FALSE START", 0xFFFF5555);
-            }
             else
             {
-                std::snprintf(buffer, sizeof(buffer), "%.2f", players_[i].pressTime);
-                font_->Draw(x, y + 30.0f, buffer, 0xFFFFFFFF);
+
+                //結果が出た後は押した時間を表示
+                std::snprintf(
+                    buffer,
+                    sizeof(buffer),
+                    "%.2f",
+                    players_[i].pressTime
+                );
+
+                font_->Draw(
+                    x,
+                    y + 30.0f,
+                    buffer,
+                    players_[i].falseStart ? 0xFFFF5555 : 0xFFFFFFFF
+                );
             }
 
-            if (players_[i].stock <= 0)
+            //ゲーム終了後に残機が0の場合は"OUT"を表示
+            if (gameFinished_ && players_[i].stock <= 0)
                 font_->Draw(x, y + 58.0f, "OUT", 0xFFFF5555);
         }
+        else if (gameFinished_ && players_[i].stock <= 0)
+        {
+            font_->Draw(x, y + 30.0f, "OUT", 0xFFFF5555);
+        }
+
         else if (players_[i].stock <= 0)
             font_->Draw(x, y + 30.0f, "OUT", 0xFFFF5555);
         else if (gameFinished_ && !gameOver_)
@@ -630,7 +648,7 @@ void PlaySceneButton::DrawInterface()
             font_->Draw(
                 screenWidth_ * 0.5f - 155.0f,
                 resultY + 40.0f,
-                "RESTART",
+                "THE END",
                 0xFFFFFFFF);
         }
     }
