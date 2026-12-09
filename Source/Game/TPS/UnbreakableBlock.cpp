@@ -11,7 +11,7 @@ UnbreakableBlock::~UnbreakableBlock()
 
 void UnbreakableBlock::Initialize()
 {
-    hModel_ = Model::Load("Model/TPS/UnBlock.fbx");
+    hModel_ = Model::Load("Model/TPS/unBlock.fbx");
 }
 
 void UnbreakableBlock::Update()

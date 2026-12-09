@@ -11,7 +11,7 @@ BreakableBlock::~BreakableBlock()
 
 void BreakableBlock::Initialize()
 {
-    hModel_ = Model::Load("Model/TPS/BrBlock.fbx");
+    hModel_ = Model::Load("Model/TPS/Block.fbx");
 }
 
 void BreakableBlock::Update()

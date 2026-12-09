@@ -10,7 +10,7 @@
 #include <ctime>
 
 Stage::Stage(GameObject* parent)
-    : GameObject(parent, "Stage"), hModel_(0), csv_(nullptr), rows_(0), columns_(0), mapSize_(0.0f)
+    : GameObject(parent, "Stage"), hModel_(0), csv_(nullptr), rows_(0), columns_(0), mapSize_(100.0f)
 {
 }
 
