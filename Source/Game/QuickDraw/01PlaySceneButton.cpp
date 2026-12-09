@@ -88,6 +88,7 @@ void PlaySceneButton::UpdateButtonPositions()
     }
 }
 
+//ゲーム全体の状態を初期状態に戻す
 void PlaySceneButton::Reset()
 {
     if (timer_)
@@ -136,12 +137,21 @@ void PlaySceneButton::SetRuleMode(QuickDrawRuleMode mode)
     Reset();
 }
 
+//プレイヤーが倒れているべきかを判定
 bool PlaySceneButton::ShouldPlayerFall(int playerIndex) const
 {
-    if (playerIndex < 0 || playerIndex >= PLAYER_COUNT || !gameFinished_)
+    //不正なプレイヤー番号は対象外
+    if (playerIndex < 0 || playerIndex >= PLAYER_COUNT)
         return false;
 
-    return players_[playerIndex].lostStockThisRound;
+    const auto& player = players_[playerIndex];
+
+    //ストック0のプレイヤーは、次のラウンド以降も倒れたままにする
+    if (player.stock <= 0)
+        return true;
+
+    //今回のラウンドでストックを失ったプレイヤーは、結果確定後に倒す
+    return gameFinished_ && player.lostStockThisRound;
 }
 
 int PlaySceneButton::GetAliveCount() const
@@ -170,6 +180,7 @@ bool PlaySceneButton::AreAlivePlayersReady() const
     return hasAlivePlayer;
 }
 
+//スタートボタン押下時の処理
 void PlaySceneButton::OnStartButtonClicked()
 {
     if (gameOver_)
@@ -188,6 +199,7 @@ void PlaySceneButton::OnStartButtonClicked()
     OnStartClicked();
 }
 
+//次らウンドを開始する
 void PlaySceneButton::OnStartClicked()
 {
     if (!timer_ || timer_->IsWaiting() || timer_->IsRunning())
@@ -202,6 +214,8 @@ void PlaySceneButton::OnStartClicked()
     if (startButton_ && startButton_->IsActive())
         Audio::Play(buttonSeHandle_);
 
+    //生存しているプレイヤーだけ次ラウンド用に状態を初期化
+    //敗退者は状態を維持し、倒れたままにする
     for (auto& player : players_)
     {
         if (player.stock <= 0)
@@ -235,6 +249,7 @@ void PlaySceneButton::OnStartClicked()
     }
 }
 
+//プレイヤーの停止入力を受付る
 void PlaySceneButton::OnStopClicked(int playerIndex)
 {
     if (playerIndex < 0 || playerIndex >= PLAYER_COUNT)
@@ -259,7 +274,7 @@ void PlaySceneButton::OnStopClicked(int playerIndex)
     player.pressed = true;
     player.pressTime = elapsed;
 
-    //フライングでも時計は止めず、全員の入力を待つ
+    //フライングでも時計は止めず、生存者全員の入力を待つ
     if (elapsed < target)
     {
         player.falseStart = true;
@@ -270,16 +285,20 @@ void PlaySceneButton::OnStopClicked(int playerIndex)
     FinishRound();
 }
 
+//全員の入力が揃った時点でラウンド結果を確定する
 void PlaySceneButton::FinishRound()
 {
-    //生存者全員の入力後に結果を確定
+    //生存者全員の入力が揃うまで結果を確定しない
     for (const auto& player : players_)
     {
         if (player.stock > 0 && !player.pressed)
             return;
     }
 
+    //ラウンド終了時にタイマーとハートビートを停止
     timer_->Stop();
+    heartBeat_.Stop();
+
     hasResult_ = true;
     gameFinished_ = true;
     roundFinishedThisFrame_ = true;
@@ -305,6 +324,7 @@ void PlaySceneButton::FinishRound()
         if (loss <= 0)
             continue;
 
+        //ストックを減らし、今回のラウンドで敗北したことを記録
         player.stock = (std::max)(0, player.stock - loss);
         player.lostStockThisRound = true;
         anyStockLoss = true;
@@ -364,6 +384,7 @@ void PlaySceneButton::FinishRound()
     }
 }
 
+//毎フレームの更新処理
 void PlaySceneButton::Update()
 {
     if (!timer_)
@@ -390,6 +411,7 @@ void PlaySceneButton::Update()
 
 }
 
+//入力時の短い振動を終了する
 void PlaySceneButton::UpdateVibration()
 {
     for (int i = 0; i < PLAYER_COUNT; ++i)
@@ -403,6 +425,7 @@ void PlaySceneButton::UpdateVibration()
     }
 }
 
+//タイマーとハートビートを更新する
 void PlaySceneButton::UpdateTimer()
 {
     const bool wasWaiting = timer_->IsWaiting();
@@ -427,6 +450,7 @@ void PlaySceneButton::UpdateTimer()
     }
 }
 
+//キーボードとコントローラーの入力を処理する
 void PlaySceneButton::UpdateInput()
 {
     const bool keyboardStart =
@@ -519,6 +543,7 @@ void PlaySceneButton::Draw()
     DrawInterface();
 }
 
+//プレイヤー情報やラウンド結果を画面に描画する
 void PlaySceneButton::DrawInterface()
 {
     char buffer[96]{};
@@ -580,8 +605,8 @@ void PlaySceneButton::DrawInterface()
         font_->Draw(x, y, buffer, players_[i].stock > 0 ? 0xFFFFFFFF : 0xFF777777);
 
 
-        //プレイヤーの状態に応じて表示を変更
-        //"LOCK"は押したがまだ結果が出ていない状態
+        //プレイヤーの入力状態とラウンド結果に応じて表示を変更
+        //"LOCK"は入力済みだが、全員の結果がまだ確定していない状態
         if (players_[i].pressed)
         {
             if (!gameFinished_)
@@ -591,7 +616,8 @@ void PlaySceneButton::DrawInterface()
             else
             {
 
-                //結果が出た後は押した時間を表示
+                //結果確定後は押した時間を表示
+                //フライングしたプレイヤーの時間だけ赤色にする
                 std::snprintf(
                     buffer,
                     sizeof(buffer),
@@ -607,7 +633,7 @@ void PlaySceneButton::DrawInterface()
                 );
             }
 
-            //ゲーム終了後に残機が0の場合は"OUT"を表示
+            //結果確定後に残機が0の場合は"OUT"を表示
             if (gameFinished_ && players_[i].stock <= 0)
                 font_->Draw(x, y + 58.0f, "OUT", 0xFFFF5555);
         }
