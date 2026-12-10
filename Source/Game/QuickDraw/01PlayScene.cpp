@@ -17,8 +17,8 @@
 #include <string>
 
 //コンストラクタ
-QuickDrawScene::QuickDrawScene(GameObject * parent)
-	: GameObject(parent, "PlayScene")
+QuickDrawScene::QuickDrawScene(GameObject* parent)
+    : GameObject(parent, "PlayScene")
 {
 }
 
@@ -80,8 +80,9 @@ void QuickDrawScene::Initialize()
     japaneseText_.Initialize(
         "Fonts/aoyagireisyosimo_ttf_2_01.ttf", 42.0f);
 
-    const ImVec2 size = ImGui::GetIO().DisplaySize;
-    
+    //ボタン配置と同じメインビューポートのサイズを使用する
+    const ImVec2 size = ImGui::GetMainViewport()->Size;
+
     playSceneButton_.Initialize(
         size.x,
         size.y,
@@ -111,7 +112,8 @@ void QuickDrawScene::Update()
         debugCameraToggleRequested_ = false;
     }
 
-    const ImVec2 size = ImGui::GetIO().DisplaySize;
+    //ウィンドウサイズ変更後のビューポートサイズをボタン配置へ反映する
+    const ImVec2 size = ImGui::GetMainViewport()->Size;
     playSceneButton_.SetScreenSize(size.x, size.y);
     playSceneButton_.Update();
     debugCamera_.Update();

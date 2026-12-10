@@ -60,25 +60,10 @@ GuiButton::GuiButton(
 
 void GuiButton::Update()
 {
+    //マウス判定はDraw内のInvisibleButtonに一本化する
+    //描画座標と入力座標のズレを防ぐためここでは入力処理を行わない
     if (!active_ || width <= 0 || height <= 0)
-    {
         hovered_ = false;
-        return;
-    }
-
-    if (ImGui::GetCurrentContext() == nullptr)
-    {
-        hovered_ = false;
-        return;
-    }
-
-    ImGuiViewport* viewport = ImGui::GetMainViewport();
-    const ImVec2 buttonMin(viewport->Pos.x + x, viewport->Pos.y + y);
-    const ImVec2 buttonMax(buttonMin.x + width, buttonMin.y + height);
-    hovered_ = ImGui::IsMouseHoveringRect(buttonMin, buttonMax);
-
-    if (hovered_ && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && onClick)
-        onClick();
 }
 
 void GuiButton::Draw()
@@ -99,14 +84,18 @@ void GuiButton::Draw()
 
     ImGuiViewport* viewport = ImGui::GetMainViewport();
 
+    //ウィンドウの余白と枠線をなくしボタン領域を座標どおりに配置する
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+
     ImGui::SetNextWindowViewport(viewport->ID);
     ImGui::SetNextWindowPos(
-        ImVec2(viewport->Pos.x + x, viewport->Pos.y + y),
+        ImVec2(viewport->Pos.x + static_cast<float>(x),
+               viewport->Pos.y + static_cast<float>(y)),
         ImGuiCond_Always
     );
-
     ImGui::SetNextWindowSize(
-        ToImVec2(width, height),
+        ImVec2(static_cast<float>(width), static_cast<float>(height)),
         ImGuiCond_Always
     );
 
@@ -118,42 +107,42 @@ void GuiButton::Draw()
         ImGuiWindowFlags_NoSavedSettings |
         ImGuiWindowFlags_NoBackground |
         ImGuiWindowFlags_NoCollapse;
-        //ImGuiWindowFlags_NoDocking; 
 
     if (!ImGui::Begin(windowName, nullptr, flags))
     {
         ImGui::End();
+        ImGui::PopStyleVar(2);
+        hovered_ = false;
         return;
     }
 
+    //描画と当たり判定で同じImGuiアイテム領域を使用する
     ImGui::SetCursorPos(ImVec2(0.0f, 0.0f));
-
     const ImVec2 buttonSize(
         static_cast<float>(width),
         static_cast<float>(height)
     );
 
     const ImVec2 buttonMin = ImGui::GetCursorScreenPos();
-
     const ImVec2 buttonMax(
         buttonMin.x + buttonSize.x,
         buttonMin.y + buttonSize.y
     );
 
+    //ImGui自身にマウス判定を任せる
+    ImGui::InvisibleButton("##ButtonHitArea", buttonSize);
+    hovered_ = ImGui::IsItemHovered();
+    const bool clicked =
+        hovered_ && ImGui::IsItemClicked(ImGuiMouseButton_Left);
 
     ImDrawList* drawList = ImGui::GetWindowDrawList();
 
     //背景色
     unsigned int backgroundColor = normalColor_;
-
     if (hovered_)
         backgroundColor = hoveredColor_;
-
-    if (hovered_ &&
-        ImGui::IsMouseDown(ImGuiMouseButton_Left))
-    {
+    if (hovered_ && ImGui::IsMouseDown(ImGuiMouseButton_Left))
         backgroundColor = activeColor_;
-    }
 
     //ボタン背景を描画
     drawList->AddRectFilled(
@@ -167,7 +156,7 @@ void GuiButton::Draw()
     {
         drawList->AddImage(
             ImTextureRef(static_cast<ImTextureID>(
-            reinterpret_cast<std::uintptr_t>(textureId_))),
+                reinterpret_cast<std::uintptr_t>(textureId_))),
             buttonMin,
             buttonMax,
             ImVec2(0.0f, 0.0f),
@@ -179,38 +168,17 @@ void GuiButton::Draw()
     //テキストを描画
     if (!label.empty())
     {
-        const ImVec2 textSize = ImGui::CalcTextSize(
-            label.c_str()
-        );
-
+        const ImVec2 textSize = ImGui::CalcTextSize(label.c_str());
         const ImVec2 textPos(
             buttonMin.x + (buttonSize.x - textSize.x) * 0.5f,
             buttonMin.y + (buttonSize.y - textSize.y) * 0.5f
         );
-
-        drawList->AddText(
-            textPos,
-            ToImU32(textColor_),
-            label.c_str()
-        );
+        drawList->AddText(textPos, ToImU32(textColor_), label.c_str());
     }
 
     //説明を表示
     if (hovered_ && !description_.empty())
-    {
-        ImGui::SetTooltip(
-            "%s",
-            description_.c_str()
-        );
-    }
-
-    //ボタンの入力領域
-    ImGui::SetCursorPos(ImVec2(0.0f, 0.0f));
-
-    ImGui::InvisibleButton(
-        "##ButtonHitArea",
-        buttonSize
-    );
+        ImGui::SetTooltip("%s", description_.c_str());
 
     //フォーカス枠
     if (focused_)
@@ -226,7 +194,11 @@ void GuiButton::Draw()
     }
 
     ImGui::End();
+    ImGui::PopStyleVar(2);
 
+    //ウィンドウを閉じてからコールバッくを実行する
+    if (clicked && onClick)
+        onClick();
 }
 
 void GuiButton::SetPosition(int newX, int newY)
