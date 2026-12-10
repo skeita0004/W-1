@@ -1,7 +1,7 @@
 ﻿#include "Bullet.hpp"
 
 Bullet::Bullet(GameObject* parent)
-    : GameObject(parent, "Bullet"), hModel_(0)
+    : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f)
 {
 }
 
@@ -16,6 +16,9 @@ void Bullet::Initialize()
 
 void Bullet::Update()
 {
+    transform_.position.x += dir_.x * speed_;
+    transform_.position.y += dir_.y * speed_;
+    transform_.position.z += dir_.z * speed_;
 }
 
 void Bullet::Draw()
@@ -26,4 +29,9 @@ void Bullet::Draw()
 
 void Bullet::Release()
 {
+}
+
+void Bullet::SetDir(XMFLOAT3 dir)
+{
+    dir_ = dir;
 }

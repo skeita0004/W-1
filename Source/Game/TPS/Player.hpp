@@ -16,6 +16,9 @@ public:
     int GetPlayerID() const{return playerID_;}
 
 private:
+    void Move(float moveX, float moveZ);
+    void Shot();
+  
     int hModel_;
 
     int playerID_;

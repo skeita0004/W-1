@@ -10,6 +10,11 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+
+	void SetDir(XMFLOAT3 dir);
 private:
 	int hModel_;
+
+	XMFLOAT3 dir_;
+	float speed_;
 };
