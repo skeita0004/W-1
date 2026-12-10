@@ -32,9 +32,9 @@ private:
     //テキスト描画用のオブジェクト
     FontText textPlayer_;
 
-    XMFLOAT3 position_; // 位置
-    XMFLOAT3 rotate_;   // 回転
-    XMFLOAT3 scale_;    // 拡大率
+    XMFLOAT3 position_[Config::PLAYER_NUM]; // 位置
+    XMFLOAT3 rotate_[Config::PLAYER_NUM];   // 回転
+    XMFLOAT3 scale_[Config::PLAYER_NUM];    // 拡大率
 
-    int hModel_;        // モデル番号
+    int hModel_[Config::PLAYER_NUM];        // モデル番号
 };

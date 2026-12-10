@@ -34,7 +34,7 @@ private:
     //テキスト描画用のオブジェクト
     FontText textBomb_;
 
-    XMFLOAT3 position_; // 位置
+    XMFLOAT3 position_[Config::PLAYER_NUM]; // 位置
     XMFLOAT3 rotate_;   // 回転
     XMFLOAT3 scale_;    // 拡大率
 

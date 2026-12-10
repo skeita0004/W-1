@@ -17,20 +17,23 @@ using namespace std;
 namespace
 {
     // プレイヤーの初期値
-    const XMFLOAT3 Init_Pos // 位置
-        = { 0.0f,-10.0f,15.0f };
-    const XMFLOAT3 Init_Rot // 回転
-        = { 0.0f,0.0f,0.0f };
-    const XMFLOAT3 Init_Sca // 拡大率
-        = { 0.15f,0.15f,0.15f };
+    const XMFLOAT3 Init_Pos[PLAYER_NUM] // 位置
+        = {{ -15.0f,-10.0f,15.0f },{ 15.0f,-10.0f,15.0f},
+           { -40.0f,-10.0f,15.0f },{ 40.0f,-10.0f,15.0f}};
+    const XMFLOAT3 Init_Rot[PLAYER_NUM] // 回転
+        = {{ 0.0f,180.0f,0.0f },{ 0.0f,180.0f,0.0f },
+           { 0.0f,180.0f,0.0f },{ 0.0f,180.0f,0.0f }};
+    const XMFLOAT3 Init_Sca[PLAYER_NUM] // 拡大率
+        = {{ 0.15f,0.15f,0.15f },{ 0.15f,0.15f,0.15f },
+           { 0.15f,0.15f,0.15f },{ 0.15f,0.15f,0.15f }};
 }
 
 // コンストラクタ
 Player::Player(GameObject* parent)
     :GameObject(parent, "Player"),
-    position_{ Init_Pos }, // 位置
-    rotate_  { Init_Rot }, // 回転
-    scale_   { Init_Sca }, // 拡大率
+    position_{{ 0.0f,0.0f,0.0f }}, // 位置
+    rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
+    scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率
     hModel_  (-1)  // モデル読み込み
 {
 }
@@ -45,10 +48,27 @@ void Player::Initialize()
 {
     //モデルデータのロード
     {
-        hModel_
+        hModel_[PLAYER_1]
             = Model::Load("Model/BombGame/Cowboy02.fbx");
+        hModel_[PLAYER_2]
+            = Model::Load("Model/BombGame/Cowboy01.fbx");
+        hModel_[PLAYER_3]
+            = Model::Load("Model/BombGame/Cowboy03.fbx");
+        hModel_[PLAYER_4]
+            = Model::Load("Model/BombGame/Cowboy04.fbx");
 
-        assert(hModel_ >= 0);
+        assert(hModel_[PLAYER_1] >= 0);
+        assert(hModel_[PLAYER_2] >= 0);
+        assert(hModel_[PLAYER_3] >= 0);
+        assert(hModel_[PLAYER_4] >= 0);
+    }
+
+    // 一応あると楽だからここに
+    for (int i = 0; i < PLAYER_NUM; i++)
+    {
+        position_[i] = Init_Pos[i];
+        rotate_[i]   = Init_Rot[i];
+        scale_[i]    = Init_Sca[i];
     }
 
     textPlayer_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
@@ -62,12 +82,15 @@ void Player::Update()
 // 描画
 void Player::Draw()
 {
-    transform_.position = position_; // 位置
-    transform_.rotate   = rotate_;   // 回転
-    transform_.scale    = scale_;    // 拡大率
+    for (int i = 0; i < PLAYER_NUM; i++)
+    {
+        transform_.position = position_[i]; // 位置
+        transform_.rotate   = rotate_[i];   // 回転
+        transform_.scale    = scale_[i];    // 拡大率
 
-    Model::SetTransform(hModel_, transform_);
-    Renderer::Draw(hModel_);
+        Model::SetTransform(hModel_[i], transform_);
+        Renderer::Draw(hModel_[i]);
+    }
 }
 
 void Player::Release()
