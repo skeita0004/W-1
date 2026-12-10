@@ -1,5 +1,7 @@
 ﻿#include "Player.hpp"
 
+#include "Input.hpp"
+
 Player::Player(GameObject* parent)
     :GameObject(parent, "Player"), hModel_(0)   
 {
@@ -16,6 +18,10 @@ void Player::Initialize()
 
 void Player::Update()
 {
+    if (Input::IsKey(DIK_W))
+    {
+        transform_.position.z += 1.0f;
+    }
 }
 
 void Player::Draw()

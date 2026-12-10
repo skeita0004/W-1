@@ -11,6 +11,12 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
+
+    void SetPlayerID(int id){playerID_ = id;}
+    int GetPlayerID() const{return playerID_;}
+
 private:
     int hModel_;
+
+    int playerID_;
 };

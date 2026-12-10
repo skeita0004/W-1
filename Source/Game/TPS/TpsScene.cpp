@@ -20,7 +20,7 @@ void TpsScene::Update()
 {
     const auto& camera{CameraSet::GetVirtualCamera(CameraSet::hNormalCamera)};
     camera->GetFarClip() = 10000;
-    camera->GetTransform().SetPosition({0.0f, 500.0f, -0.1f});
+    camera->GetTransform().SetPosition({0.0f, 400.0f, -800.0f});
     camera->GetTargetTransform().SetPosition({0.0f, 0.0f, 0.0f});
 }
 

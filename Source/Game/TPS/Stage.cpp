@@ -66,6 +66,8 @@ void Stage::CreateStage()
 
     OutputDebugStringA("CreateStage Start\n");
 
+    int playerCount = 0;
+
     int rows = rows_;
     int columns = columns_;
 
@@ -115,6 +117,14 @@ void Stage::CreateStage()
                 {
                     auto wall = Instantiate<Wall>(this);
                     wall->SetPosition(pos);
+                    break;
+                }
+
+                case 4:
+                {
+                    auto player = Instantiate<Player>(this);
+                    player->SetPosition(pos);
+                    player->SetPlayerID(playerCount++);
                     break;
                 }
             }
