@@ -5,23 +5,22 @@
 
 #include <enet.h>
 
-#include "IPeer.hpp"
+#include "JsonUtility.hpp"
 
-class Server : public IPeer
+class Server final
 {
 public:
 	Server();
 	~Server();
 
-	void Initialize() override;
-	void Update() override;
-	void Release() override;
+	void Initialize();
+	void Update();
+	void Release();
 
-	void Send(const Json& _data) override;
-	Json Recv() override;
+	void Send(const Json& _data);
+	Json Recv();
 
 private:
-	inline static const uint16_t PORTNUM{15423};
 	inline static const std::string LOCAL_CLIENT_IP{"127.0.0.1"};
 	inline static const uint8_t MAX_CLIENTS{4};
 

@@ -8,18 +8,19 @@
 
 #include "IPeer.hpp"
 
-class Client : public IPeer
+class Client final
 {
 public:
 	Client();
 	~Client();
 
-	void Initialize() override;
-	void Update()     override;
-	void Release()    override;
+	void Initialize();
+	void Update();
+	void Release();
 
-	void Send(const Json& _data) override;
-	Json Recv()                  override;
+	void Connect();
+	void Send(const Json& _data);
+	Json Recv();
 
 private:
 	ENetHost* pClient_;

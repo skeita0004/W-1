@@ -4,7 +4,8 @@
 
 enum class NetworkRole : uint8_t
 {
-    SERVER = 0,
+    NONE = 0,
+    SERVER,
     CLIENT,
     MAX
 };

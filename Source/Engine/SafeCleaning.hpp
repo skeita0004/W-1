@@ -49,4 +49,15 @@ namespace SafeCleaning
             _ptr = nullptr;
         }
     }
+
+    template<HasRelease TYPE>
+    inline void SafeReleaseDelete(TYPE*& _ptr)
+    {
+        if (_ptr != nullptr)
+        {
+            _ptr->Release();
+            delete _ptr;
+            _ptr = nullptr;
+        }
+    }
 }
