@@ -6,12 +6,27 @@
 #include <cmath>
 #include <cstdio>
 #include <random>
+#include <cstdint>
 
 namespace
 {
     constexpr int BUTTON_WIDTH = 180;
     constexpr int BUTTON_HEIGHT = 56;
     constexpr int SCREEN_MARGIN = 24;
+    constexpr float PANEL_ICON_SIZE = 40.0f;
+    constexpr float HEART_SIZE = 32.0f;
+    constexpr float HEART_GAP = 3.0f;
+    constexpr float PANEL_MARGIN_X = 14.0f;
+    //上側のプレイヤー情報はSTOPボタンの直下に配置する
+    constexpr float PANEL_MARGIN_TOP = BUTTON_HEIGHT + SCREEN_MARGIN + 8.0f;
+    constexpr float PANEL_MARGIN_BOTTOM = 52.0f;
+    constexpr float READY_ICON_SIZE = 38.0f;
+    constexpr float READY_ROW_HEIGHT = 42.0f;
+
+    ImTextureRef ToImTextureRef(ID3D11ShaderResourceView* srv)
+    {
+        return ImTextureRef(static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(srv)));
+    }
 }
 
 //初期化
@@ -35,6 +50,8 @@ bool PlaySceneButton::Initialize(
     falseStartSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se06.mp3", false, PLAYER_COUNT);
     countdownSeHandle_ = Audio::Load("Audio/QuickDraw/Game01Se07.mp3");
 
+    LoadUITextures();
+
     startButton_.reset(new GuiButton(0, 0, BUTTON_WIDTH, BUTTON_HEIGHT, "START"));
     startButton_->SetDescription("Start the round (Space / Enter)");
     startButton_->onClick = [this]() { OnStartButtonClicked(); };
@@ -50,6 +67,47 @@ bool PlaySceneButton::Initialize(
     SetScreenSize(screenWidth, screenHeight);
     Reset();
     return true;
+}
+
+bool PlaySceneButton::LoadUITextures()
+{
+    const std::array<const char*, PLAYER_COUNT> iconPaths = {
+        "Picture/QuickDraw/UI_P1.png",
+        "Picture/QuickDraw/UI_P2.png",
+        "Picture/QuickDraw/UI_P3.png",
+        "Picture/QuickDraw/UI_P4.png"
+    };
+
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        playerIconTextures_[i] = std::make_unique<Texture>();
+        const HRESULT hr = playerIconTextures_[i]->Load(iconPaths[i]);
+        playerIconTextureLoaded_[i] =
+            SUCCEEDED(hr) && playerIconTextures_[i]->GetSRV() != nullptr;
+
+        if (!playerIconTextureLoaded_[i])
+            playerIconTextures_[i].reset();
+    }
+
+    lifeAliveTexture_ = std::make_unique<Texture>();
+    const HRESULT aliveResult =
+        lifeAliveTexture_->Load("Picture/QuickDraw/UI_Life_01.png");
+
+    lifeLostTexture_ = std::make_unique<Texture>();
+    const HRESULT lostResult =
+        lifeLostTexture_->Load("Picture/QuickDraw/UI_Life_00.png");
+
+    lifeTexturesLoaded_ =
+        SUCCEEDED(aliveResult) && lifeAliveTexture_->GetSRV() != nullptr &&
+        SUCCEEDED(lostResult) && lifeLostTexture_->GetSRV() != nullptr;
+
+    if (!lifeTexturesLoaded_)
+    {
+        lifeAliveTexture_.reset();
+        lifeLostTexture_.reset();
+    }
+
+    return lifeTexturesLoaded_;
 }
 
 void PlaySceneButton::SetScreenSize(float screenWidth, float screenHeight)
@@ -543,6 +601,157 @@ void PlaySceneButton::Draw()
     DrawInterface();
 }
 
+void PlaySceneButton::DrawPlayerPanels()
+{
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImDrawList* drawList = ImGui::GetForegroundDrawList(viewport);
+    const float panelWidth = PANEL_ICON_SIZE + 10.0f +
+        INITIAL_STOCK * HEART_SIZE + (INITIAL_STOCK - 1) * HEART_GAP;
+    const float panelHeight = PANEL_ICON_SIZE;
+
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        const bool rightSide = (i == 1 || i == 3);
+        const bool upperSide = (i == 0 || i == 1);
+
+        const float x = rightSide
+            ? screenWidth_ - panelWidth - PANEL_MARGIN_X
+            : PANEL_MARGIN_X;
+        const float y = upperSide
+            ? PANEL_MARGIN_TOP
+            : screenHeight_ - panelHeight - PANEL_MARGIN_BOTTOM;
+
+        float cursorX = x;
+        const float cursorY = y;
+
+        if (playerIconTextureLoaded_[i] && playerIconTextures_[i])
+        {
+            drawList->AddImage(
+                ToImTextureRef(playerIconTextures_[i]->GetSRV()),
+                ImVec2(cursorX, cursorY),
+                ImVec2(cursorX + PANEL_ICON_SIZE, cursorY + PANEL_ICON_SIZE));
+        }
+        else
+        {
+            char playerLabel[8]{};
+            std::snprintf(playerLabel, sizeof(playerLabel), "P%d", i + 1);
+            drawList->AddText(
+                ImVec2(cursorX, cursorY + 8.0f),
+                IM_COL32(255, 255, 255, 255),
+                playerLabel);
+        }
+
+        cursorX += PANEL_ICON_SIZE + 10.0f;
+
+        if (lifeTexturesLoaded_ && lifeAliveTexture_ && lifeLostTexture_)
+        {
+            for (int stockIndex = 0; stockIndex < INITIAL_STOCK; ++stockIndex)
+            {
+                Texture* texture = stockIndex < players_[i].stock
+                    ? lifeAliveTexture_.get()
+                    : lifeLostTexture_.get();
+
+                if (texture && texture->GetSRV())
+                {
+                    drawList->AddImage(
+                        ToImTextureRef(texture->GetSRV()),
+                        ImVec2(cursorX, cursorY + 4.0f),
+                        ImVec2(cursorX + HEART_SIZE, cursorY + 4.0f + HEART_SIZE));
+                }
+
+                cursorX += HEART_SIZE + HEART_GAP;
+            }
+        }
+        else
+        {
+            char stockText[24]{};
+            std::snprintf(stockText, sizeof(stockText), "STOCK: %d", players_[i].stock);
+            drawList->AddText(
+                ImVec2(cursorX, cursorY + 10.0f),
+                players_[i].stock > 0
+                    ? IM_COL32(255, 255, 255, 255)
+                    : IM_COL32(150, 150, 150, 255),
+                stockText);
+        }
+
+        //プレイヤーの入力時間は従来どおりパネルの下に表示する
+        //全生存プレイヤーの入力が完了してラウンド結果が確定するまで、押下時間は表示しない
+        if (gameFinished_ && players_[i].pressed)
+        {
+            char timeText[24]{};
+            std::snprintf(timeText, sizeof(timeText), "%.2f", players_[i].pressTime);
+            const ImU32 color = players_[i].falseStart
+                ? IM_COL32(255, 80, 80, 255)//フライングはあか
+                : IM_COL32(255, 255, 255, 255);//普通は白
+            drawList->AddText(
+                ImVec2(x + 2.0f, y + panelHeight + 2.0f),
+                color,
+                timeText);
+        }
+        else if (players_[i].stock <= 0)
+        {
+            drawList->AddText(
+                ImVec2(x + 2.0f, y + panelHeight + 2.0f),
+                IM_COL32(255, 80, 80, 255),
+                "OUT");
+        }
+    }
+}
+
+void PlaySceneButton::DrawReadyPlayers()
+{
+    if (!gameFinished_ || gameOver_)
+        return;
+
+    ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImDrawList* drawList = ImGui::GetForegroundDrawList(viewport);
+
+    int aliveCount = GetAliveCount();
+    if (aliveCount <= 0)
+        return;
+
+    const float totalHeight = aliveCount * READY_ROW_HEIGHT;
+    //NEXTボタンの下に入力待ち一覧を配置し、ボタンや結果表示と重ならないようにする
+    const float startY = screenHeight_ * 0.5f + 150.0f;
+    const float iconX = screenWidth_ * 0.5f - 58.0f;
+    const float textX = iconX + READY_ICON_SIZE + 14.0f;
+
+    int row = 0;
+    for (int i = 0; i < PLAYER_COUNT; ++i)
+    {
+        if (players_[i].stock <= 0)
+            continue;
+
+        const float y = startY + row * READY_ROW_HEIGHT;
+
+        if (playerIconTextureLoaded_[i] && playerIconTextures_[i])
+        {
+            drawList->AddImage(
+                ToImTextureRef(playerIconTextures_[i]->GetSRV()),
+                ImVec2(iconX, y),
+                ImVec2(iconX + READY_ICON_SIZE, y + READY_ICON_SIZE));
+        }
+        else
+        {
+            char playerLabel[8]{};
+            std::snprintf(playerLabel, sizeof(playerLabel), "P%d", i + 1);
+            drawList->AddText(
+                ImVec2(iconX, y + 8.0f),
+                IM_COL32(255, 255, 255, 255),
+                playerLabel);
+        }
+
+        drawList->AddText(
+            ImVec2(textX, y + 1.0f),
+            players_[i].ready
+                ? IM_COL32(100, 255, 100, 255)
+                : IM_COL32(255, 255, 255, 255),
+            players_[i].ready ? "OK!" : "WAIT");
+
+        ++row;
+    }
+}
+
 //プレイヤー情報やラウンド結果を画面に描画する
 void PlaySceneButton::DrawInterface()
 {
@@ -594,64 +803,8 @@ void PlaySceneButton::DrawInterface()
             (alpha << 24) | 0x00FFFFFF);
     }
 
-    for (int i = 0; i < PLAYER_COUNT; ++i)
-    {
-        const bool rightSide = i == 1 || i == 3;
-        const bool upperSide = i == 0 || i == 1;
-        const float x = rightSide ? screenWidth_ - 230.0f : 24.0f;
-        const float y = upperSide ? 88.0f : screenHeight_ - 118.0f;
-
-        std::snprintf(buffer, sizeof(buffer), "P%0d  STOCK: %d", i + 1, players_[i].stock);
-        font_->Draw(x, y, buffer, players_[i].stock > 0 ? 0xFFFFFFFF : 0xFF777777);
-
-
-        //プレイヤーの入力状態とラウンド結果に応じて表示を変更
-        //"LOCK"は入力済みだが、全員の結果がまだ確定していない状態
-        if (players_[i].pressed)
-        {
-            if (!gameFinished_)
-            {
-                font_->Draw(x, y + 30.0f, "LOCK", 0xFFFF5555);
-            }
-            else
-            {
-
-                //結果確定後は押した時間を表示
-                //フライングしたプレイヤーの時間だけ赤色にする
-                std::snprintf(
-                    buffer,
-                    sizeof(buffer),
-                    "%.2f",
-                    players_[i].pressTime
-                );
-
-                font_->Draw(
-                    x,
-                    y + 30.0f,
-                    buffer,
-                    players_[i].falseStart ? 0xFFFF5555 : 0xFFFFFFFF
-                );
-            }
-
-            //結果確定後に残機が0の場合は"OUT"を表示
-            if (gameFinished_ && players_[i].stock <= 0)
-                font_->Draw(x, y + 58.0f, "OUT", 0xFFFF5555);
-        }
-        else if (gameFinished_ && players_[i].stock <= 0)
-        {
-            font_->Draw(x, y + 30.0f, "OUT", 0xFFFF5555);
-        }
-
-        else if (players_[i].stock <= 0)
-            font_->Draw(x, y + 30.0f, "OUT", 0xFFFF5555);
-        else if (gameFinished_ && !gameOver_)
-        {
-            font_->Draw(
-                x, y + 30.0f,
-                players_[i].ready ? "READY" : "PRESS A",
-                players_[i].ready ? 0xFF55FF55 : 0xFFFFFFFF);
-        }
-    }
+    DrawPlayerPanels();
+    DrawReadyPlayers();
 
     if (hasResult_)
     {
