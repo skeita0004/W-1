@@ -11,7 +11,7 @@ public:
 	void Draw() override;
 	void Release() override;
 
-	void SetDir(XMFLOAT3 dir);
+    void SetPlayerPos(const Transform& pPos);
 private:
 	int hModel_;
 

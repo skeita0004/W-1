@@ -31,7 +31,23 @@ void Bullet::Release()
 {
 }
 
-void Bullet::SetDir(XMFLOAT3 dir)
+void Bullet::SetPlayerPos(const Transform& playerTransform)
 {
-    dir_ = dir;
+    float angle = playerTransform.rotate.y;
+
+    // プレイヤーの位置を基準にする
+    transform_.position = playerTransform.position;
+    transform_.position.y += 50.0f; // 弾の高さを調整
+
+    // プレイヤーの正面に弾を配置
+    transform_.position.x += sinf(angle) * 50.0f;
+    transform_.position.z += cosf(angle) * 50.0f;
+
+    // プレイヤーの向いている方向を設定
+    dir_.x = sinf(angle);
+    dir_.y = 0.0f;
+    dir_.z = cosf(angle);
+
+    // 弾自身もプレイヤーと同じ方向を向く
+    transform_.rotate = playerTransform.rotate;
 }
