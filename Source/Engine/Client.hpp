@@ -1,7 +1,7 @@
 ﻿#pragma once
 
 // standard library
-#include <string>
+
 
 // external library
 #include <enet.h>
@@ -24,4 +24,6 @@ public:
 
 private:
 	ENetHost* pClient_;
+
+
 };

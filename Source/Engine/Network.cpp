@@ -58,6 +58,22 @@ void Network::Initialize(NetworkRole _role)
 
 void Network::Update()
 {
+	switch (role)
+	{
+		case NetworkRole::NONE:
+			break;
+		case NetworkRole::SERVER:
+			pServer->Update();
+			pClient->Update();
+			break;
+		case NetworkRole::CLIENT:
+			pClient->Update();
+			break;
+		case NetworkRole::MAX:
+			break;
+		default:
+			break;
+	}
 }
 
 void Network::Release()

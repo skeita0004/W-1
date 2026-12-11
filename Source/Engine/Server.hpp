@@ -1,7 +1,8 @@
 ﻿#pragma once
 
-#include <vector>
-#include <string>
+#include <array>
+#include <thread>
+#include <atomic>
 
 #include <enet.h>
 
@@ -14,18 +15,51 @@ public:
 	~Server();
 
 	void Initialize();
-	void Update();
 	void Release();
 
-	void Send(const Json& _data);
-	Json Recv();
+	int GetClientNum()
+	{
+		return clientNum_;
+	}
 
 private:
 	inline static const std::string LOCAL_CLIENT_IP{"127.0.0.1"};
 	inline static const uint8_t MAX_CLIENTS{4};
 
-	void JoinLocalClient();
-	void JoinClient();
+	/// @brief 別スレッドでのメインループ
+	void ThreadMain();
+
+	/// @brief クライアントの参加処理
+	/// @param _pPeer peer情報
+	void JoinClient(ENetPeer* _pPeer);
+
+	/// @brief クライアントの切断処理
+	/// @param _pPeer peer情報
+	void Disconnect(ENetPeer* _pPeer);
+
+	/// @brief 送信処理
+	/// @param _pFrom peer情報
+	/// @param _channel 送信チャネル
+	/// @param _pData 送信情報
+	/// @param _size  送信情報サイズ
+	void Recv(ENetPeer* _pFrom,
+			  uint8_t _channel,
+			  const void* _pData,
+			  size_t _size);
+
+	/// @brief クライアントへのスロット割り当て
+	/// @param _pPeer peer情報
+	/// @return 割り当てたスロットのインデックス
+	int  AssignSlot(ENetPeer* _pPeer);
+
+	/// @brief 参加者全員へのブロードキャスト
+	void BroadcastRoster();
 
 	ENetHost* pServer_;
+
+	std::thread thread_;
+	std::atomic<bool> isRunning_;
+	std::atomic<uint32_t> clientNum_;
+
+	std::array<ENetPeer*, Network::MAX_CLIENT_NUM + 1> slots_;
 };
