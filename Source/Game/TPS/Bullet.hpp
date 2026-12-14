@@ -11,7 +11,7 @@ public:
 	void Draw() override;
 	void Release() override;
 
-    void SetPlayerPos(const Transform& pPos);
+	void SetPlayerPos(const Transform& playerTransform);
 private:
 	int hModel_;
 

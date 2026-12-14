@@ -24,10 +24,6 @@ void Player::Update()
 
     Move(stick.x, stick.y);
 
-    if (Input::IsKey(DIK_RIGHT))
-    {
-        transform_.rotate.y += 1.0f;
-    }
 
     if (Input::IsPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER, playerID_) || Input::IsKeyDown(DIK_SPACE))
     {
@@ -86,4 +82,8 @@ void Player::Shot()
     auto bullet = Instantiate<Bullet>(GetParent());
 
     bullet->SetPlayerPos(transform_);
+
+    OutputDebugStringA(
+        ("Player Angle: " + std::to_string(transform_.rotate.y) + "\n").c_str()
+    );
 }

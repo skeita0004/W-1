@@ -50,4 +50,8 @@ void Bullet::SetPlayerPos(const Transform& playerTransform)
 
     // 弾自身もプレイヤーと同じ方向を向く
     transform_.rotate = playerTransform.rotate;
+
+    OutputDebugStringA(
+    ("Bullet Angle: " + std::to_string(playerTransform.rotate.y) + "\n").c_str()
+    );
 }
