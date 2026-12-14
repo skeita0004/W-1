@@ -7,6 +7,7 @@
 
 // Game
 #include "UI.hpp"
+#include "Bomb.hpp"
 
 // その他
 #include <DirectXMath.h>
@@ -18,6 +19,9 @@
 using namespace DirectX;
 using namespace Config;
 using namespace std;
+
+// staticメンバの実体 ※これ書かないとスコア加算されない
+float UI::Reference_Timer_ = {};
 
 namespace
 {
@@ -59,12 +63,18 @@ namespace
 // コンストラクタ
 UI::UI(GameObject* parent)
     : GameObject(parent, "UI"),
-    position_  {{ 0.0f,0.0f,0.0f }}, // 位置
-    rotate_    {{ 0.0f,0.0f,0.0f }}, // 回転
-    scale_     {{ 0.0f,0.0f,0.0f }}, // 拡大率
-    hImage_    {(-1)},   // 画像読み込み
-    hSound_    {(-1)},   // サウンド読み込み
-    Game_Timer ((float)20 - (rand() % 10))  // 試合時間(10～20)
+    position_   {{ 0.0f,0.0f,0.0f }}, // 位置
+    rotate_     {{ 0.0f,0.0f,0.0f }}, // 回転
+    scale_      {{ 0.0f,0.0f,0.0f }}, // 拡大率
+    hImage_     {(-1)},   // 画像読み込み
+    hSound_     {(-1)},   // サウンド読み込み
+    alive_      {true,true,true,true},       // プレイヤーの生存状況
+    Game_Timer_ ((float)20 - (rand() % 10)), // 試合時間(10～20)
+    // 新しく追加↓
+    choicePlayer_{-1,-1,-1},
+    choiceButton_{},
+    choiceCount_(0),
+    timerPaused_(false)
 {
 }
 
@@ -121,33 +131,43 @@ void UI::Initialize()
     }
 
     //sc = FindObject<Clay>("Clay");
+    bomb = FindObject<Bomb>("Bomb");
 
     textSelection_.Initialize("Fonts/Rye-Regular.ttf", 52.0f);
     textTimer_.Initialize("Fonts/Rye-Regular.ttf", 86.0f);
+
+    RandomizeChoices();
 }
 
 // 更新
 void UI::Update()
 {
-    // 時間仮置き
-    if (Game_Timer >= 0.0f)
+    if (bomb == nullptr) bomb = FindObject<Bomb>("Bomb");
+    Reference_Timer_ = Game_Timer_;
+    if (!timerPaused_ && Game_Timer_ > 0.0f)
     {
-        Game_Timer -= 0.02f;
-
-        if (Game_Timer <= 0.0f) {
-
-            Game_Timer = 0.0f;
-
-            /*
-            // 敵がもういなかったらクリア画面へ
-            SceneManager* pSceneManager = FindObject<SceneManager>("SceneManager");
-            if (pSceneManager)
-            {
-                pSceneManager->ChangeScene(SceneManager::SceneID::RESULT);
-            }
-            */
-        }
+        Game_Timer_ -= 0.02f;
+        if (Game_Timer_ < 0.0f) Game_Timer_ = 0.0f;
     }
+
+    //Reference_Timer_ = Game_Timer_;
+
+    // 時間仮置き
+    //if (Game_Timer_ >= 0.0f)
+    //{
+    //    Game_Timer_ -= 0.02f;
+    //    if (Game_Timer_ <= 0.0f) {
+    //        Game_Timer_ = 0.0f;
+    //        /*
+    //        // 敵がもういなかったらクリア画面へ
+    //        SceneManager* pSceneManager = FindObject<SceneManager>("SceneManager");
+    //        if (pSceneManager)
+    //        {
+    //            pSceneManager->ChangeScene(SceneManager::SceneID::RESULT);
+    //        }
+    //        */
+    //    }
+    //}
 
     // 発砲ごとに残弾数消費
     {
@@ -212,20 +232,20 @@ void UI::Update()
 // 描画
 void UI::Draw()
 {
-    for (int i = 0; i < Image_Max; i++)
+    // 選択肢の背景板の画像表示
     {
-        transform_.position = {Init_Pos[i]};  // 位置
-        transform_.scale    = {Init_Sca[i]};  // 拡大率
+        transform_.position = Init_Pos[Back_Board];  // 位置
+        transform_.scale    = Init_Sca[Back_Board];  // 拡大率
 
-        Image::SetTransform(hImage_[i], transform_);
-        Image::Draw(hImage_[i]);
+        Image::SetTransform(hImage_[Back_Board], transform_);
+        Image::Draw(hImage_[Back_Board]);
     }
 
     // タイマー表示
     {
         char str[str_num];
-        sprintf_s(str, "%.1f", Game_Timer);
-        if (Game_Timer > 10.0f) {
+        sprintf_s(str, "%.1f", Game_Timer_);
+        if (Game_Timer_ > 10.0f) {
             textTimer_.Draw(540, 10, str);
         }
         else {
@@ -248,16 +268,40 @@ void UI::Draw()
         //textSelection_.Draw(880, 20, str);
 
         // とりあえず仮にプレイヤーの選択肢を表示
+        //{
+        //    sprintf_s(str, "Player2");
+        //    textSelection_.Draw(265, 550, str);
+
+        //    sprintf_s(str, "Player3");
+        //    textSelection_.Draw(555, 550, str);
+
+        //    sprintf_s(str, "Player4");
+        //    textSelection_.Draw(845, 550, str);
+        //}
+
+        // 選択肢は生存かつ爆弾所持者以外のみ表示する。
+        const float xPositions[3] = {-0.45f, 0.0f, 0.45f};
+        const int boardImages[3] = {Selection_Board_A, Selection_Board_B, Selection_Board_C};
+        const int buttonY[3] = {Button_A, Button_B, Button_X};
+        (void)buttonY;
+        for (int i = 0; i < choiceCount_; ++i)
         {
-            sprintf_s(str, "Player2");
-            textSelection_.Draw(265, 550, str);
+            transform_.position = {xPositions[i], -0.6f, 0.0f};
+            transform_.scale = scale_[boardImages[i]];
+            Image::SetTransform(hImage_[boardImages[i]], transform_);
+            Image::Draw(hImage_[boardImages[i]]);
 
-            sprintf_s(str, "Player3");
-            textSelection_.Draw(555, 550, str);
+            const int image = GetButtonImage(choiceButton_[i]);
+            transform_.position = {xPositions[i], -0.35f, 0.0f};
+            transform_.scale = scale_[image];
+            Image::SetTransform(hImage_[image], transform_);
+            Image::Draw(hImage_[image]);
 
-            sprintf_s(str, "Player4");
-            textSelection_.Draw(845, 550, str);
+            char name[str_num];
+            sprintf_s(name, "Player%d", choicePlayer_[i] + 1);
+            textSelection_.Draw(265 + i * 290, 550, name);
         }
+
     }
 
 
@@ -280,4 +324,79 @@ void UI::Draw()
 // 開放
 void UI::Release()
 {
+}
+
+void UI::SetAlivePlayers(const bool alive[PLAYER_NUM])
+{
+    for (int i = 0; i < PLAYER_NUM; ++i) alive_[i] = alive[i];
+    RandomizeChoices();
+}
+
+void UI::RandomizeChoices()
+{
+    if (bomb == nullptr) bomb = FindObject<Bomb>("Bomb");
+
+    std::vector<int> players;
+    for (int i = 0; i < PLAYER_NUM; ++i)
+    {
+        const bool isAlive = (bomb != nullptr) ? bomb->IsPlayerAlive(i) : alive_[i];
+        const bool isOwner = (bomb != nullptr) ? (bomb->GetPossessionPlayer() == i) : false;
+        if (isAlive && !isOwner) players.push_back(i);
+    }
+
+    // 選択対象とボタンの両方をランダム化する。
+    for (int i = static_cast<int>(players.size()) - 1; i > 0; --i)
+        std::swap(players[i], players[rand() % (i + 1)]);
+
+    const int allButtons[4] = {XINPUT_GAMEPAD_A, XINPUT_GAMEPAD_B,
+                               XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y};
+    int buttons[4] = {0,1,2,3};
+    for (int i = 3; i > 0; --i)
+        std::swap(buttons[i], buttons[rand() % (i + 1)]);
+
+    choiceCount_ = static_cast<int>(players.size());
+    if (choiceCount_ > 3) choiceCount_ = 3;
+    for (int i = 0; i < 3; ++i)
+    {
+        choicePlayer_[i] = (i < choiceCount_) ? players[i] : -1;
+        choiceButton_[i] = allButtons[buttons[i]];
+    }
+}
+
+int UI::GetTargetForButton(int buttonCode) const
+{
+    for (int i = 0; i < choiceCount_; ++i)
+        if (choiceButton_[i] == buttonCode) return choicePlayer_[i];
+    return -1;
+}
+
+int UI::GetButtonImage(int buttonCode) const
+{
+    switch (buttonCode)
+    {
+        case XINPUT_GAMEPAD_A: return Button_A;
+        case XINPUT_GAMEPAD_B: return Button_B;
+        case XINPUT_GAMEPAD_X: return Button_X;
+        case XINPUT_GAMEPAD_Y: return Button_Y;
+        default: return Button_A;
+    }
+}
+
+const char* UI::GetButtonName(int buttonCode) const
+{
+    switch (buttonCode)
+    {
+        case XINPUT_GAMEPAD_A: return "A";
+        case XINPUT_GAMEPAD_B: return "B";
+        case XINPUT_GAMEPAD_X: return "X";
+        case XINPUT_GAMEPAD_Y: return "Y";
+        default: return "?";
+    }
+}
+
+void UI::ResetTimer()
+{
+    Game_Timer_ = 20.0f - static_cast<float>(rand() % 10);
+    Reference_Timer_ = Game_Timer_;
+    timerPaused_ = false;
 }

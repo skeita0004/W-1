@@ -7,6 +7,7 @@
 #include "Config.hpp"
 
 //class Clay;
+class Bomb;
 
 // UIを管理するクラス
 class UI : public GameObject
@@ -33,6 +34,21 @@ public:
     // プレイ画面の表示するUIの種類の最大数
     static constexpr int Image_Max = 8;
 
+    // ゲーム時間取得
+    static float GetGameTimer()
+    {
+        return Reference_Timer_;
+    }
+    // 時間をリセット
+    void ResetTimer();
+
+    // 新しく追加↓
+    float GetTimer() const { return Game_Timer_; }
+    void PauseTimer(bool pause) { timerPaused_ = pause; }
+    int GetTargetForButton(int buttonCode) const;
+    void RandomizeChoices();
+    void SetAlivePlayers(const bool alive[Config::PLAYER_NUM]);
+
 private:
     // UIの画像タイプ
     enum UIModel
@@ -47,8 +63,6 @@ private:
         Button_X,           // X-box ボタン(X)
         UI_Max              // UIの限界値
     };
-
-    // 時間の
 
     //　テキスト描画用のオブジェクト
     FontText textSelection_;
@@ -66,5 +80,18 @@ private:
     int hSound_;
 
     // 試合時間
-    float Game_Timer;
+    float Game_Timer_;
+    static float Reference_Timer_;
+
+    // 爆弾のポインタ
+    Bomb* bomb = nullptr;
+    bool alive_[Config::PLAYER_NUM]; // プレイヤーの生存状況
+
+    // 新しく追加↓
+    int choicePlayer_[3];
+    int choiceButton_[3];
+    int choiceCount_;
+    bool timerPaused_;
+    int GetButtonImage(int buttonCode) const;
+    const char* GetButtonName(int buttonCode) const;
 };

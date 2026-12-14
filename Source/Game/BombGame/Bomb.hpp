@@ -30,6 +30,16 @@ public:
     //開放
     void Release() override;
 
+    // 新しく追加↓
+    int GetPossessionPlayer() const { return Possession_Num_; }
+    bool IsPlayerAlive(int player) const;
+    int GetAliveCount() const;
+    void SetPlayerAlive(int player, bool alive);
+    bool SetPossessionPlayer(int player);
+    void ResetForRound();
+    void Explode();
+    bool IsExploded() const { return exploded_; }
+
 private:
     //テキスト描画用のオブジェクト
     FontText textBomb_;
@@ -45,6 +55,8 @@ private:
     bool On_Bomb_[Config::PLAYER_NUM];
     int Possession_Num_;  // 所持しているプレイヤーの番号
 
+    UI* ui = nullptr;
+
     // バイブ用のオブジェクト
     XINPUT_VIBRATION vibration_;
 
@@ -53,4 +65,8 @@ private:
 
     // 振動させる時間（秒）
     static constexpr float VIBRATION_TIME = 0.2f;
+
+    // 新しく追加↓
+    bool exploded_;
+    bool explosionSoundPlayed_;
 };
