@@ -5,12 +5,11 @@
 #include "ControllerTest.hpp"
 #include "HeartBeat.hpp"
 #include "QuickDrawRules.hpp"
+#include "QuickDrawHUD.hpp"
 #include <array>
 #include <chrono>
 #include <memory>
 #include <string>
-#include <FontText.hpp>
-#include "Texture.hpp"
 
 class PlaySceneButton
 {
@@ -71,18 +70,13 @@ private:
     void UpdateVibration();
     void UpdateTimer();
     void UpdateInput();
-    void DrawInterface();
-    void DrawPlayerPanels();
-    void DrawReadyPlayers();
-    bool LoadUITextures();
+    void DrawHUD();
 
     int GetAliveCount() const;
     bool AreAlivePlayersReady() const;
 
     float screenWidth_ = 800.0f;
     float screenHeight_ = 600.0f;
-    FontText* font_ = nullptr;
-    FontText* japaneseFont_ = nullptr;
     GameTimer* timer_ = nullptr;
 
     int buttonSeHandle_ = -1;
@@ -94,11 +88,6 @@ private:
     std::unique_ptr<GuiButton> startButton_;
     std::array<std::unique_ptr<GuiButton>, PLAYER_COUNT> stopButtons_{};
     std::array<PlayerState, PLAYER_COUNT> players_{};
-    std::array<std::unique_ptr<Texture>, PLAYER_COUNT> playerIconTextures_{};
-    std::unique_ptr<Texture> lifeAliveTexture_;
-    std::unique_ptr<Texture> lifeLostTexture_;
-    bool playerIconTextureLoaded_[PLAYER_COUNT]{};
-    bool lifeTexturesLoaded_ = false;
     std::array<bool, PLAYER_COUNT> vibrationPending_{};
     std::array<std::chrono::steady_clock::time_point, PLAYER_COUNT> vibrationEndTime_{};
 
@@ -113,4 +102,5 @@ private:
 
     HeartBeat heartBeat_;
     ControllerTest controllerTest_;
+    QuickDrawHUD hud_;
 };
