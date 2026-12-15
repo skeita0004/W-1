@@ -34,7 +34,8 @@ Player::Player(GameObject* parent)
     position_{{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_  {{ 0.0f,0.0f,0.0f }}, // 回転
     scale_   {{ 0.0f,0.0f,0.0f }}, // 拡大率
-    hModel_  (-1)  // モデル読み込み
+    hModel_  (-1),  // モデル読み込み
+    Alive_{ true,true,true,true }
 {
 }
 
@@ -84,6 +85,9 @@ void Player::Draw()
 {
     for (int i = 0; i < PLAYER_NUM; i++)
     {
+        // 各プレイヤーが生存中は描画
+        if (!Alive_[i]) continue;
+
         transform_.position = position_[i]; // 位置
         transform_.rotate   = rotate_[i];   // 回転
         transform_.scale    = scale_[i];    // 拡大率
@@ -95,4 +99,17 @@ void Player::Draw()
 
 void Player::Release()
 {
+}
+
+// 新しく追加↓
+void Player::SetPlayerAlive(int player, bool alive)
+{
+    if (player < 0 || player >= PLAYER_NUM) return;
+    Alive_[player] = alive;
+}
+
+// 新しく追加↓
+bool Player::IsPlayerAlive(int player) const
+{
+    return player >= 0 && player < PLAYER_NUM && Alive_[player];
 }

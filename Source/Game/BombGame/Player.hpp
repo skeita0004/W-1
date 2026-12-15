@@ -28,6 +28,10 @@ public:
     //開放
     void Release() override;
 
+    // 死亡したプレイヤーを描画しないようにする
+    void SetPlayerAlive(int player, bool alive);
+    bool IsPlayerAlive(int player) const;
+
 private:
     //テキスト描画用のオブジェクト
     FontText textPlayer_;
@@ -37,4 +41,5 @@ private:
     XMFLOAT3 scale_[Config::PLAYER_NUM];    // 拡大率
 
     int hModel_[Config::PLAYER_NUM];        // モデル番号
+    bool Alive_[Config::PLAYER_NUM];        // 生存状況
 };

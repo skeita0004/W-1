@@ -25,6 +25,9 @@ public:
     //開放
     void Release() override;
 
+    // 爆弾ゲームシーンから勝者のプレイヤー番号を受け取る。
+    static void SetWinnerPlayer(int player);
+
     // クリア画面の表示するUIの種類の最大数
     static constexpr int CImage_Max = 4;
 
@@ -54,5 +57,5 @@ private:
     int hSound_;
 
     //Clay* sc = nullptr;
-
+    static int WinnerPlayer_;
 };

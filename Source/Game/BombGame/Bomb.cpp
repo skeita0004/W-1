@@ -155,54 +155,54 @@ void Bomb::Update()
 // 描画
 void Bomb::Draw()
 {
-    if (ui->GetGameTimer() > 0.0f)
-    {
-        //// 所持しているプレイヤーの番号でtrue
-        //switch (Possession_Num_)
-        //{
-        //    case PLAYER_1:
-        //    {
-        //        On_Bomb_[PLAYER_1] = true;
-        //        transform_.position = position_[PLAYER_1]; // 位置
-        //        break;
-        //    }
-        //    case PLAYER_2:
-        //    {
-        //        On_Bomb_[PLAYER_2] = true;
-        //        transform_.position = position_[PLAYER_2]; // 位置
-        //        break;
-        //    }
-        //    case PLAYER_3:
-        //    {
-        //        On_Bomb_[PLAYER_3] = true;
-        //        transform_.position = position_[PLAYER_3]; // 位置
-        //        break;
-        //    }
-        //    case PLAYER_4:
-        //    {
-        //        On_Bomb_[PLAYER_4] = true;
-        //        transform_.position = position_[PLAYER_4]; // 位置
-        //        break;
-        //    }
-        //    default:
-        //    {
-        //        On_Bomb_[PLAYER_1] = true;
-        //        transform_.position = position_[PLAYER_1]; // 位置
-        //        break;
-        //    }
-        //}
+    //if (ui->GetGameTimer() > 0.0f)
+    //{
+    //    //// 所持しているプレイヤーの番号でtrue
+    //    //switch (Possession_Num_)
+    //    //{
+    //    //    case PLAYER_1:
+    //    //    {
+    //    //        On_Bomb_[PLAYER_1] = true;
+    //    //        transform_.position = position_[PLAYER_1]; // 位置
+    //    //        break;
+    //    //    }
+    //    //    case PLAYER_2:
+    //    //    {
+    //    //        On_Bomb_[PLAYER_2] = true;
+    //    //        transform_.position = position_[PLAYER_2]; // 位置
+    //    //        break;
+    //    //    }
+    //    //    case PLAYER_3:
+    //    //    {
+    //    //        On_Bomb_[PLAYER_3] = true;
+    //    //        transform_.position = position_[PLAYER_3]; // 位置
+    //    //        break;
+    //    //    }
+    //    //    case PLAYER_4:
+    //    //    {
+    //    //        On_Bomb_[PLAYER_4] = true;
+    //    //        transform_.position = position_[PLAYER_4]; // 位置
+    //    //        break;
+    //    //    }
+    //    //    default:
+    //    //    {
+    //    //        On_Bomb_[PLAYER_1] = true;
+    //    //        transform_.position = position_[PLAYER_1]; // 位置
+    //    //        break;
+    //    //    }
+    //    //}
 
-        //transform_.rotate = rotate_;        // 回転
-        //transform_.scale = scale_;          // 拡大率
+    //    //transform_.rotate = rotate_;        // 回転
+    //    //transform_.scale = scale_;          // 拡大率
 
-        //Model::SetTransform(hModel_, transform_);
-        //Renderer::Draw(hModel_);
-    }
-    else if(ui->GetGameTimer() <= 0.0f)
-    {
-        KillMe();
-        Audio::Play(hSound_);
-    }
+    //    //Model::SetTransform(hModel_, transform_);
+    //    //Renderer::Draw(hModel_);
+    //}
+    //else if(ui->GetGameTimer() <= 0.0f)
+    //{
+    //    KillMe();
+    //    Audio::Play(hSound_);
+    //}
 
     /*
     if (Possession_Num_ == PLAYER_1)
@@ -216,10 +216,13 @@ void Bomb::Draw()
     }
     */
 
-    if (exploded_ || Possession_Num_ < 0 || !IsPlayerAlive(Possession_Num_)) return;
+    if (ui == nullptr) ui = FindObject<UI>("UI");
+    if (exploded_ || ui == nullptr || Possession_Num_ < 0 ||
+        !IsPlayerAlive(Possession_Num_)) return;
+
     transform_.position = position_[Possession_Num_];
-    transform_.rotate = rotate_;
-    transform_.scale = scale_;
+    transform_.rotate   = rotate_;
+    transform_.scale    = scale_;
     Model::SetTransform(hModel_, transform_);
     Renderer::Draw(hModel_);
 

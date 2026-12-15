@@ -16,6 +16,16 @@
 using namespace DirectX;
 using namespace std;
 
+// staticメンバの実体 ※これ書かないとプレイヤーが減らされない
+int ClearScene::WinnerPlayer_ = -1;
+
+// staticだから念の為ここに書く
+void ClearScene::SetWinnerPlayer(int player)
+{
+    WinnerPlayer_ = (player >= 0 && player < 4) ? player : -1;
+}
+
+
 namespace
 {
     // ↓====== 定数部屋 ======↓
@@ -164,8 +174,26 @@ void ClearScene::Draw()
     }
     */
 
-    textP_num_.Draw(360, 140, "Player1");
-    textP_num_.Draw(680, 140, "Player2");
+    //textP_num_.Draw(360, 140, "Player1");
+    //textP_num_.Draw(680, 140, "Player2");
+
+    // 最後まで生き残ったプレイヤー名を表示する。
+    if (WinnerPlayer_ >= 0)
+    {
+        char winnerName[32];
+        sprintf_s(winnerName, "Player%d", WinnerPlayer_ + 1);
+
+        // WIN画像を中央に表示し、その下に勝者名を表示する。
+        transform_.position = {0.0f, -0.15f, 0.0f};
+        transform_.scale = scale_[WIN];
+        Image::SetTransform(hImage_[WIN], transform_);
+        Image::Draw(hImage_[WIN]);
+        textP_num_.Draw(510, 220, winnerName);
+    }
+    else
+    {
+        textP_num_.Draw(450, 20, "No Winner");
+    }
 }
 
 //開放

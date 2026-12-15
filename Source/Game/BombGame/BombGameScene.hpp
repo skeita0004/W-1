@@ -6,6 +6,11 @@
 // Game
 #include "Config.hpp"
 
+// 爆弾ゲームで使うクラス
+class Bomb;
+class UI;
+class Player;
+
 //プレイシーンを管理するクラス
 class BombGameScene : public GameObject
 {
@@ -46,4 +51,16 @@ private:
     int hSound_[Sound_Max];
     // 背景の画像読み込み
     int hBackGround_;
+
+    // 新しく追加↓
+    // ラウンド制にするため、ラウンド進行管理の処理
+    UI* ui = nullptr;
+    Bomb* bomb = nullptr;
+    Player* player = nullptr;
+    bool  RoundResolving_;  // ラウンドを対戦中かどうか？ ※ false 試合中 / true ラウンド終了
+    float RoundWaitTime_;   // 試合終了後の待ち時間
+    int   DeadPlayer_;      // プレイヤーが死亡するごと減る人数 ※ 基本的にここは-1
+
+    void StartRound();      // ラウンド開始の処理
+    void PlayerExplosion(); // プレイヤーを爆発させる処理
 };
