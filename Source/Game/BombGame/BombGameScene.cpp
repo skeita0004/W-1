@@ -90,6 +90,12 @@ void BombGameScene::Update()
     ui = FindObject<UI>("UI");
     player = FindObject<Player>("Player");
 
+    if (bomb == nullptr || ui == nullptr || player == nullptr) return;
+
+    // Bomb側の生存状態とPlayer側の描画状態を同期する。
+    for (int i = 0; i < PLAYER_NUM; ++i)
+        player->SetPlayerAlive(i, bomb->IsPlayerAlive(i));
+
     // 爆弾が爆発後待機時間を設ける、待機時間が終わったら次のラウンドへ
     if (RoundResolving_)
     {
@@ -167,6 +173,8 @@ void BombGameScene::PlayerExplosion()
     if (DeadPlayer_ >= 0 && DeadPlayer_ < PLAYER_NUM)
     {
         bomb->SetPlayerAlive(DeadPlayer_, false);
+        if (player != nullptr)
+            player->SetPlayerAlive(DeadPlayer_, false);
     }
 
     // 死亡者を選択肢から除外した状態で選択肢再生成

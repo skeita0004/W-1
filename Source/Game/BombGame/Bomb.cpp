@@ -33,7 +33,7 @@ namespace
     // 目印の初期値
     const XMFLOAT3 Lk_Init_Pos[PLAYER_NUM] // 位置
         = {{ -40.0f, 22.0f,15.0f },{ -15.0f, 22.0f,15.0f},
-           {  15.0f, 22.0f,15.0f },{ -40.0f, 22.0f,15.0f}};
+           {  15.0f, 22.0f,15.0f },{  40.0f, 22.0f,15.0f}};
     const XMFLOAT3  Lk_Init_Rot // 回転
         = {0.0f,0.0f,0.0f};
     const XMFLOAT3  Lk_Init_Sca // 拡大率
@@ -52,16 +52,22 @@ Bomb::Bomb(GameObject* parent)
     rotate_{Init_Rot}, // 回転
     scale_ {Init_Sca}, // 拡大率
     Landmark_position_{{ 0.0f,0.0f,0.0f }}, // 位置 (目印専用)
-    Landmark_rotate_  {Init_Rot}, // 回転 (目印専用)
-    Landmark_scale_   {Init_Sca}, // 拡大率 (目印専用)
-    hModel_(-1),  // モデル読み込み
-    hSound_(-1),  // サウンド読み込み
+    Landmark_rotate_  {Lk_Init_Rot}, // 回転 (目印専用)
+    Landmark_scale_   {Lk_Init_Sca}, // 拡大率 (目印専用)
+    hModel_(-1),    // モデル読み込み
+    hSound_{(-1)},  // サウンド読み込み
     On_Bomb_{/*false,false,false,false*/ true, true, true, true},  // 各プレイヤーの爆弾所持状況
     Possession_Num_((PLAYER_1 + (rand() % PLAYER_NUM))),
     // 新しく追加↓
     ui(nullptr),
     exploded_(false),
     explosionSoundPlayed_(false),
+    PulseInterval_(0.8f),
+    PulseTimer_(0.0f),
+    PulseDuration_(0.08f),
+    PulseActive_(false),
+    ExplosionVibrationTimer_(0.0f),
+    ExplosionVibrationPlayer_(-1),
     OnDown_(true)
 {
 }
@@ -87,9 +93,14 @@ void Bomb::Initialize()
     }
     // サウンドデータのロード
     {
-        hSound_
+        hSound_[Ignition]
+            = Audio::Load("Audio/BombGame/Ignition_Sound.wav");  // 導火線の燃える音
+
+        hSound_[Explosion]
             = Audio::Load("Audio/BombGame/Explosion_Sound.wav"); // 爆発の音
-        assert(hSound_ >= 0);
+
+        assert(hSound_[Ignition] >= 0);
+        assert(hSound_[Explosion] >= 0);
     }
 
     /*
@@ -119,6 +130,11 @@ void Bomb::Initialize()
     }
 
     ui = FindObject<UI>("UI");
+
+    PulseInterval_ = 0.0f;
+    PulseTimer_ = false;
+    PulseDuration_ = 0.0f;
+    PulseActive_ = -1;
 
     textBomb_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 
@@ -156,9 +172,55 @@ void Bomb::Update()
     //    }
     //}
 
-    if (exploded_ || Possession_Num_ < 0 || !IsPlayerAlive(Possession_Num_)) return;
+    // 爆発時の強い振動の処理（爆弾が消えた後も指定時間だけ継続）
+    if (ExplosionVibrationTimer_ > 0.0f)
+    {
+        ExplosionVibrationTimer_ -= 0.02f;
+        if (ExplosionVibrationTimer_ <= 0.0f)
+        {
+            ExplosionVibrationTimer_ = 0.0f;
+            StopVibration(ExplosionVibrationPlayer_);
+            explosionSoundPlayed_ = -1;
+        }
+    }
+
+    if (exploded_ || Possession_Num_ < 0 || !IsPlayerAlive(Possession_Num_))
+    {
+        if (PulseActive_)
+        {
+            StopVibration(Possession_Num_);
+            PulseActive_ = false;
+        }
+        return;
+    }
     if (ui == nullptr) ui = FindObject<UI>("UI");
     if (ui == nullptr) return;
+
+    // 残り時間が少ないほど、振動が早くなる
+    const float Remaining = ui->GetTimer();
+    const float Ratio = (Remaining < 0.0f) ? 0.0f : (Remaining / 20.0f);
+    PulseInterval_ = 0.15f + 0.75f * Ratio;
+
+    if (PulseActive_)
+    {
+        PulseTimer_ -= 0.02f;
+        if (PulseTimer_ <= 0.0f)
+        {
+            StopVibration(Possession_Num_);
+            PulseActive_ = false;
+            PulseTimer_ = PulseInterval_;
+        }
+    }
+    else
+    {
+        PulseTimer_ -= 0.02f;
+        if (PulseTimer_ <= 0.0f)
+        {
+            Input::SetPadVibration(13000, 13000, Possession_Num_);
+            PulseActive_ = true;
+            PulseTimer_ = PulseDuration_;
+        }
+    }
 
     // 爆弾所持者のコントローラー入力だけを受け付ける。
     const int owner = Possession_Num_;
@@ -171,8 +233,16 @@ void Bomb::Update()
             const int target = ui->GetTargetForButton(buttons[i]);
             if (target >= 0 && target != owner && IsPlayerAlive(target))
             {
+                StopVibration(owner);
+                PulseActive_ = false;
+                PulseTimer_ = 0.0f;
                 SetPossessionPlayer(target);
                 ui->RandomizeChoices();
+            }
+            else
+            {
+                // 選択肢にないボタンを押すとペナルティ(一旦即死)
+                ui->AccelerateTimer(30.0f);
             }
             break;
         }
@@ -322,8 +392,14 @@ bool Bomb::SetPossessionPlayer(int player)
 
 void Bomb::ResetForRound()
 {
+    for (int i = 0; i < PLAYER_NUM; i++)StopVibration(i);
+    PulseActive_ = false;
+    PulseTimer_ = 0.0f;
+    ExplosionVibrationTimer_ = 0.0f;
+    ExplosionVibrationPlayer_ = -1;
     exploded_ = false;
     explosionSoundPlayed_ = false;
+
     int alive[PLAYER_NUM];
     int count = 0;
     for (int i = 0; i < PLAYER_NUM; ++i)
@@ -335,9 +411,26 @@ void Bomb::Explode()
 {
     if (exploded_) return;
     exploded_ = true;
-    if (!explosionSoundPlayed_ && hSound_ >= 0)
+
+    // 所持中の軽い震度を停止、その後爆発で大きな振動
+    if (Possession_Num_ >= 0 && Possession_Num_ < PLAYER_NUM)
     {
-        Audio::Play(hSound_);
+        StopVibration(Possession_Num_);
+        PulseActive_ = false;
+        ExplosionVibrationPlayer_ = Possession_Num_;
+        ExplosionVibrationTimer_ = 0.65f;
+        Input::SetPadVibration(52000, 65535, ExplosionVibrationPlayer_);
+    }
+
+    if (!explosionSoundPlayed_ && hSound_[Explosion] >= 0)
+    {
+        Audio::Play(hSound_[Explosion]);
         explosionSoundPlayed_ = true;
     }
+}
+
+void Bomb::StopVibration(int player)
+{
+    if (player < 0 || player >= PLAYER_NUM) return;
+    Input::SetPadVibration(0, 0, player);
 }

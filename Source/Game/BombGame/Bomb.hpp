@@ -41,6 +41,14 @@ public:
     bool IsExploded() const { return exploded_; }
 
 private:
+    // 爆弾のサウンドタイプ
+    enum BombSE
+    {
+        Ignition,   // 着火中の音
+        Explosion,  // 爆発音
+        BombSE_Max  // BombSEの限界値
+    };
+
     //テキスト描画用のオブジェクト
     FontText textBomb_;
 
@@ -52,9 +60,9 @@ private:
     XMFLOAT3 rotate_;   // 回転
     XMFLOAT3 scale_;    // 拡大率
 
-    int hModel_;        // モデル番号
-    int hLandmark_;     // 目印のモデル番号
-    int hSound_;        // サウンド読み込み
+    int hModel_;              // モデル番号
+    int hLandmark_;           // 目印のモデル番号
+    int hSound_[BombSE_Max];  // サウンド読み込み
 
     // どのプレイヤーが爆弾を持っているのか判断する　※ false 爆弾持ってない / true　爆弾所持中
     bool On_Bomb_[Config::PLAYER_NUM];
@@ -74,6 +82,18 @@ private:
     // 新しく追加↓
     bool exploded_;
     bool explosionSoundPlayed_;
+
+    // 爆弾所持中のバイブ（弱め）
+    float PulseInterval_;
+    float PulseTimer_;
+    float PulseDuration_;
+    bool PulseActive_;
+
+    // 爆発時になるバイブ（強め）
+    float ExplosionVibrationTimer_;
+    int ExplosionVibrationPlayer_;
+
+    void  StopVibration(int player);
 
     bool OnDown_;  // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
 };

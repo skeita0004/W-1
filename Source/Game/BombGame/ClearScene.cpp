@@ -95,7 +95,7 @@ void ClearScene::Initialize()
     // サウンドデータのロード
     {
         hSound_
-            = Audio::Load("Audio/BombGame/Shoot_Gun.wav"); // 弾
+            = Audio::Load("Audio/BombGame/Wind.wav"); // 風の音
         assert(hSound_ >= 0);
     }
 

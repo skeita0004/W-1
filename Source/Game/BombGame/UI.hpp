@@ -41,6 +41,7 @@ public:
     }
     // 時間をリセット
     void ResetTimer();
+    void AccelerateTimer(float seconds);
 
     // 新しく追加↓
     float GetTimer() const { return Game_Timer_; }

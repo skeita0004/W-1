@@ -84,7 +84,7 @@ UI::UI(GameObject* parent)
     hImage_     {(-1)},   // 画像読み込み
     hSound_     {(-1)},   // サウンド読み込み
     alive_      {true,true,true,true},       // プレイヤーの生存状況
-    Game_Timer_ ((float)20 - (rand() % 10)), // 試合時間(10～20)
+    Game_Timer_ ((float)25 - (rand() % 15)), // 試合時間(15～25)
     RoundInterval_(true), // ラウンドのインターバルに入っているかどうか？ ※ false インターバル無し / true インターバル中
     GamePreparation_{true,true,true,true}, // 各プレイヤーの準備OKか？ ※ false 準備OK / true 準備中
     // 新しく追加↓
@@ -325,22 +325,17 @@ void UI::Draw()
         {
             char str[str_num];
             sprintf_s(str, "Player1");
-            textPreparation_.Draw(55, 300, str);
+            textPreparation_.Draw(55 + (315 * 0), 300, str);
 
             sprintf_s(str, "Player2");
-            textPreparation_.Draw(55 + 315, 300, str);
+            textPreparation_.Draw(55 + (315 * 1), 300, str);
 
             sprintf_s(str, "Player3");
-            textPreparation_.Draw(55 + 315*2, 300, str);
+            textPreparation_.Draw(55 + (315 * 2), 300, str);
 
             sprintf_s(str, "Player4");
-            textPreparation_.Draw(55 + 315*3, 300, str);
+            textPreparation_.Draw(55 + (315 * 3), 300, str);
 
-  /*          sprintf_s(str, "OK!");
-            textOK_.Draw( 90, 400, str);
-            textOK_.Draw(90 + 320, 400, str);
-            textOK_.Draw(90 + 320*2, 400, str);
-            textOK_.Draw(90 + 320*3, 400, str);*/
         }
     }
     if (!RoundInterval_)
@@ -379,18 +374,6 @@ void UI::Draw()
 
             //sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
             //textSelection_.Draw(880, 20, str);
-
-            // とりあえず仮にプレイヤーの選択肢を表示
-            //{
-            //    sprintf_s(str, "Player2");
-            //    textSelection_.Draw(265, 550, str);
-
-            //    sprintf_s(str, "Player3");
-            //    textSelection_.Draw(555, 550, str);
-
-            //    sprintf_s(str, "Player4");
-            //    textSelection_.Draw(845, 550, str);
-            //}
 
             // 選択肢は生存かつ爆弾所持者以外のみ表示する。
             const float xPositions[3] = {-0.45f, 0.0f, 0.45f};
@@ -509,7 +492,16 @@ const char* UI::GetButtonName(int buttonCode) const
 
 void UI::ResetTimer()
 {
-    Game_Timer_ = 20.0f - static_cast<float>(rand() % 10);
+    Game_Timer_ = 25.0f - static_cast<float>(rand() % 15);
     Reference_Timer_ = Game_Timer_;
     timerPaused_ = false;
+}
+
+// 間違ったボタンを押すと時間が短縮
+void UI::AccelerateTimer(float seconds)
+{
+    if (seconds <= 0.0f || timerPaused_ || RoundInterval_)return;
+    Game_Timer_ -= seconds;
+    if (Game_Timer_ < 0.0f) Game_Timer_ = 0.0f;
+    Reference_Timer_ = Game_Timer_;
 }
