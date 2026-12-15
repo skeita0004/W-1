@@ -32,7 +32,7 @@ public:
     void Release() override;
 
     // プレイ画面の表示するUIの種類の最大数
-    static constexpr int Image_Max = 8;
+    static constexpr int Image_Max = 14;
 
     // ゲーム時間取得
     static float GetGameTimer()
@@ -61,12 +61,19 @@ private:
         Button_B,           // X-box ボタン(B)
         Button_Y,           // X-box ボタン(Y)
         Button_X,           // X-box ボタン(X)
+        Preparation_Board,  // プレイヤーの爆弾を隠す為の木板の画像 ※Pos専用
+        Preparation_1P,     // プレイヤー1用 ボタン(B)表示 ※Pos専用
+        Preparation_2P,     // プレイヤー2用 ボタン(B)表示 ※Pos専用
+        Preparation_3P,     // プレイヤー3用 ボタン(B)表示 ※Pos専用
+        Preparation_4P,     // プレイヤー4用 ボタン(B)表示 ※Pos専用
         UI_Max              // UIの限界値
     };
 
     //　テキスト描画用のオブジェクト
     FontText textSelection_;
     FontText textTimer_;
+    FontText textPreparation_;
+    FontText textOK_;
 
     // UIの座標
     XMFLOAT3 position_[Image_Max]; // 位置
@@ -94,4 +101,9 @@ private:
     bool timerPaused_;
     int GetButtonImage(int buttonCode) const;
     const char* GetButtonName(int buttonCode) const;
+
+    bool RoundInterval_;   // ラウンドのインターバルに入っているかどうか？ ※ false インターバル無し / true インターバル中
+
+    // 各プレイヤーの準備OKか？ ※ false 準備OK / true 準備中
+    bool GamePreparation_[Config::PLAYER_NUM];
 };

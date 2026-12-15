@@ -139,7 +139,7 @@ void Bomb::Update()
                             XINPUT_GAMEPAD_X, XINPUT_GAMEPAD_Y};
     for (int i = 0; i < 4; ++i)
     {
-        if (Input::IsPadButtonDown(buttons[i], owner)|| Input::IsKeyDown(DIK_W))
+        if (Input::IsPadButtonDown(buttons[i], owner)/*|| Input::IsKeyDown(DIK_W)*/)
         {
             const int target = ui->GetTargetForButton(buttons[i]);
             if (target >= 0 && target != owner && IsPlayerAlive(target))
@@ -229,9 +229,9 @@ void Bomb::Draw()
     // ImGui (デバック用)
     {
         // ======= プレイヤーの情報 =======
-        ImGui::Begin("Player_PossessionStatus");
-        ImGui::InputInt("Player", &Possession_Num_);
-        ImGui::End();
+        //ImGui::Begin("Player_PossessionStatus");
+        //ImGui::InputInt("Player", &Possession_Num_);
+        //ImGui::End();
     }
 }
 

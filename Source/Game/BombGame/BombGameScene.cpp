@@ -122,6 +122,7 @@ void BombGameScene::Update()
 
     // ゲームの時間（爆発時間）が0になった時点で爆弾所持のプレイヤーは死亡
     if (ui->GetTimer() <= 0.0f) PlayerExplosion();
+
 }
 
 // 描画
@@ -142,18 +143,18 @@ void BombGameScene::Release()
 // ラウンド開始の処理
 void BombGameScene::StartRound()
 {
-    bomb->ResetForRound();
-    ui->ResetTimer();
+        bomb->ResetForRound();
+        ui->ResetTimer();
 
-    bool alive[PLAYER_NUM];
-    for (int i = 0; i < PLAYER_NUM; i++)
-        alive[i] = bomb->IsPlayerAlive(i);
-    ui->SetAlivePlayers(alive);
-    ui->RandomizeChoices();
+        bool alive[PLAYER_NUM];
+        for (int i = 0; i < PLAYER_NUM; i++)
+            alive[i] = bomb->IsPlayerAlive(i);
+        ui->SetAlivePlayers(alive);
+        ui->RandomizeChoices();
 
-    DeadPlayer_ = -1;
-    RoundResolving_ = false; // 試合中
-    RoundWaitTime_ = 0.0f;
+        DeadPlayer_ = -1;
+        RoundResolving_ = false; // 試合中
+        RoundWaitTime_ = 0.0f;
 }
 
 // プレイヤーを爆発させる処理

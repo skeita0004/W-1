@@ -36,9 +36,19 @@ namespace
         {-0.45f,-0.35f,0.0f},
         {  0.0f,-0.35f,0.0f},
         { 0.45f,-0.35f,0.0f},
-        { 0.45f,-0.35f,0.0f}
+        { 0.45f,-0.35f,0.0f},
+        {  0.0f,  0.0f,0.0f},
+        {-0.25f,-0.25f,0.0f}, // 1P
+        { 0.25f,-0.25f,0.0f}, // 2P
+        {-0.75f,-0.25f,0.0f}, // 3P
+        { 0.75f,-0.25f,0.0f}  // 4P
     };
     const XMFLOAT3 Init_Rot[UI::Image_Max] = { // 回転
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
+        {0.0f,0.0f,0.0f},
         {0.0f,0.0f,0.0f},
         {0.0f,0.0f,0.0f},
         {0.0f,0.0f,0.0f},
@@ -56,6 +66,11 @@ namespace
         {0.5f,0.5f,0.0f},
         {0.5f,0.5f,0.0f},
         {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {2.5f,2.0f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f},
+        {0.5f,0.5f,0.0f},
         {0.5f,0.5f,0.0f}
     };
 }
@@ -70,6 +85,8 @@ UI::UI(GameObject* parent)
     hSound_     {(-1)},   // サウンド読み込み
     alive_      {true,true,true,true},       // プレイヤーの生存状況
     Game_Timer_ ((float)20 - (rand() % 10)), // 試合時間(10～20)
+    RoundInterval_(true), // ラウンドのインターバルに入っているかどうか？ ※ false インターバル無し / true インターバル中
+    GamePreparation_{true,true,true,true}, // 各プレイヤーの準備OKか？ ※ false 準備OK / true 準備中
     // 新しく追加↓
     choicePlayer_{-1,-1,-1},
     choiceButton_{},
@@ -135,6 +152,8 @@ void UI::Initialize()
 
     textSelection_.Initialize("Fonts/Rye-Regular.ttf", 52.0f);
     textTimer_.Initialize("Fonts/Rye-Regular.ttf", 86.0f);
+    textPreparation_.Initialize("Fonts/Rye-Regular.ttf", 72.0f);
+    textOK_.Initialize("Fonts/Rye-Regular.ttf", 110.0f);
 
     RandomizeChoices();
 }
@@ -142,12 +161,31 @@ void UI::Initialize()
 // 更新
 void UI::Update()
 {
-    if (bomb == nullptr) bomb = FindObject<Bomb>("Bomb");
-    Reference_Timer_ = Game_Timer_;
-    if (!timerPaused_ && Game_Timer_ > 0.0f)
+    if (RoundInterval_)
     {
-        Game_Timer_ -= 0.02f;
-        if (Game_Timer_ < 0.0f) Game_Timer_ = 0.0f;
+        for (int i = 0; i < PLAYER_NUM; i++)
+        {
+            if(Input::IsPadButtonDown(XINPUT_GAMEPAD_B, i) /*|| Input::IsKeyDown(DIK_W)*/)
+            {
+                GamePreparation_[i] = false;
+            }
+        }
+
+        if (!GamePreparation_[PLAYER_1] && !GamePreparation_[PLAYER_2]
+           && !GamePreparation_[PLAYER_3] && !GamePreparation_[PLAYER_4])
+        {
+            RoundInterval_ = false;
+        }
+    }
+    if (!RoundInterval_)
+    {
+        if (bomb == nullptr) bomb = FindObject<Bomb>("Bomb");
+        Reference_Timer_ = Game_Timer_;
+        if (!timerPaused_ && Game_Timer_ > 0.0f)
+        {
+            Game_Timer_ -= 0.02f;
+            if (Game_Timer_ < 0.0f) Game_Timer_ = 0.0f;
+        }
     }
 
     //Reference_Timer_ = Game_Timer_;
@@ -232,92 +270,167 @@ void UI::Update()
 // 描画
 void UI::Draw()
 {
-    // 選択肢の背景板の画像表示
+    if (RoundInterval_)
     {
-        transform_.position = Init_Pos[Back_Board];  // 位置
-        transform_.scale    = Init_Sca[Back_Board];  // 拡大率
-
-        Image::SetTransform(hImage_[Back_Board], transform_);
-        Image::Draw(hImage_[Back_Board]);
-    }
-
-    // タイマー表示
-    {
-        char str[str_num];
-        sprintf_s(str, "%.1f", Game_Timer_);
-        if (Game_Timer_ > 10.0f) {
-            textTimer_.Draw(540, 10, str);
-        }
-        else {
-            textTimer_.Draw(570, 10, str);
-        }
-        sprintf_s(str, "s");
-        textTimer_.Draw(720, 10, str);
-    }
-
-    // スコア表示
-    {
-        char str[str_num];
-        //const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
-        //const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
-
-        //sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
-        //textSelection_.Draw(120, 20, str);
-
-        //sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
-        //textSelection_.Draw(880, 20, str);
-
-        // とりあえず仮にプレイヤーの選択肢を表示
-        //{
-        //    sprintf_s(str, "Player2");
-        //    textSelection_.Draw(265, 550, str);
-
-        //    sprintf_s(str, "Player3");
-        //    textSelection_.Draw(555, 550, str);
-
-        //    sprintf_s(str, "Player4");
-        //    textSelection_.Draw(845, 550, str);
-        //}
-
-        // 選択肢は生存かつ爆弾所持者以外のみ表示する。
-        const float xPositions[3] = {-0.45f, 0.0f, 0.45f};
-        const int boardImages[3] = {Selection_Board_A, Selection_Board_B, Selection_Board_C};
-        const int buttonY[3] = {Button_A, Button_B, Button_X};
-        (void)buttonY;
-        for (int i = 0; i < choiceCount_; ++i)
+        // プレイヤーの爆弾を隠す為の木板の画像
         {
-            transform_.position = {xPositions[i], -0.6f, 0.0f};
-            transform_.scale = scale_[boardImages[i]];
-            Image::SetTransform(hImage_[boardImages[i]], transform_);
-            Image::Draw(hImage_[boardImages[i]]);
+            transform_.position = Init_Pos[Preparation_Board];  // 位置
+            transform_.scale = Init_Sca[Preparation_Board];  // 拡大率
 
-            const int image = GetButtonImage(choiceButton_[i]);
-            transform_.position = {xPositions[i], -0.35f, 0.0f};
-            transform_.scale = scale_[image];
-            Image::SetTransform(hImage_[image], transform_);
-            Image::Draw(hImage_[image]);
-
-            char name[str_num];
-            sprintf_s(name, "Player%d", choicePlayer_[i] + 1);
-            textSelection_.Draw(265 + i * 290, 550, name);
+            Image::SetTransform(hImage_[Back_Board], transform_);
+            Image::Draw(hImage_[Back_Board]);
         }
 
+        for (int i = Preparation_1P; i < Image_Max; i++)
+        {
+            transform_.position = Init_Pos[i];  // 位置
+            transform_.scale = Init_Sca[i];  // 拡大率
+
+            // 各プレイヤー分表示、Bボタンを押したら消える
+            if (GamePreparation_[i - Preparation_1P])
+            {
+                Image::SetTransform(hImage_[Button_B], transform_);
+                Image::Draw(hImage_[Button_B]);
+            }
+            else
+            {
+                //とりあえず仮にプレイヤーの選択肢を表示
+                {
+                    char str[str_num];
+                    if (!GamePreparation_[PLAYER_1])
+                    {
+                        sprintf_s(str, "OK!");
+                        textOK_.Draw(90 + (320 * 1), 400, str);
+                    }
+                    if (!GamePreparation_[PLAYER_2])
+                    {
+                        sprintf_s(str, "OK!");
+                        textOK_.Draw(90 + (320 * 2), 400, str);
+                    }
+                    if (!GamePreparation_[PLAYER_3])
+                    {
+                        sprintf_s(str, "OK!");
+                        textOK_.Draw(90 + (320 * 0), 400, str);
+                    }
+                    if (!GamePreparation_[PLAYER_4])
+                    {
+                        sprintf_s(str, "OK!");
+                        textOK_.Draw(90 + (320 * 3), 400, str);
+                    }
+                }
+            }
+        }
+
+        //とりあえず仮にプレイヤーの選択肢を表示
+        {
+            char str[str_num];
+            sprintf_s(str, "Player3");
+            textPreparation_.Draw(55, 300, str);
+
+            sprintf_s(str, "Player1");
+            textPreparation_.Draw(55 + 315, 300, str);
+
+            sprintf_s(str, "Player2");
+            textPreparation_.Draw(55 + 315*2, 300, str);
+
+            sprintf_s(str, "Player4");
+            textPreparation_.Draw(55 + 315*3, 300, str);
+
+  /*          sprintf_s(str, "OK!");
+            textOK_.Draw( 90, 400, str);
+            textOK_.Draw(90 + 320, 400, str);
+            textOK_.Draw(90 + 320*2, 400, str);
+            textOK_.Draw(90 + 320*3, 400, str);*/
+        }
     }
-
-
-    // ImGui (デバック用)
+    if (!RoundInterval_)
     {
-        /*
-        // ======= UIの位置座標 =======
-        ImGui::Begin("UI_position");
-        ImGui::InputFloat("pos.X1", &position_[0].x);
-        ImGui::InputFloat("pos.Y1", &position_[0].y);
-        //ImGui::InputFloat("pos.Z1", &position_[0].z);
-        ImGui::InputFloat("pos.X2", &position_[1].x);
-        ImGui::InputFloat("pos.Y2", &position_[1].y);
-        //ImGui::InputFloat("pos.Z2", &position_[1].z);
-        ImGui::End();
-        */
+        // 選択肢の背景板の画像表示
+        {
+            transform_.position = Init_Pos[Back_Board];  // 位置
+            transform_.scale    = Init_Sca[Back_Board];  // 拡大率
+
+            Image::SetTransform(hImage_[Back_Board], transform_);
+            Image::Draw(hImage_[Back_Board]);
+        }
+
+        // タイマー表示
+       /* {
+            char str[str_num];
+            sprintf_s(str, "%.1f", Game_Timer_);
+            if (Game_Timer_ > 10.0f) {
+                textTimer_.Draw(540, 10, str);
+            }
+            else {
+                textTimer_.Draw(570, 10, str);
+            }
+            sprintf_s(str, "s");
+            textTimer_.Draw(720, 10, str);
+        }*/
+
+        // スコア表示
+        {
+            char str[str_num];
+            //const int score1P = (sc != nullptr) ? sc->GetTotalScore_1P() : 0;
+            //const int score2P = (sc != nullptr) ? sc->GetTotalScore_2P() : 0;
+
+            //sprintf_s(str, "1P :%.5d", sc->GetTotalScore_1P());
+            //textSelection_.Draw(120, 20, str);
+
+            //sprintf_s(str, "2P :%.5d", sc->GetTotalScore_2P());
+            //textSelection_.Draw(880, 20, str);
+
+            // とりあえず仮にプレイヤーの選択肢を表示
+            //{
+            //    sprintf_s(str, "Player2");
+            //    textSelection_.Draw(265, 550, str);
+
+            //    sprintf_s(str, "Player3");
+            //    textSelection_.Draw(555, 550, str);
+
+            //    sprintf_s(str, "Player4");
+            //    textSelection_.Draw(845, 550, str);
+            //}
+
+            // 選択肢は生存かつ爆弾所持者以外のみ表示する。
+            const float xPositions[3] = {-0.45f, 0.0f, 0.45f};
+            const int boardImages[3] = {Selection_Board_A, Selection_Board_B, Selection_Board_C};
+            const int buttonY[3] = {Button_A, Button_B, Button_X};
+            (void)buttonY;
+            for (int i = 0; i < choiceCount_; ++i)
+            {
+                transform_.position = {xPositions[i], -0.6f, 0.0f};
+                transform_.scale = scale_[boardImages[i]];
+                Image::SetTransform(hImage_[boardImages[i]], transform_);
+                Image::Draw(hImage_[boardImages[i]]);
+
+                const int image = GetButtonImage(choiceButton_[i]);
+                transform_.position = {xPositions[i], -0.35f, 0.0f};
+                transform_.scale = scale_[image];
+                Image::SetTransform(hImage_[image], transform_);
+                Image::Draw(hImage_[image]);
+
+                char name[str_num];
+                sprintf_s(name, "Player%d", choicePlayer_[i] + 1);
+                textSelection_.Draw(265 + i * 290, 550, name);
+            }
+
+        }
+
+        // ImGui (デバック用)
+        {
+            /*
+            // ======= UIの位置座標 =======
+            ImGui::Begin("UI_position");
+            ImGui::InputFloat("pos.X1", &position_[0].x);
+            ImGui::InputFloat("pos.Y1", &position_[0].y);
+            //ImGui::InputFloat("pos.Z1", &position_[0].z);
+            ImGui::InputFloat("pos.X2", &position_[1].x);
+            ImGui::InputFloat("pos.Y2", &position_[1].y);
+            //ImGui::InputFloat("pos.Z2", &position_[1].z);
+            ImGui::End();
+            */
+        }
     }
 }
 
