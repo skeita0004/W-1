@@ -1,7 +1,7 @@
 ﻿#include "Bullet.hpp"
 
 Bullet::Bullet(GameObject* parent)
-    : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f)
+    : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f), playerID_(-1)
 {
 }
 
@@ -33,25 +33,19 @@ void Bullet::Release()
 
 void Bullet::SetPlayerPos(const Transform& playerTransform)
 {
-    float angle = playerTransform.rotate.y;
+    float angle = XMConvertToRadians(playerTransform.rotate.y);
 
-    // プレイヤーの位置を基準にする
     transform_.position = playerTransform.position;
-    transform_.position.y += 50.0f; // 弾の高さを調整
+    transform_.position.y += 50.0f;
 
-    // プレイヤーの正面に弾を配置
+    // プレイヤーの正面方向に弾を配置
     transform_.position.x += sinf(angle) * 50.0f;
     transform_.position.z += cosf(angle) * 50.0f;
 
-    // プレイヤーの向いている方向を設定
+    // 弾の移動方向
     dir_.x = sinf(angle);
     dir_.y = 0.0f;
     dir_.z = cosf(angle);
 
-    // 弾自身もプレイヤーと同じ方向を向く
     transform_.rotate = playerTransform.rotate;
-
-    OutputDebugStringA(
-    ("Bullet Angle: " + std::to_string(playerTransform.rotate.y) + "\n").c_str()
-    );
 }

@@ -122,6 +122,9 @@ void Stage::CreateStage()
 
                 case 4:
                 {
+                    if (playerCount >= 4)
+                        break;
+
                     auto player = Instantiate<Player>(this);
                     player->SetPosition(pos);
                     player->SetPlayerID(playerCount++);

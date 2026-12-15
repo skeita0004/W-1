@@ -19,20 +19,24 @@ void Player::Initialize()
 
 void Player::Update()
 {
-    // PlayerIDと同じ番号のコントローラーから入力を取得
+    // 自分のコントローラーから入力取得
     XMFLOAT3 stick = Input::GetPadStickL(0.2f, playerID_);
 
+    // 移動
     Move(stick.x, stick.y);
 
-
-    if (Input::IsPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER, playerID_) || Input::IsKeyDown(DIK_SPACE))
+    // 射撃
+    if (Input::IsPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER, playerID_))
     {
         Shot();
     }
 
-    
+    // キーボードは1Pだけ
+    if (playerID_ == 0 && Input::IsKeyDown(DIK_SPACE))
+    {
+        Shot();
+    }
 }
-
 void Player::Draw()
 {
     Model::SetTransform(hModel_, transform_);
@@ -45,34 +49,24 @@ void Player::Release()
 
 void Player::Move(float moveX, float moveZ)
 {
-
-    // 入力がない場合は回転させない
-    if (moveX == 0.0f && moveZ == 0.0f)
+    if (fabsf(moveX) < 0.1f && fabsf(moveZ) < 0.1f)
         return;
 
-    // 移動方向から目標角度を計算
-    float targetAngle = atan2(moveX, moveZ);
+    // 移動方向から目標角度を計算（度数法）
+    float targetAngle = XMConvertToDegrees(atan2f(moveX, moveZ));
 
-    // 現在の角度
-    float currentAngle = transform_.rotate.y;
+    // 現在角度との差
+    float diff = targetAngle - transform_.rotate.y;
 
-    // 角度の差を計算（-PI～PIに補正）
-    float diff = targetAngle - currentAngle;
+    // -180～180度に収める
+    while (diff > 180.0f) diff -= 360.0f;
+    while (diff < -180.0f) diff += 360.0f;
 
-    while (diff > XM_PI)
-        diff -= XM_2PI;
-
-    while (diff < -XM_PI)
-        diff += XM_2PI;
-
-    // 徐々に回転
-    float rotateSpeed = 0.15f;
-
-    float speed = 5.0f;
-
-    transform_.rotate.y += diff * rotateSpeed;
+    // 回転
+    transform_.rotate.y += diff * 0.8f;
 
     // 移動
+    float speed = 5.0f;
     transform_.position.x += moveX * speed;
     transform_.position.z += moveZ * speed;
 }
@@ -81,9 +75,7 @@ void Player::Shot()
 {
     auto bullet = Instantiate<Bullet>(GetParent());
 
+    // 発射したプレイヤーの情報を渡す
     bullet->SetPlayerPos(transform_);
-
-    OutputDebugStringA(
-        ("Player Angle: " + std::to_string(transform_.rotate.y) + "\n").c_str()
-    );
+    bullet->SetPlayerID(playerID_);
 }
