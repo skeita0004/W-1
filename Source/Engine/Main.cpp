@@ -33,13 +33,63 @@ const wchar_t* WIN_CLASS_NAME = L"SampleGame";	//ウィンドウクラス名
 
 
 //プロトタイプ宣言
-HWND InitApp(HINSTANCE hInstance, int screenWidth, int screenHeight, int nCmdShow);
+//画面解像度をInitApp内で更新するため、幅と高さを参照渡しにする
+HWND InitApp(HINSTANCE hInstance, int& screenWidth, int& screenHeight, int nCmdShow);
 LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam);
 
 namespace
 {
     int centerX;
     int centerY;
+
+    //Direct3Dの初期化が完了したかを管理する
+    //ウィンドウ表示時に発生するWM_SIZEで、初期化前のResize呼び出しを防ぐ
+    bool isDirect3DInitialized = false;
+
+    //F11によるフルスクリーン切り替え状態を管理する
+    bool isFullscreen = false;
+    DWORD windowedStyle = WS_OVERLAPPEDWINDOW;
+    WINDOWPLACEMENT windowedPlacement{sizeof(WINDOWPLACEMENT)};
+
+    //ウィンドウ表示とフルスクリーン表示を切り替える
+    void ToggleFullscreen(HWND hWnd)
+    {
+        if (!isFullscreen)
+        {
+            //現在のウィンドウ状態（最大化状態を含む）を保存する
+            windowedStyle = static_cast<DWORD>(GetWindowLongPtr(hWnd, GWL_STYLE));
+            windowedPlacement.length = sizeof(WINDOWPLACEMENT);
+            GetWindowPlacement(hWnd, &windowedPlacement);
+
+            //現在のウィンドウがあるモニターの表示領域を取得する
+            MONITORINFO monitorInfo{};
+            monitorInfo.cbSize = sizeof(MONITORINFO);
+            HMONITOR monitor = MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST);
+            GetMonitorInfo(monitor, &monitorInfo);
+
+            //ウィンドウ枠を取り除き、モニター全体に広げる
+            SetWindowLongPtr(hWnd, GWL_STYLE, windowedStyle & ~WS_OVERLAPPEDWINDOW);
+            SetWindowPos(hWnd, HWND_TOP,
+                monitorInfo.rcMonitor.left,
+                monitorInfo.rcMonitor.top,
+                monitorInfo.rcMonitor.right - monitorInfo.rcMonitor.left,
+                monitorInfo.rcMonitor.bottom - monitorInfo.rcMonitor.top,
+                SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+
+            isFullscreen = true;
+        }
+        else
+        {
+            //通常のウィンドウスタイルと、切り替え前の表示状態を復元する
+            SetWindowLongPtr(hWnd, GWL_STYLE, windowedStyle);
+            SetWindowPlacement(hWnd, &windowedPlacement);
+            SetWindowPos(hWnd, nullptr, 0, 0, 0, 0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER |
+                SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
+
+            isFullscreen = false;
+        }
+    }
 }
 
 // エントリーポイント
@@ -59,13 +109,18 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
     int fpsLimit = GetPrivateProfileInt(L"GAME", L"Fps", 60, L".\\setup.ini");				//FPS（画面更新速度）
     int isDrawFps = GetPrivateProfileInt(L"DEBUG", L"ViewFps", 0, L".\\setup.ini");		//キャプションに現在のFPSを表示するかどうか
 
+    //ウィンドウを作成する際に、ディスプレイ解像度を取得してscreenWidthとscreenHeightを更新する
+    HWND hWnd = InitApp(hInstance, screenWidth, screenHeight, nCmdShow);
+
+    //フルスクリーンの解像度に合わせて画面中央座標を更新する
     centerX = screenWidth / 2;
     centerY = screenHeight / 2;
-    //ウィンドウを作成
-    HWND hWnd = InitApp(hInstance, screenWidth, screenHeight, nCmdShow);
 
     //Direct3D準備
     Direct3D::Initialize(hWnd, screenWidth, screenHeight);
+
+    //Direct3Dの初期化が完了したことを記録する
+    isDirect3DInitialized = true;
 
     Renderer::Initialize();
 
@@ -171,7 +226,7 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
                 Direct3D::BeginDraw();
 
                 pRootObject->DrawSub();
-                
+
                 // エフェクト描画
                 EffekseerLib::gEfk->Draw();
 
@@ -188,7 +243,7 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
             timeEndPeriod(1);	//時間計測の制度を戻す
         }
     }
-    
+
     Audio::AllRelease();
     Model::AllRelease();
     Image::AllRelease();
@@ -208,8 +263,10 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
 
 
 //ウィンドウの作成
-HWND InitApp(HINSTANCE hInstance, int screenWidth, int screenHeight, int nCmdShow)
+HWND InitApp(HINSTANCE hInstance, int& screenWidth, int& screenHeight, int nCmdShow)
 {
+    //起動時のウィンドウサイズはsetup.iniの値を使用する
+
     //ウィンドウクラス（設計図）を作成
     WNDCLASSEX wc;
     wc.cbSize = sizeof(WNDCLASSEX);					//この構造体のサイズ
@@ -227,30 +284,38 @@ HWND InitApp(HINSTANCE hInstance, int screenWidth, int screenHeight, int nCmdSho
     RegisterClassEx(&wc);
 
     //ウィンドウサイズの計算
-    RECT winRect = { 0, 0, screenWidth, screenHeight };
+    //通常表示時にタイトルバーとウィンドウ枠を含めて指定サイズになるように調整する
+    RECT winRect = {0, 0, screenWidth, screenHeight};
     AdjustWindowRect(&winRect, WS_OVERLAPPEDWINDOW, FALSE);
 
     //タイトルバーに表示する内容
     wchar_t caption[64];
     GetPrivateProfileString(L"SCREEN", L"Caption", L"***", caption, 64, L".\\setup.ini");
 
-    //ウィンドウを作成
+    //通常のウィンドウとして作成する
     HWND hWnd = CreateWindow(
         WIN_CLASS_NAME,					//ウィンドウクラス名
         caption,						//タイトルバーに表示する内容
-        WS_OVERLAPPEDWINDOW,			//スタイル（普通のウィンドウ）
-        CW_USEDEFAULT,					//表示位置左（おまかせ）
-        CW_USEDEFAULT,					//表示位置上（おまかせ）
-        winRect.right - winRect.left,	//ウィンドウ幅
-        winRect.bottom - winRect.top,	//ウィンドウ高さ
+        WS_OVERLAPPEDWINDOW,				//通常のウィンドウ枠
+        0,								//表示位置左
+        0,								//表示位置上
+        screenWidth,					//ディスプレイ幅
+        screenHeight,					//ディスプレイ高さ
         nullptr,						//親ウインドウ（なし）
         nullptr,						//メニュー（なし）
         hInstance,						//インスタンス
         nullptr							//パラメータ（なし）
     );
 
-    //ウィンドウを表示
-    ShowWindow(hWnd, nCmdShow);
+    //起動時は通常のウィンドウ状態で最大化する
+    ShowWindow(hWnd, SW_MAXIMIZE);
+    UpdateWindow(hWnd);
+
+    //最大化後のクライアント領域サイズを取得し、Direct3Dの初期化サイズに反映する
+    RECT clientRect{};
+    GetClientRect(hWnd, &clientRect);
+    screenWidth = clientRect.right - clientRect.left;
+    screenHeight = clientRect.bottom - clientRect.top;
 
     return hWnd;
 }
@@ -270,24 +335,42 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 
     switch (msg)
     {
-    case WM_DESTROY:
-        PostQuitMessage(0);
-        return 0;
+        //F11キーでウィンドウ表示とフルスクリーン表示を切り替える
+        case WM_KEYDOWN:
+            if (wParam == VK_F11 && !(lParam & (1LL << 30)))
+            {
+                ToggleFullscreen(hWnd);
+                return 0;
+            }
+            break;
 
-        //ウィンドウサイズ変更ズレ対応<<
-    case WM_SIZE:
-        if (wParam != SIZE_MINIMIZED)
-        {
-            Direct3D::Resize(LOWORD(lParam), HIWORD(lParam));
-        }
-        return 0;
+        case WM_DESTROY:
+            PostQuitMessage(0);
+            return 0;
 
-    case WM_MOUSEMOVE:
-        Input::SetMousePosition(LOWORD(lParam), HIWORD(lParam));
+            //ウィンドウサイズ変更ズレ対応<<
+        case WM_SIZE:
+            if (wParam != SIZE_MINIMIZED)
+            {
+                //Direct3D初期化後に届いたサイズ変更メッセージだけResizeする
+                if (isDirect3DInitialized)
+                {
+                    Direct3D::Resize(LOWORD(lParam), HIWORD(lParam));
+                }
 
-        //SetCursorPos(centerX, centerY);
+                //画面中央座標を現在のクライアントサイズに合わせて更新する
+                centerX = LOWORD(lParam) / 2;
+                centerY = HIWORD(lParam) / 2;
 
-        return 0;
+            }
+            return 0;
+
+        case WM_MOUSEMOVE:
+            Input::SetMousePosition(LOWORD(lParam), HIWORD(lParam));
+
+            //SetCursorPos(centerX, centerY);
+
+            return 0;
     }
     return DefWindowProc(hWnd, msg, wParam, lParam);
 }
