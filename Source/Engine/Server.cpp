@@ -44,7 +44,7 @@ Server::~Server()
 	Release();
 }
 
-void Server::Initialize()
+bool Server::Initialize()
 {
 	ENetAddress address{};
 	address.host = ENET_HOST_ANY;
@@ -54,11 +54,12 @@ void Server::Initialize()
 	if (pServer_ == nullptr)
 	{
 		MessageBox(nullptr, L"enet_host_create in server failed", L"ERROR", MB_OK);
+		return false;
 	}
 
 	isRunning_ = true;
 	thread_ = std::thread(&Server::ThreadMain, this);
-	// return true;
+	 return true;
 }
 
 void Server::Release()

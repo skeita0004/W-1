@@ -7,87 +7,176 @@
 
 namespace
 {
-	NetworkRole role{NetworkRole::NONE};
 	Server* pServer{nullptr};
 	Client* pClient{nullptr};
-	bool   isInitialized{false};
+
+	NetworkRole role{NetworkRole::NONE};
+
+	bool isInitialized{false};
+	bool isEnetReady{false};
+
+	const std::vector<int> EMPTY_SLOTS{};
+
+	std::string LoadHostIp()
+	{
+		char buffer[64]{};
+		GetPrivateProfileStringA("NET", "HostIP", "127.0.0.1", buffer, sizeof(buffer), "./setup.ini");
+		return buffer;
+	}
 }
 
-void Network::Initialize(NetworkRole _role)
+namespace Network
 {
-	if (isInitialized or _role == NetworkRole::NONE)
+	void Initialize(NetworkRole _role)
 	{
-		return;
-	}
+		if (isInitialized)
+		{
+			return;
+		}
 
-	role = _role;
-	switch (_role)
-	{
-		case NetworkRole::SERVER:
+		// 引数チェック
+		if (_role != NetworkRole::SERVER and _role != NetworkRole::CLIENT)
+		{
+			return;
+		}
+
+		std::string hostIp{"127.0.0.1"};
+
+		// Create a Server
+		if (_role == NetworkRole::SERVER)
+		{
 			pServer = new Server();
-			pClient = new Client();
-
-			if (pServer and pClient)
+			if (not(pServer->Initialize()))
 			{
-				pServer->Initialize();
-				pClient->Initialize();
+				Shutdown();
+				return;
 			}
+		}
+		else
+		{
+			hostIp = LoadHostIp();
+		}
+		
+		// Create a Client
+		pClient = new Client();
+		if (not(pClient->Initialize()))
+		{
+			Shutdown();
+			return;
+		}
+		pClient->Connect(hostIp, PORTNUM);
 
-			//pClient->Connect();
-
-			break;
-
-		case NetworkRole::CLIENT:
-			pClient = new Client();
-
-			if (pClient)
-			{
-				pClient->Initialize();
-			}
-
-			break;
-
-		case NetworkRole::MAX:
-			break;
-		default:
-			break;
+		role = _role;
+		isInitialized = true;
 	}
 
-	isInitialized = true;
-}
-
-void Network::Update()
-{
-	switch (role)
+	void Update()
 	{
-		case NetworkRole::NONE:
-			break;
-		case NetworkRole::SERVER:
-			pServer->Update();
+		if (pClient)
+		{
 			pClient->Update();
-			break;
-		case NetworkRole::CLIENT:
-			pClient->Update();
-			break;
-		case NetworkRole::MAX:
-			break;
-		default:
-			break;
+		}
 	}
-}
 
-void Network::Release()
-{
-	SafeCleaning::SafeReleaseDelete(pServer);
-	SafeCleaning::SafeReleaseDelete(pClient);
-}
+	void Flush()
+	{
+		if (pClient)
+		{
+			pClient->Flush();
+		}
+	}
 
-bool Network::IsInitialized()
-{
-	return isInitialized;
-}
+	void Release()
+	{
+	}
 
-NetworkRole Network::GetRole()
-{
-	return role;
+	bool IsInitialized()
+	{
+		return isInitialized;
+	}
+
+	void Reconnect()
+	{
+		if (pClient)
+		{
+			pClient->Reconnect();
+		}
+	}
+
+	NetworkRole GetRole()
+	{
+		return role;
+	}
+
+	LinkState   GetLink()
+	{
+		if (pClient)
+		{
+			return pClient->GetLink();
+		}
+		else
+		{
+			return LinkState::OFFLINE;
+		}
+	}
+
+	int GetLocalSlot()
+	{
+		if (pClient)
+		{
+			return pClient->GetSlot();
+		}
+		else
+		{
+			return 0;
+		}
+	}
+
+	const std::vector<int>& GetSlots()
+	{
+		if (pClient)
+		{
+			return pClient->GetSlots();
+		}
+		else
+		{
+			return EMPTY_SLOTS;
+		}
+	}
+
+	uint32_t GetRttMs()
+	{
+		if (pClient)
+		{
+			return pClient->GetRttMs();
+		}
+		else
+		{
+			return 0u;
+		}
+	}
+
+	bool Send(const Json& _data, bool _reliable = true)
+	{
+		if (pClient)
+		{
+			return pClient->Send(_data, _reliable);
+		}
+		else
+		{
+			return false;
+		}
+	}
+
+	bool Recv(int& _fromSlot, Json& _data)
+	{
+		if (pClient)
+		{
+			return pClient->Recv(_fromSlot, _data);
+		}
+		else
+		{
+			return false;
+		}
+	}
 }

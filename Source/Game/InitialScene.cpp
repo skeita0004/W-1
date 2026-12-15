@@ -30,6 +30,7 @@ void InitialScene::Update()
         {
             Network::Initialize(NetworkRole::CLIENT);
         }
+        return;
     }   
 
     switch (Network::GetRole())

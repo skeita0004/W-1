@@ -155,6 +155,7 @@
     <ClCompile Include="Source\Engine\Server.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
     <ClCompile Include="Source\Engine\Network.cpp" />
+    <ClCompile Include="Source\Game\InitialScene.cpp" />
     <ClCompile Include="Source\Engine\Client.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -325,6 +326,10 @@
       <Filter>Engine</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Client.hpp" />
+    <ClInclude Include="Source\Engine\IPeer.hpp" />
+    <ClInclude Include="Source\Engine\JsonUtility.hpp" />
+    <ClInclude Include="Source\Engine\NetworkRole.hpp" />
+    <ClInclude Include="Source\Game\InitialScene.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

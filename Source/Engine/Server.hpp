@@ -14,7 +14,7 @@ public:
 	Server();
 	~Server();
 
-	void Initialize();
+	bool Initialize();
 	void Release();
 
 	int GetClientNum()
