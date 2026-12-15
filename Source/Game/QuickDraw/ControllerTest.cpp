@@ -167,7 +167,7 @@ void ControllerTest::Draw()
 
         ImGui::Spacing();
 
-        if (ImGui::Button("W-Check"))
+        if (ImGui::Button("All-Check"))
         {
             StartIdentify();
         }
