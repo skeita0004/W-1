@@ -44,11 +44,16 @@ private:
     //テキスト描画用のオブジェクト
     FontText textBomb_;
 
+    XMFLOAT3 Landmark_position_[Config::PLAYER_NUM]; // 位置 (目印専用)
+    XMFLOAT3 Landmark_rotate_;   // 回転   (目印専用)
+    XMFLOAT3 Landmark_scale_;    // 拡大率 (目印専用)
+
     XMFLOAT3 position_[Config::PLAYER_NUM]; // 位置
     XMFLOAT3 rotate_;   // 回転
     XMFLOAT3 scale_;    // 拡大率
 
     int hModel_;        // モデル番号
+    int hLandmark_;     // 目印のモデル番号
     int hSound_;        // サウンド読み込み
 
     // どのプレイヤーが爆弾を持っているのか判断する　※ false 爆弾持ってない / true　爆弾所持中
@@ -69,4 +74,6 @@ private:
     // 新しく追加↓
     bool exploded_;
     bool explosionSoundPlayed_;
+
+    bool OnDown_;  // 下がるか上がるかのフラグ　    ※ true：下がる / false：上がる
 };

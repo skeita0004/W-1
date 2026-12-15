@@ -23,12 +23,25 @@ namespace
 {
     // 爆弾の初期値
     const XMFLOAT3 Init_Pos[PLAYER_NUM] // 位置
-        = {{ -15.0f,-5.0f,10.0f },{ 15.0f,-5.0f,10.0f},
-           { -40.0f,-5.0f,10.0f },{ 40.0f,-5.0f,10.0f}};
+        = {{ -40.0f,-5.0f,10.0f },{ -15.0f,-5.0f,10.0f},
+           {  15.0f,-5.0f,10.0f },{  40.0f,-5.0f,10.0f}};
     const XMFLOAT3 Init_Rot // 回転
         = { 0.0f,0.0f,0.0f };
     const XMFLOAT3 Init_Sca // 拡大率
         = {0.5f,0.5f,0.5f};
+
+    // 目印の初期値
+    const XMFLOAT3 Lk_Init_Pos[PLAYER_NUM] // 位置
+        = {{ -40.0f, 22.0f,15.0f },{ -15.0f, 22.0f,15.0f},
+           {  15.0f, 22.0f,15.0f },{ -40.0f, 22.0f,15.0f}};
+    const XMFLOAT3  Lk_Init_Rot // 回転
+        = {0.0f,0.0f,0.0f};
+    const XMFLOAT3  Lk_Init_Sca // 拡大率
+        = {5.0f,5.0f,5.0f};
+
+    // 目印の上下範囲
+    const float Field_Up   = 25.0f;    // 上限（ここで下降に切り替え）
+    const float Field_Down = 20.0f;   // 下限（ここで上昇に切り替え）
 }
 
 // コンストラクタ
@@ -38,6 +51,9 @@ Bomb::Bomb(GameObject* parent)
     position_{{ 0.0f,0.0f,0.0f }}, // 位置
     rotate_{Init_Rot}, // 回転
     scale_ {Init_Sca}, // 拡大率
+    Landmark_position_{{ 0.0f,0.0f,0.0f }}, // 位置 (目印専用)
+    Landmark_rotate_  {Init_Rot}, // 回転 (目印専用)
+    Landmark_scale_   {Init_Sca}, // 拡大率 (目印専用)
     hModel_(-1),  // モデル読み込み
     hSound_(-1),  // サウンド読み込み
     On_Bomb_{/*false,false,false,false*/ true, true, true, true},  // 各プレイヤーの爆弾所持状況
@@ -45,7 +61,8 @@ Bomb::Bomb(GameObject* parent)
     // 新しく追加↓
     ui(nullptr),
     exploded_(false),
-    explosionSoundPlayed_(false)
+    explosionSoundPlayed_(false),
+    OnDown_(true)
 {
 }
 
@@ -62,7 +79,11 @@ void Bomb::Initialize()
         hModel_
             = Model::Load("Model/BombGame/Dynamite.fbx");
 
+        hLandmark_
+            = Model::Load("Model/BombGame/Landmark.fbx");
+
         assert(hModel_ >= 0);
+        assert(hLandmark_ >= 0);
     }
     // サウンドデータのロード
     {
@@ -89,6 +110,12 @@ void Bomb::Initialize()
         position_[i] = Init_Pos[i];
         rotate_      = Init_Rot;
         scale_       = Init_Sca;
+    }
+    for (int i = 0; i < PLAYER_NUM; i++)
+    {
+        Landmark_position_[i] = Lk_Init_Pos[i];
+        Landmark_rotate_      = Lk_Init_Rot;
+        Landmark_scale_       = Lk_Init_Sca;
     }
 
     ui = FindObject<UI>("UI");
@@ -149,6 +176,28 @@ void Bomb::Update()
             }
             break;
         }
+    }
+
+    // 目印の挙動（回転と上下移動）
+    for (int i = 0; i < PLAYER_NUM; i++)
+    {
+        if (Landmark_position_[i].y > Field_Up)
+        {
+            OnDown_ = true; // 降下中
+            Landmark_position_[i].y = Field_Up; // 上から下
+        }
+        if (Landmark_position_[i].y < Field_Down)
+        {
+            OnDown_ = false; // 上昇
+            Landmark_position_[i].y = Field_Down; // 下から上
+        }
+
+        // 目印の回転
+        Landmark_rotate_.y -= 0.5f;
+
+        // 目印が下がる
+        if (OnDown_)  Landmark_position_[i].y -= 0.05f;
+        else  Landmark_position_[i].y += 0.05f;
     }
 }
 
@@ -225,6 +274,12 @@ void Bomb::Draw()
     transform_.scale    = scale_;
     Model::SetTransform(hModel_, transform_);
     Renderer::Draw(hModel_);
+
+    transform_.position = Landmark_position_[Possession_Num_];
+    transform_.rotate   = Landmark_rotate_;
+    transform_.scale    = Landmark_scale_;
+    Model::SetTransform(hLandmark_, transform_);
+    Renderer::Draw(hLandmark_);
 
     // ImGui (デバック用)
     {

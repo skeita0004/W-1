@@ -38,9 +38,9 @@ namespace
         { 0.45f,-0.35f,0.0f},
         { 0.45f,-0.35f,0.0f},
         {  0.0f,  0.0f,0.0f},
-        {-0.25f,-0.25f,0.0f}, // 1P
-        { 0.25f,-0.25f,0.0f}, // 2P
-        {-0.75f,-0.25f,0.0f}, // 3P
+        {-0.75f,-0.25f,0.0f}, // 1P
+        {-0.25f,-0.25f,0.0f}, // 2P
+        { 0.25f,-0.25f,0.0f}, // 3P
         { 0.75f,-0.25f,0.0f}  // 4P
     };
     const XMFLOAT3 Init_Rot[UI::Image_Max] = { // 回転
@@ -165,7 +165,7 @@ void UI::Update()
     {
         for (int i = 0; i < PLAYER_NUM; i++)
         {
-            if(Input::IsPadButtonDown(XINPUT_GAMEPAD_B, i) /*|| Input::IsKeyDown(DIK_W)*/)
+            if(Input::IsPadButtonDown(XINPUT_GAMEPAD_B, i) || Input::IsKeyDown(DIK_W))
             {
                 GamePreparation_[i] = false;
             }
@@ -300,17 +300,17 @@ void UI::Draw()
                     if (!GamePreparation_[PLAYER_1])
                     {
                         sprintf_s(str, "OK!");
-                        textOK_.Draw(90 + (320 * 1), 400, str);
+                        textOK_.Draw(90 + (320 * 0), 400, str);
                     }
                     if (!GamePreparation_[PLAYER_2])
                     {
                         sprintf_s(str, "OK!");
-                        textOK_.Draw(90 + (320 * 2), 400, str);
+                        textOK_.Draw(90 + (320 * 1), 400, str);
                     }
                     if (!GamePreparation_[PLAYER_3])
                     {
                         sprintf_s(str, "OK!");
-                        textOK_.Draw(90 + (320 * 0), 400, str);
+                        textOK_.Draw(90 + (320 * 2), 400, str);
                     }
                     if (!GamePreparation_[PLAYER_4])
                     {
@@ -324,13 +324,13 @@ void UI::Draw()
         //とりあえず仮にプレイヤーの選択肢を表示
         {
             char str[str_num];
-            sprintf_s(str, "Player3");
+            sprintf_s(str, "Player1");
             textPreparation_.Draw(55, 300, str);
 
-            sprintf_s(str, "Player1");
+            sprintf_s(str, "Player2");
             textPreparation_.Draw(55 + 315, 300, str);
 
-            sprintf_s(str, "Player2");
+            sprintf_s(str, "Player3");
             textPreparation_.Draw(55 + 315*2, 300, str);
 
             sprintf_s(str, "Player4");
@@ -355,7 +355,7 @@ void UI::Draw()
         }
 
         // タイマー表示
-       /* {
+        {
             char str[str_num];
             sprintf_s(str, "%.1f", Game_Timer_);
             if (Game_Timer_ > 10.0f) {
@@ -366,7 +366,7 @@ void UI::Draw()
             }
             sprintf_s(str, "s");
             textTimer_.Draw(720, 10, str);
-        }*/
+        }
 
         // スコア表示
         {
