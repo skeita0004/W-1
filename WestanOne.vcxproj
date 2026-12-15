@@ -196,7 +196,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\Client.hpp" />
-    <ClInclude Include="Source\Engine\IPeer.hpp" />
     <ClInclude Include="Source\Engine\JsonUtility.hpp" />
     <ClInclude Include="Source\Engine\Network.hpp" />
     <ClInclude Include="Source\Engine\NetworkRole.hpp" />
