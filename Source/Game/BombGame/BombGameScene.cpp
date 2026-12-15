@@ -76,6 +76,7 @@ void BombGameScene::Initialize()
     Instantiate<Ground>(this);
     Instantiate<UI>(this);
 
+
     textPlay_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
 }
 
@@ -129,6 +130,8 @@ void BombGameScene::Draw()
     // 背景画像の配置
     Image::SetTransform(hBackGround_, transform_);
     Image::Draw(hBackGround_);
+
+    controllerTest_.Draw();
 }
 
 // 開放

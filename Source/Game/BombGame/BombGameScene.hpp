@@ -5,6 +5,7 @@
 
 // Game
 #include "Config.hpp"
+#include "ControllerTest.hpp"
 
 // 爆弾ゲームで使うクラス
 class Bomb;
@@ -63,4 +64,7 @@ private:
 
     void StartRound();      // ラウンド開始の処理
     void PlayerExplosion(); // プレイヤーを爆発させる処理
+
+    // コントローラテスト用
+    ControllerTest controllerTest_;
 };

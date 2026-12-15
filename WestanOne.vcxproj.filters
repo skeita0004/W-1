@@ -171,6 +171,9 @@
     <ClCompile Include="Source\Game\BombGame\Player.cpp">
       <Filter>Game\BombGame</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\BombGame\ControllerTest.cpp">
+      <Filter>Game\BombGame</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Engine\FontText.hpp" />
@@ -354,6 +357,9 @@
       <Filter>Game\BombGame</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\BombGame\Player.hpp">
+      <Filter>Game\BombGame</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\BombGame\ControllerTest.hpp">
       <Filter>Game\BombGame</Filter>
     </ClInclude>
   </ItemGroup>
