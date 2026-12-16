@@ -28,3 +28,8 @@ void UnbreakableBlock::Draw()
 void UnbreakableBlock::Release()
 {
 }
+
+void UnbreakableBlock::OnCollision(GameObject* pOther)
+{
+    if (pOther == nullptr) return;
+}

@@ -12,6 +12,7 @@ Bullet::~Bullet()
 void Bullet::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Bullet.fbx");
+    AddCollider(new SphereCollider(transform_.position, 10.0f));
 }
 
 void Bullet::Update()

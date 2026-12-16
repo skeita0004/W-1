@@ -28,3 +28,7 @@ void BreakableBlock::Draw()
 void BreakableBlock::Release()
 {
 }
+
+void BreakableBlock::OnCollision(GameObject* pOther)
+{
+}

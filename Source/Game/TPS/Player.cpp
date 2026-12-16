@@ -15,6 +15,7 @@ Player::~Player()
 void Player::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Player.fbx");
+    AddCollider(new BoxCollider(transform_.position + XMFLOAT3(0, 50, 0), {50, 100, 50}));
 }
 
 void Player::Update()
