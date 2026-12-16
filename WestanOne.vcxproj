@@ -246,6 +246,7 @@
     <ClInclude Include="source\engine\VirtualCameraOrtho.hpp" />
     <ClInclude Include="source\engine\VirtualCameraPersp.hpp" />
     <ClInclude Include="Source\Engine\Vertex.hpp" />
+    <ClInclude Include="Source\Engine\XMFLOAT3Operator.h" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
   </ItemGroup>
   <ItemGroup>

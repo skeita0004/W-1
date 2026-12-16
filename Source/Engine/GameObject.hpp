@@ -12,6 +12,7 @@
 #include "BoxCollider.hpp"
 #include "Transform.hpp"
 #include "Renderer.hpp"
+#include "XMFLOAT3Operator.h"
 
 using namespace DirectX;
 
