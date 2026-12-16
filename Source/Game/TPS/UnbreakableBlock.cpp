@@ -12,6 +12,7 @@ UnbreakableBlock::~UnbreakableBlock()
 void UnbreakableBlock::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/unBlock.fbx");
+    AddCollider(new BoxCollider(transform_.position + XMFLOAT3(0, 0, 0), {100, 100, 100}));
 }
 
 void UnbreakableBlock::Update()
