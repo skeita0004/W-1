@@ -32,6 +32,11 @@ void Bullet::Release()
 {
 }
 
+void Bullet::OnCollision(GameObject* other)
+{
+    if (other == nullptr) return;
+}
+
 void Bullet::SetPlayerPos(const Transform& playerTransform)
 {
     float angle = XMConvertToRadians(playerTransform.rotate.y);
