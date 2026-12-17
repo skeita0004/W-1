@@ -83,7 +83,7 @@ void Sprite::InitVertex()
 
 void Sprite::InitIndex()
 {
-	int index[] = {2,1,0, 2,3,1 };
+	constexpr uint32_t index[]{2,1,0, 2,3,1 };
 
 	// インデックスバッファを生成する
 	D3D11_BUFFER_DESC   bd;
