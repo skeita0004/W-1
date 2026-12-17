@@ -37,7 +37,7 @@ void Player::Update()
     {
         Shot();
     }
-    if (playerID_ == 0 && Input::IsKeyDown(DIK_D))
+    if (playerID_ == 0 && Input::IsKey(DIK_D))
     {
         transform_.rotate.y += 5.0f;
     }
