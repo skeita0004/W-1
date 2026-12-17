@@ -11,6 +11,7 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
+    void OnCollision(GameObject* other) override;
 
     void SetPlayerID(int id){playerID_ = id;}
     int GetPlayerID() const{return playerID_;}
@@ -18,6 +19,9 @@ public:
 private:
     void Move(float moveX, float moveZ);
     void Shot();
+
+    bool IsHitObstacle();
+    bool isHitObstacle_;
   
     int hModel_;
 
