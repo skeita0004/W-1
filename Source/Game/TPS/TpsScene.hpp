@@ -13,5 +13,5 @@ public:
 	void Draw() override;
 	void Release() override;
 private:
-
+    float gameTime_;
 };

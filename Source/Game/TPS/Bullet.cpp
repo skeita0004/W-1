@@ -1,5 +1,9 @@
 ﻿#include "Bullet.hpp"
+
+#include "Stage.hpp"
+
 #include "Player.hpp"
+
 #include "BreakableBlock.hpp"
 #include "UnbreakableBlock.hpp"
 #include "Wall.hpp"
@@ -56,11 +60,20 @@ void Bullet::OnCollision(GameObject* other)
             return;
         }
 
-        // 敵チームなら撃破
-        KillMe();
-        player->KillMe();
+        /// 敵チームなら撃破
+        if (player->GetTeamID() != teamID_)
+        {
+            Stage* stage = dynamic_cast<Stage*>(GetParent());
 
-        return;
+            if (stage != nullptr)
+            {
+                stage->AddKill(teamID_);
+            }
+
+            KillMe();
+            player->KillMe();
+            return;
+        }
     }
 
     if (dynamic_cast<BreakableBlock*>(other) != nullptr ||

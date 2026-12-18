@@ -22,6 +22,7 @@ void Player::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Player.fbx");
     AddCollider(new BoxCollider(XMFLOAT3(0, 50, 0), {50, 100, 50}));
+    spawnPos_ = transform_.position;
 }
 
 void Player::Update()
@@ -90,6 +91,22 @@ void Player::Stun()
 {
     isStun_ = true;
     transform_.position.y = 100.0f; // 上に浮かせる
+}
+
+void Player::Respawn()
+{
+    // 初期位置に戻す
+    transform_.position = spawnPos_;
+
+    // 回転を初期化
+    transform_.rotate = XMFLOAT3(0, 0, 0);
+
+    // 硬直状態を解除
+    isStun_ = false;
+    stunTimer_ = 0.0f;
+
+    // 射撃タイマーをリセット
+    shotTimer_ = 0.0f;
 }
 
 void Player::Move(float moveX, float moveZ)

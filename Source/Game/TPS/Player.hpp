@@ -14,6 +14,7 @@ public:
     void OnCollision(GameObject* other) override;
 
     void Stun();
+    void Respawn();
 
     void SetPlayerID(int id){playerID_ = id;}
     int GetPlayerID() const{return playerID_;}
@@ -26,6 +27,8 @@ private:
 
     bool IsHitObstacle();
     bool isHitObstacle_;
+
+    XMFLOAT3 spawnPos_;
 
     bool isStun_;
     float stunTimer_;
