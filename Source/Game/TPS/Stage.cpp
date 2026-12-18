@@ -23,6 +23,8 @@ Stage::~Stage()
 
 void Stage::Initialize()
 {
+    hModel_ = Model::Load("Model/TPS/Floor.fbx");
+
     SetStageCsv();
     CreateStage();
 }
@@ -33,6 +35,8 @@ void Stage::Update()
 
 void Stage::Draw()
 {
+    Model::SetTransform(hModel_, transform_);
+    Renderer::Draw(hModel_);
 }
 
 void Stage::Release()

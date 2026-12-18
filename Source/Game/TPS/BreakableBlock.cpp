@@ -12,7 +12,7 @@ BreakableBlock::~BreakableBlock()
 void BreakableBlock::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Block.fbx");
-    AddCollider(new BoxCollider(transform_.position, {100, 100, 100}));
+    AddCollider(new BoxCollider(transform_.position + XMFLOAT3(0, 50, 0), {100, 100, 100}));
 }
 
 void BreakableBlock::Update()

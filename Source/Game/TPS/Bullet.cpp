@@ -1,4 +1,8 @@
 ﻿#include "Bullet.hpp"
+#include "Player.hpp"
+#include "BreakableBlock.hpp"
+#include "UnbreakableBlock.hpp"
+#include "Wall.hpp"
 
 Bullet::Bullet(GameObject* parent)
     : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f), playerID_(-1)
@@ -34,7 +38,24 @@ void Bullet::Release()
 
 void Bullet::OnCollision(GameObject* other)
 {
-    if (other == nullptr) return;
+    Player* player = dynamic_cast<Player*>(other);
+
+    if (player != nullptr)
+    {
+        if (player->GetPlayerID() != playerID_)
+        {
+            KillMe();
+            player->KillMe();
+        }
+        return;
+    }
+
+    if (dynamic_cast<BreakableBlock*>(other) != nullptr ||
+        dynamic_cast<UnbreakableBlock*>(other) != nullptr ||
+        dynamic_cast<Wall*>(other) != nullptr)
+    {
+        KillMe();
+    }
 }
 
 void Bullet::SetPlayerPos(const Transform& playerTransform)

@@ -14,6 +14,7 @@ Wall::~Wall()
 void Wall::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Wall.fbx");
+    AddCollider(new BoxCollider(transform_.position + XMFLOAT3(0, 50, 0), {100, 100, 100}));
 }
 
 void Wall::Update()

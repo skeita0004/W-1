@@ -3,8 +3,12 @@
 #include "Input.hpp"
 #include "Bullet.hpp"
 
+#include "UnbreakableBlock.hpp"
+#include "BreakableBlock.hpp"
+#include "Wall.hpp"
+
 Player::Player(GameObject* parent)
-    :GameObject(parent, "Player"), hModel_(0), playerID_(0)
+    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false)
 {
 }
 
@@ -15,7 +19,7 @@ Player::~Player()
 void Player::Initialize()
 {
     hModel_ = Model::Load("Model/TPS/Player.fbx");
-    AddCollider(new BoxCollider(transform_.position + XMFLOAT3(0, 50, 0), {50, 100, 50}));
+    AddCollider(new BoxCollider(XMFLOAT3(0, 50, 0), {50, 100, 50}));
 }
 
 void Player::Update()
@@ -37,6 +41,10 @@ void Player::Update()
     {
         Shot();
     }
+    if (playerID_ == 0 && Input::IsKey(DIK_D))
+    {
+        transform_.position.x += 5.0f;
+    }
 }
 void Player::Draw()
 {
@@ -48,28 +56,49 @@ void Player::Release()
 {
 }
 
+void Player::OnCollision(GameObject* other)
+{
+    if (dynamic_cast<Wall*>(other) ||
+        dynamic_cast<BreakableBlock*>(other) ||
+        dynamic_cast<UnbreakableBlock*>(other))
+    {
+        isHitObstacle_ = true;
+    }
+}
+
 void Player::Move(float moveX, float moveZ)
 {
     if (fabsf(moveX) < 0.1f && fabsf(moveZ) < 0.1f)
         return;
 
-    // 移動方向から目標角度を計算（度数法）
     float targetAngle = XMConvertToDegrees(atan2f(moveX, moveZ));
 
-    // 現在角度との差
     float diff = targetAngle - transform_.rotate.y;
 
-    // -180～180度に収める
     while (diff > 180.0f) diff -= 360.0f;
     while (diff < -180.0f) diff += 360.0f;
 
-    // 回転
     transform_.rotate.y += diff * 0.8f;
 
-    // 移動
     float speed = 5.0f;
+
+    // X方向
+    float oldX = transform_.position.x;
     transform_.position.x += moveX * speed;
+
+    if (IsHitObstacle())
+    {
+        transform_.position.x = oldX;
+    }
+
+    // Z方向
+    float oldZ = transform_.position.z;
     transform_.position.z += moveZ * speed;
+
+    if (IsHitObstacle())
+    {
+        transform_.position.z = oldZ;
+    }
 }
 
 void Player::Shot()
@@ -79,4 +108,14 @@ void Player::Shot()
     // 発射したプレイヤーの情報を渡す
     bullet->SetPlayerPos(transform_);
     bullet->SetPlayerID(playerID_);
+}
+
+bool Player::IsHitObstacle()
+{
+    isHitObstacle_ = false;
+
+    // シーン内のオブジェクトと衝突判定
+    Collision(GetParent());
+
+    return isHitObstacle_;
 }
