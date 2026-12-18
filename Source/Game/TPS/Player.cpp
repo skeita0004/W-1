@@ -10,7 +10,7 @@
 #include "DeltaTime.hpp"
 
 Player::Player(GameObject* parent)
-    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(2.0f)
+    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f)
 {
 }
 
@@ -26,28 +26,42 @@ void Player::Initialize()
 
 void Player::Update()
 {
-    // 射撃タイマー更新
-    if (shotTimer_ > 0.0f)
+    if (isStun_)
     {
-        shotTimer_ -= DeltaTime::DeltaTime();
+        stunTimer_ += DeltaTime::DeltaTime();
+        if (stunTimer_ >= 3.0f)
+        {
+            isStun_ = false;
+            stunTimer_ = 0.0f;
+            transform_.position.y = 0.0f; // 元の位置に戻す
+        }
+        return;
     }
-
-    // 自分のコントローラーから入力取得
-    XMFLOAT3 stick = Input::GetPadStickL(0.2f, playerID_);
-
-    // 移動
-    Move(stick.x, stick.y);
-
-    // 射撃
-    if (Input::IsPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER, playerID_))
+    else
     {
-        Shot();
-    }
+        // 射撃タイマー更新
+        if (shotTimer_ > 0.0f)
+        {
+            shotTimer_ -= DeltaTime::DeltaTime();
+        }
 
-    // キーボードは1Pだけ
-    if (playerID_ == 0 && Input::IsKeyDown(DIK_SPACE))
-    {
-        Shot();
+        // 自分のコントローラーから入力取得
+        XMFLOAT3 stick = Input::GetPadStickL(0.2f, playerID_);
+
+        // 移動
+        Move(stick.x, stick.y);
+
+        // 射撃
+        if (Input::IsPadButtonDown(XINPUT_GAMEPAD_RIGHT_SHOULDER, playerID_))
+        {
+            Shot();
+        }
+
+        // キーボードは1Pだけ
+        if (playerID_ == 0 && Input::IsKeyDown(DIK_SPACE))
+        {
+            Shot();
+        }
     }
    
 
@@ -70,6 +84,12 @@ void Player::OnCollision(GameObject* other)
     {
         isHitObstacle_ = true;
     }
+}
+
+void Player::Stun()
+{
+    isStun_ = true;
+    transform_.position.y = 100.0f; // 上に浮かせる
 }
 
 void Player::Move(float moveX, float moveZ)

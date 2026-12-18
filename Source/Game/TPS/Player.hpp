@@ -13,6 +13,8 @@ public:
     void Release() override;
     void OnCollision(GameObject* other) override;
 
+    void Stun();
+
     void SetPlayerID(int id){playerID_ = id;}
     int GetPlayerID() const{return playerID_;}
 
@@ -24,6 +26,9 @@ private:
 
     bool IsHitObstacle();
     bool isHitObstacle_;
+
+    bool isStun_;
+    float stunTimer_;
   
     int hModel_;
 

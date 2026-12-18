@@ -51,7 +51,8 @@ void Bullet::OnCollision(GameObject* other)
         // 同じチームなら硬直
         if (player->GetTeamID() == teamID_)
         {
-           
+            KillMe();
+            player->Stun();
             return;
         }
 
