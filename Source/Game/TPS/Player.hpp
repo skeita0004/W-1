@@ -30,4 +30,7 @@ private:
     int teamID_;
 
     int playerID_;
+
+    float shotTimer_;       // 射撃タイマー
+    float shotInterval_;    // 射撃間隔
 };

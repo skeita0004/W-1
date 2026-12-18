@@ -14,4 +14,6 @@ public:
 
 private:
     int hModel_;
+
+    int durability_;
 };

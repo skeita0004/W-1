@@ -7,8 +7,10 @@
 #include "BreakableBlock.hpp"
 #include "Wall.hpp"
 
+#include "DeltaTime.hpp"
+
 Player::Player(GameObject* parent)
-    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false)
+    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(2.0f)
 {
 }
 
@@ -24,6 +26,12 @@ void Player::Initialize()
 
 void Player::Update()
 {
+    // 射撃タイマー更新
+    if (shotTimer_ > 0.0f)
+    {
+        shotTimer_ -= DeltaTime::DeltaTime();
+    }
+
     // 自分のコントローラーから入力取得
     XMFLOAT3 stick = Input::GetPadStickL(0.2f, playerID_);
 
@@ -41,10 +49,8 @@ void Player::Update()
     {
         Shot();
     }
-    if (playerID_ == 0 && Input::IsKey(DIK_D))
-    {
-        transform_.position.x += 5.0f;
-    }
+   
+
 }
 void Player::Draw()
 {
@@ -103,11 +109,18 @@ void Player::Move(float moveX, float moveZ)
 
 void Player::Shot()
 {
+    // クールタイム中なら撃てない
+    if (shotTimer_ > 0.0f)
+        return;
+
     auto bullet = Instantiate<Bullet>(GetParent());
 
-    // 発射したプレイヤーの情報を渡す
     bullet->SetPlayerPos(transform_);
     bullet->SetPlayerID(playerID_);
+    bullet->SetTeamID(teamID_);
+
+    // 3秒のクールタイム開始
+    shotTimer_ = shotInterval_;
 }
 
 bool Player::IsHitObstacle()

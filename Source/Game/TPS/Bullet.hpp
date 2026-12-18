@@ -25,6 +25,16 @@ public:
         return playerID_;
     }
 
+
+    void SetTeamID(int id)
+    {
+        teamID_ = id;
+    }
+
+    int GetTeamID() const
+    {
+        return teamID_;
+    }
 private:
     int hModel_;
 
@@ -32,4 +42,6 @@ private:
     float speed_;
 
     int playerID_;
+
+    int  teamID_;
 };

@@ -1,7 +1,8 @@
 ﻿#include "BreakableBlock.hpp"
+#include "Bullet.hpp"
 
 BreakableBlock::BreakableBlock(GameObject* parent)
-    : GameObject(parent, "BrBlock"), hModel_(0)
+    : GameObject(parent, "BrBlock"), hModel_(0), durability_(3)
 {
 }
 
@@ -31,4 +32,13 @@ void BreakableBlock::Release()
 
 void BreakableBlock::OnCollision(GameObject* pOther)
 {
+    if (dynamic_cast<Bullet*>(pOther) != nullptr)
+    {
+        durability_--;
+
+        if (durability_ <= 0)
+        {
+            KillMe();
+        }
+    }
 }

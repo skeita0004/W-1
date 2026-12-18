@@ -5,7 +5,7 @@
 #include "Wall.hpp"
 
 Bullet::Bullet(GameObject* parent)
-    : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f), playerID_(-1)
+    : GameObject(parent, "Bullet"), hModel_(0), dir_(0.0f, 0.0f, 0.0f), speed_(10.0f), playerID_(-1), teamID_(-1)
 {
 }
 
@@ -42,11 +42,23 @@ void Bullet::OnCollision(GameObject* other)
 
     if (player != nullptr)
     {
-        if (player->GetPlayerID() != playerID_)
+        // 自分自身には当たらない
+        if (player->GetPlayerID() == playerID_)
         {
-            KillMe();
-            player->KillMe();
+            return;
         }
+
+        // 同じチームなら硬直
+        if (player->GetTeamID() == teamID_)
+        {
+           
+            return;
+        }
+
+        // 敵チームなら撃破
+        KillMe();
+        player->KillMe();
+
         return;
     }
 
