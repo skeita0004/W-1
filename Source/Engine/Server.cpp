@@ -104,7 +104,10 @@ void Server::ThreadMain()
 				break;
 			case ENET_EVENT_TYPE_CONNECT:
 				// Client接続
-				JoinClient(event.peer);
+				//if ()
+				{
+					JoinClient(event.peer);
+				}
 				break;
 			case ENET_EVENT_TYPE_RECEIVE:
 				// 受信時

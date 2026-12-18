@@ -35,15 +35,42 @@ namespace Network
 	void Release();
 	void Shutdown();
 
+	/// @brief 
+	/// @return 
 	bool IsInitialized();
+
+	/// @brief 
 	void Reconnect();
 
+	/// @brief 
+	/// @return 
 	NetworkRole GetRole();
+
+	/// @brief 
+	/// @return 
 	LinkState   GetLink();
+
+	/// @brief 
+	/// @return 
 	int         GetLocalSlot();
+
+	/// @brief 
+	/// @return 
 	const std::vector<int>& GetSlots();
+
+	/// @brief 
+	/// @return 
 	uint32_t GetRttMs();
 
+	/// @brief 
+	/// @param _data 
+	/// @param _reliable 
+	/// @return 
 	bool Send(const Json& _data, bool _reliable = true);
+
+	/// @brief 
+	/// @param _fromSlot 
+	/// @param _data 
+	/// @return 
 	bool Recv(int& _fromSlot, Json& _data);
 }
