@@ -31,6 +31,12 @@
     <Filter Include="Game\TPS\ResultScene">
       <UniqueIdentifier>{90834278-1c0b-430d-8b0a-6f44574ab5b7}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\TPS\PlayScene\UI">
+      <UniqueIdentifier>{74a1eb79-5eb8-421f-a01b-e4462ce6dc15}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\TPS\PlayScene\Block">
+      <UniqueIdentifier>{ea23577b-0aaa-42a3-8cc0-f84e70798f09}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\engine\Audio.cpp">
@@ -159,9 +165,6 @@
     <ClCompile Include="Source\Engine\FontText.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
     <ClCompile Include="Source\Game\TestScene.cpp" />
-    <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp">
-      <Filter>Game\TPS\PlayScene</Filter>
-    </ClCompile>
     <ClCompile Include="Source\Game\TPS\Bullet.cpp">
       <Filter>Game\TPS\PlayScene</Filter>
     </ClCompile>
@@ -177,11 +180,14 @@
     <ClCompile Include="Source\Game\TPS\TpsScene.cpp">
       <Filter>Game\TPS\PlayScene</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp">
-      <Filter>Game\TPS\PlayScene</Filter>
+    <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp">
+      <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClCompile>
     <ClCompile Include="Source\Game\TPS\Wall.cpp">
-      <Filter>Game\TPS\PlayScene</Filter>
+      <Filter>Game\TPS\PlayScene\Block</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp">
+      <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -348,9 +354,6 @@
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
     <ClInclude Include="Source\Engine\XMFLOAT3Operator.h" />
     <ClInclude Include="Source\Game\TestScene.hpp" />
-    <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp">
-      <Filter>Game\TPS\PlayScene</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Game\TPS\Bullet.hpp">
       <Filter>Game\TPS\PlayScene</Filter>
     </ClInclude>
@@ -366,11 +369,14 @@
     <ClInclude Include="Source\Game\TPS\TpsScene.hpp">
       <Filter>Game\TPS\PlayScene</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp">
-      <Filter>Game\TPS\PlayScene</Filter>
+    <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp">
+      <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\TPS\Wall.hpp">
-      <Filter>Game\TPS\PlayScene</Filter>
+      <Filter>Game\TPS\PlayScene\Block</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp">
+      <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

@@ -11,7 +11,7 @@
 
 Player::Player(GameObject* parent)
     :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(0.7f), isStun_(false), stunTimer_(0.0f),
-    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.2f), blinkDuration_(2.0f), blinkSwitchTimer(0.0f)
+    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.1f), blinkDuration_(2.0f), blinkSwitchTimer(0.0f)
 {
 }
 
