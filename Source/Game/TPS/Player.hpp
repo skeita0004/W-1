@@ -55,4 +55,5 @@ private:
     float blinkTimer_;
     float blinkInterval_;
     float blinkDuration_;
+    float blinkSwitchTimer;
 };

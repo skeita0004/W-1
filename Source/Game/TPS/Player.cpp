@@ -11,7 +11,7 @@
 
 Player::Player(GameObject* parent)
     :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f),
-    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.2f), blinkDuration_(2.0f)
+    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.2f), blinkDuration_(2.0f), blinkSwitchTimer(0.0f)
 {
 }
 
@@ -42,7 +42,6 @@ void Player::Update()
         else
         {
             // 表示・非表示を切り替える
-            static float blinkSwitchTimer = 0.0f;
             blinkSwitchTimer += DeltaTime::DeltaTime();
 
             if (blinkSwitchTimer >= blinkInterval_)
@@ -61,7 +60,6 @@ void Player::Update()
         }
     }
 
-    // リスポーン中は操作できない
     if (isRespawning_)
     {
         respawnTimer_ += DeltaTime::DeltaTime();
@@ -160,6 +158,10 @@ void Player::StartRespawn()
 
     isRespawning_ = true;
     respawnTimer_ = 0.0f;
+
+    // スタン解除
+    isStun_ = false;
+    stunTimer_ = 0.0f;
 }
 
 void Player::SetSpawnPos(XMFLOAT3 pos)
@@ -174,16 +176,21 @@ void Player::Respawn()
 
     transform_.rotate = XMFLOAT3(0, 0, 0);
 
+    // リスポーン状態解除
     isRespawning_ = false;
     respawnTimer_ = 0.0f;
 
+    // スタン状態解除
     isStun_ = false;
     stunTimer_ = 0.0f;
+
+    // 射撃タイマーリセット
     shotTimer_ = 0.0f;
 
     // 点滅開始
     isBlinking_ = true;
     blinkTimer_ = 0.0f;
+    blinkSwitchTimer = 0.0f;
 
     EnableDraw();
 }
