@@ -49,4 +49,10 @@ private:
 
     float shotTimer_;       // 射撃タイマー
     float shotInterval_;    // 射撃間隔
+
+    // 点滅処理
+    bool isBlinking_;
+    float blinkTimer_;
+    float blinkInterval_;
+    float blinkDuration_;
 };

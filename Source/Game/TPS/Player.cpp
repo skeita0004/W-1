@@ -11,7 +11,7 @@
 
 Player::Player(GameObject* parent)
     :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f),
-    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f)
+    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.2f), blinkDuration_(2.0f)
 {
 }
 
@@ -28,6 +28,40 @@ void Player::Initialize()
 
 void Player::Update()
 {
+    // 点滅処理
+    if (isBlinking_)
+    {
+        blinkTimer_ += DeltaTime::DeltaTime();
+
+        // 点滅終了
+        if (blinkTimer_ >= blinkDuration_)
+        {
+            isBlinking_ = false;
+            EnableDraw();
+        }
+        else
+        {
+            // 表示・非表示を切り替える
+            static float blinkSwitchTimer = 0.0f;
+            blinkSwitchTimer += DeltaTime::DeltaTime();
+
+            if (blinkSwitchTimer >= blinkInterval_)
+            {
+                blinkSwitchTimer = 0.0f;
+
+                if (IsEnableDraw())
+                {
+                    DisableDraw();
+                }
+                else
+                {
+                    EnableDraw();
+                }
+            }
+        }
+    }
+
+    // リスポーン中は操作できない
     if (isRespawning_)
     {
         respawnTimer_ += DeltaTime::DeltaTime();
@@ -40,6 +74,7 @@ void Player::Update()
         return;
     }
 
+    // スタン中は操作できない
     if (isStun_)
     {
         stunTimer_ += DeltaTime::DeltaTime();
@@ -75,6 +110,15 @@ void Player::Update()
         if (playerID_ == 0 && Input::IsKeyDown(DIK_SPACE))
         {
             Shot();
+        }
+
+        if(playerID_ == 0)
+        {
+            // キーボードは1Pだけ
+            if (Input::IsKeyDown(DIK_Q))
+            {
+                Respawn();
+            }
         }
     }
    
@@ -136,6 +180,12 @@ void Player::Respawn()
     isStun_ = false;
     stunTimer_ = 0.0f;
     shotTimer_ = 0.0f;
+
+    // 点滅開始
+    isBlinking_ = true;
+    blinkTimer_ = 0.0f;
+
+    EnableDraw();
 }
 
 void Player::Move(float moveX, float moveZ)
