@@ -10,7 +10,7 @@
 #include "DeltaTime.hpp"
 
 Player::Player(GameObject* parent)
-    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f),
+    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(0.7f), isStun_(false), stunTimer_(0.0f),
     isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f), isBlinking_(false), blinkTimer_(0.0f), blinkInterval_(0.2f), blinkDuration_(2.0f), blinkSwitchTimer(0.0f)
 {
 }
@@ -209,7 +209,7 @@ void Player::Move(float moveX, float moveZ)
 
     transform_.rotate.y += diff * 0.8f;
 
-    float speed = 5.0f;
+    float speed = 20.0f;
 
     // X方向
     float oldX = transform_.position.x;
