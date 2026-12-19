@@ -131,7 +131,7 @@ void Stage::CreateStage()
                         break;
 
                     auto player = Instantiate<Player>(this);
-                    player->SetPosition(pos);
+                    player->SetSpawnPos(pos);
                     player->SetPlayerID(playerCount++);
 
                     if (teamCount >= 2)

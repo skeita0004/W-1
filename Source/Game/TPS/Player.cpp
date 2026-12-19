@@ -10,7 +10,8 @@
 #include "DeltaTime.hpp"
 
 Player::Player(GameObject* parent)
-    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f)
+    :GameObject(parent, "Player"), hModel_(0), playerID_(0), isHitObstacle_(false), teamID_(0), shotTimer_(0.0f), shotInterval_(1.5f), isStun_(false), stunTimer_(0.0f),
+    isRespawning_(false), respawnTimer_(0.0f), respawnTime_(3.0f)
 {
 }
 
@@ -27,6 +28,18 @@ void Player::Initialize()
 
 void Player::Update()
 {
+    if (isRespawning_)
+    {
+        respawnTimer_ += DeltaTime::DeltaTime();
+
+        if (respawnTimer_ >= respawnTime_)
+        {
+            Respawn();
+        }
+
+        return;
+    }
+
     if (isStun_)
     {
         stunTimer_ += DeltaTime::DeltaTime();
@@ -69,6 +82,9 @@ void Player::Update()
 }
 void Player::Draw()
 {
+    if (isRespawning_)
+        return;
+
     Model::SetTransform(hModel_, transform_);
     Renderer::Draw(hModel_);
 }
@@ -93,19 +109,32 @@ void Player::Stun()
     transform_.position.y = 100.0f; // 上に浮かせる
 }
 
+void Player::StartRespawn()
+{
+    if (isRespawning_)
+        return;
+
+    isRespawning_ = true;
+    respawnTimer_ = 0.0f;
+}
+
+void Player::SetSpawnPos(XMFLOAT3 pos)
+{
+    SetPosition(pos);
+    spawnPos_ = pos;
+}
+
 void Player::Respawn()
 {
-    // 初期位置に戻す
-    transform_.position = spawnPos_;
+    SetPosition(spawnPos_);
 
-    // 回転を初期化
     transform_.rotate = XMFLOAT3(0, 0, 0);
 
-    // 硬直状態を解除
+    isRespawning_ = false;
+    respawnTimer_ = 0.0f;
+
     isStun_ = false;
     stunTimer_ = 0.0f;
-
-    // 射撃タイマーをリセット
     shotTimer_ = 0.0f;
 }
 

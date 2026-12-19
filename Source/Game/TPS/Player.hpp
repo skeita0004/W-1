@@ -14,6 +14,10 @@ public:
     void OnCollision(GameObject* other) override;
 
     void Stun();
+
+    void StartRespawn();
+    bool IsRespawning() const {return isRespawning_;}
+    void SetSpawnPos(XMFLOAT3 pos);
     void Respawn();
 
     void SetPlayerID(int id){playerID_ = id;}
@@ -28,6 +32,10 @@ private:
     bool IsHitObstacle();
     bool isHitObstacle_;
 
+
+    bool isRespawning_;
+    float respawnTimer_;
+    float respawnTime_;
     XMFLOAT3 spawnPos_;
 
     bool isStun_;

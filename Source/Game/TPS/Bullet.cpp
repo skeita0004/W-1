@@ -46,6 +46,12 @@ void Bullet::OnCollision(GameObject* other)
 
     if (player != nullptr)
     {
+        // リスポーン中のプレイヤーには当たらない
+        if (player->IsRespawning())
+        {
+            return;
+        }
+
         // 自分自身には当たらない
         if (player->GetPlayerID() == playerID_)
         {
@@ -71,7 +77,7 @@ void Bullet::OnCollision(GameObject* other)
             }
 
             KillMe();
-            player->KillMe();
+            player->StartRespawn();
             return;
         }
     }
