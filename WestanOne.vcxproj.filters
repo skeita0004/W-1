@@ -10,9 +10,6 @@
     <Filter Include="Engine\Shader">
       <UniqueIdentifier>{32ff0f99-b3fb-4684-909a-4be1e5720727}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\HorseRace">
-      <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Library">
       <UniqueIdentifier>{39e487e2-4fa3-421a-9d63-8f4637013c9f}</UniqueIdentifier>
     </Filter>
@@ -24,6 +21,15 @@
     </Filter>
     <Filter Include="Library\effekseer">
       <UniqueIdentifier>{bb9fb69c-c1c1-4355-8393-5c4298975380}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\TPS">
+      <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\TPS\PlayScene">
+      <UniqueIdentifier>{5658a548-b81b-4958-a1e5-bdc36e539374}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\TPS\ResultScene">
+      <UniqueIdentifier>{90834278-1c0b-430d-8b0a-6f44574ab5b7}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -152,6 +158,31 @@
     </ClCompile>
     <ClCompile Include="Source\Engine\FontText.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Game\TestScene.cpp" />
+    <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\Bullet.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\Player.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\ResultScene.cpp">
+      <Filter>Game\TPS\ResultScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\Stage.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\TpsScene.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\Wall.cpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -315,6 +346,32 @@
     </ClInclude>
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Engine\XMFLOAT3Operator.h" />
+    <ClInclude Include="Source\Game\TestScene.hpp" />
+    <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\Bullet.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\Player.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\ResultScene.hpp">
+      <Filter>Game\TPS\ResultScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\Stage.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\TpsScene.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\Wall.hpp">
+      <Filter>Game\TPS\PlayScene</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
