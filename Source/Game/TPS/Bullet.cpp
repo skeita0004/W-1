@@ -46,8 +46,7 @@ void Bullet::OnCollision(GameObject* other)
 
     if (player != nullptr)
     {
-        // リスポーン中のプレイヤーには当たらない
-        if (player->IsRespawning())
+        if (player->IsRespawning() || player->IsBlinking())
         {
             return;
         }

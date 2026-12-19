@@ -20,6 +20,8 @@ public:
     void SetSpawnPos(XMFLOAT3 pos);
     void Respawn();
 
+    bool IsBlinking() const{return isBlinking_;}
+
     void SetPlayerID(int id){playerID_ = id;}
     int GetPlayerID() const{return playerID_;}
 
