@@ -1,7 +1,7 @@
 ﻿#include "UI.hpp"
 
-UI::UI(GameObject* parent)
-    :GameObject(parent, "UI")
+UI::UI(GameObject* parent, const char* name)
+    :GameObject(parent, name)
 {
 }
 

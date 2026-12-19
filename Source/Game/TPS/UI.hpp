@@ -4,7 +4,7 @@
 class UI : public GameObject
 {
 public:
-    UI(GameObject* parent);
+    UI(GameObject* parent, const char* name);
     ~UI();
     void Initialize() override;
     void Update() override;
