@@ -189,6 +189,9 @@
     <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp">
       <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\TPS\UI.cpp">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -377,6 +380,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp">
       <Filter>Game\TPS\PlayScene\Block</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\UI.hpp">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
