@@ -191,6 +191,7 @@
     <ClCompile Include="Source\Game\TestScene.cpp" />
     <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp" />
     <ClCompile Include="Source\Game\TPS\Bullet.cpp" />
+    <ClCompile Include="Source\Game\TPS\MatchHeader.cpp" />
     <ClCompile Include="Source\Game\TPS\Player.cpp" />
     <ClCompile Include="Source\Game\TPS\ResultScene.cpp" />
     <ClCompile Include="Source\Game\TPS\Stage.cpp" />
@@ -259,6 +260,7 @@
     <ClInclude Include="Source\Game\TestScene.hpp" />
     <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp" />
     <ClInclude Include="Source\Game\TPS\Bullet.hpp" />
+    <ClInclude Include="Source\Game\TPS\MatchHeader.hpp" />
     <ClInclude Include="Source\Game\TPS\Player.hpp" />
     <ClInclude Include="Source\Game\TPS\ResultScene.hpp" />
     <ClInclude Include="Source\Game\TPS\Stage.hpp" />
