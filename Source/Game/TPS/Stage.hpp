@@ -44,5 +44,5 @@ private:
 	float mapSize_;
 
 	// チーム別キル数
-	int teamKills_[2] = {0, 0};
+	inline static int teamKills_[2] = {0, 0};
 };
