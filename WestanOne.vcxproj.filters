@@ -192,6 +192,12 @@
     <ClCompile Include="Source\Game\TPS\UI.cpp">
       <Filter>Game\TPS\PlayScene\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\TPS\PlayerUI.cpp">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TPS\MatchHeader.cpp">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -382,6 +388,12 @@
       <Filter>Game\TPS\PlayScene\Block</Filter>
     </ClInclude>
     <ClInclude Include="Source\Game\TPS\UI.hpp">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\PlayerUI.h">
+      <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TPS\MatchHeader.hpp">
       <Filter>Game\TPS\PlayScene\UI</Filter>
     </ClInclude>
   </ItemGroup>
