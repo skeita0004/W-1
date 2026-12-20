@@ -1,0 +1,74 @@
+#include "Timer.hpp"
+#include <algorithm>
+
+Timer::Timer(TimerMode mode, double durationSeconds)
+    : mode_(mode),
+    durationSeconds_(mode == TimerMode::CountDown
+        ? (std::max)(0.0, durationSeconds)
+        : 0.0)
+{
+}
+
+void Timer::Start()
+{
+    elapsedSeconds_ = 0.0;
+    if (mode_ == TimerMode::CountDown && durationSeconds_ <= 0.0)
+    {
+        state_ = TimerState::Finished;
+        return;
+    }
+
+    startTime_ = Clock::now();
+    state_ = TimerState::Running;
+}
+
+double Timer::Stop()
+{
+    if (state_ == TimerState::Running)
+    {
+        elapsedSeconds_ = GetElapsedSeconds();
+        state_ = TimerState::Finished;
+    }
+
+    return elapsedSeconds_;
+}
+
+void Timer::Reset()
+{
+    elapsedSeconds_ = 0.0;
+    startTime_ = Clock::time_point{};
+    state_ = TimerState::Ready;
+}
+
+void Timer::Update()
+{
+    if (state_ != TimerState::Running || mode_ != TimerMode::CountDown)
+        return;
+
+    if (GetElapsedSeconds() >= durationSeconds_)
+    {
+        elapsedSeconds_ = durationSeconds_;
+        state_ = TimerState::Finished;
+    }
+}
+
+double Timer::GetElapsedSeconds() const
+{
+    if (state_ != TimerState::Running)
+        return elapsedSeconds_;
+
+    const double elapsed = elapsedSeconds_ +
+        std::chrono::duration<double>(Clock::now() - startTime_).count();
+    if (mode_ == TimerMode::CountDown)
+        return (std::min)(elapsed, durationSeconds_);
+
+    return elapsed;
+}
+
+double Timer::GetRemainingSeconds() const
+{
+    if (mode_ != TimerMode::CountDown)
+        return 0.0;
+
+    return (std::max)(0.0, durationSeconds_ - GetElapsedSeconds());
+}
