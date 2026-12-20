@@ -8,6 +8,5 @@ public:
     ~MatchHeader();
     void Initialize() override;
     void Update() override;
-    void Draw() override;
     void Release() override;
 };

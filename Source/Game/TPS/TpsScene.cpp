@@ -2,6 +2,8 @@
 
 #include "Stage.hpp"
 
+#include "MatchHeader.hpp"
+
 #include "SceneManager.hpp"
 #include "DeltaTime.hpp"
 
@@ -17,6 +19,8 @@ TpsScene::~TpsScene()
 void TpsScene::Initialize()
 {
     Instantiate<Stage>(GetParent());
+
+    Instantiate<MatchHeader>(GetParent());
 
     gameTime_ = 180.0f;
 }
