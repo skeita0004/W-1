@@ -189,6 +189,7 @@
     <ClCompile Include="source\engine\Text.cpp" />
     <ClCompile Include="source\engine\Texture.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Engine\Timer.cpp" />
     <ClCompile Include="source\engine\Transform.cpp" />
     <ClCompile Include="source\engine\VirtualCameraOrtho.cpp" />
     <ClCompile Include="source\engine\VirtualCameraPersp.cpp" />
@@ -260,6 +261,7 @@
     <ClInclude Include="source\engine\Text.hpp" />
     <ClInclude Include="source\engine\Texture.hpp" />
     <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Engine\Timer.hpp" />
     <ClInclude Include="source\engine\Transform.hpp" />
     <ClInclude Include="source\engine\VirtualCameraOrtho.hpp" />
     <ClInclude Include="source\engine\VirtualCameraPersp.hpp" />

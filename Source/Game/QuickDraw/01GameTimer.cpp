@@ -3,11 +3,9 @@
 void GameTimer::Reset()
 {
     targetSeconds_ = 0;
-    elapsedSeconds_ = 0.0;
     waiting_ = false;
-    running_ = false;
-    stopped_ = false;
     startTime_ = Clock::time_point{};
+    timer_.Reset();
 }
 
 void GameTimer::Start(int targetSeconds)
@@ -28,33 +26,23 @@ void GameTimer::Update()
 
     if (elapsed.count() >= WAIT_SECONDS)
     {
-        startTime_ = now;
         waiting_ = false;
-        running_ = true;
+        timer_.Start();
     }
 }
 
 double GameTimer::Stop()
 {
-    if (running_)
-    {
-        elapsedSeconds_ =
-            std::chrono::duration<double>(Clock::now() - startTime_).count();
-        running_ = false;
-        stopped_ = true;
-    }
-    return elapsedSeconds_;
+    waiting_ = false;
+    return timer_.Stop();
 }
 
 bool GameTimer::IsWaiting() const { return waiting_; }
-bool GameTimer::IsRunning() const { return running_; }
-bool GameTimer::IsStopped() const { return stopped_; }
+bool GameTimer::IsRunning() const { return timer_.IsRunning(); }
+bool GameTimer::IsStopped() const { return timer_.IsFinished(); }
 int GameTimer::GetTargetSeconds() const { return targetSeconds_; }
 
 double GameTimer::GetElapsedSeconds() const
 {
-    if (running_)
-        return std::chrono::duration<double>(Clock::now() - startTime_).count();
-
-    return elapsedSeconds_;
+    return timer_.GetElapsedSeconds();
 }

@@ -196,6 +196,8 @@
     <ClCompile Include="Source\Game\QuickDraw\DebugCamera.cpp">
       <Filter>Game\QuickDraw</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\QuickDrawHUD.cpp" />
+    <ClCompile Include="Source\Engine\Timer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -409,6 +411,9 @@
     <ClInclude Include="Source\Game\QuickDraw\DebugCamera.hpp">
       <Filter>Game\QuickDraw</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawHUD.hpp" />
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawRules.hpp" />
+    <ClInclude Include="Source\Engine\Timer.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
