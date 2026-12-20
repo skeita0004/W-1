@@ -12,6 +12,7 @@ MatchHeader::~MatchHeader()
 void MatchHeader::Initialize()
 {
     hPict_ = Image::Load("Picture/TPS/Score.png");
+    transform_.position = {100.0f, 100.0f, 0.0f};
 }
 
 void MatchHeader::Update()
