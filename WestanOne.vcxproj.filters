@@ -204,6 +204,12 @@
     <ClCompile Include="Item.cpp">
       <Filter>Game\TPS\PlayScene\Gimmick</Filter>
     </ClCompile>
+    <ClCompile Include="SpeedUp.cpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
+    </ClCompile>
+    <ClCompile Include="SpeedDown.cpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -403,6 +409,12 @@
       <Filter>Game\TPS\PlayScene\UI</Filter>
     </ClInclude>
     <ClInclude Include="Item.hpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="SpeedUp.hpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
+    </ClInclude>
+    <ClInclude Include="SpeedDown.hpp">
       <Filter>Game\TPS\PlayScene\Gimmick</Filter>
     </ClInclude>
   </ItemGroup>

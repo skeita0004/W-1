@@ -201,6 +201,8 @@
     <ClCompile Include="Source\Game\TPS\UI.cpp" />
     <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp" />
     <ClCompile Include="Source\Game\TPS\Wall.cpp" />
+    <ClCompile Include="SpeedDown.cpp" />
+    <ClCompile Include="SpeedUp.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Item.hpp" />
@@ -272,6 +274,8 @@
     <ClInclude Include="Source\Game\TPS\UI.hpp" />
     <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp" />
     <ClInclude Include="Source\Game\TPS\Wall.hpp" />
+    <ClInclude Include="SpeedDown.hpp" />
+    <ClInclude Include="SpeedUp.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
