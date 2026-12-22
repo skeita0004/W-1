@@ -104,6 +104,9 @@ namespace Direct3D
     //描画開始
     void BeginDraw();
 
+    //ウィンドウサイズ変更処理<<
+    void Resize(int width, int height);
+
     //描画終了
     void EndDraw();
 

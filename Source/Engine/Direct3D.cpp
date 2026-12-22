@@ -785,6 +785,118 @@ namespace Direct3D
         pContext_->ClearDepthStencilView(pDepthStencilView, D3D11_CLEAR_DEPTH, 1.0f, 0);	
     }
 
+    //ウィンドウサイズ変更処理<<
+    void Resize(int width, int height)
+    {
+        //何か準備できてないものがあったら諦める
+        if (pContext_ == nullptr || pSwapChain_ == nullptr)
+            return;
+
+        if (width <= 0 || height <= 0)
+            return;
+
+        //最小化時など、無効なサイズは処理しない
+        if (width <= 0 || height <= 0)
+            return;
+
+        //サイズを更新
+        screenWidth_ = width;
+        screenHeight_ = height;
+
+        //描画先の解除
+        pContext_->OMSetRenderTargets(0, nullptr, nullptr);
+
+        //既存リソースを解放
+        SafeCleaning::SafeRelease(pRenderTargetView_);
+        SafeCleaning::SafeRelease(pDepthStencilView);
+        SafeCleaning::SafeRelease(pDepthStencil);
+
+        //バックバッファのサイズ変更
+        HRESULT hr = pSwapChain_->ResizeBuffers(
+            0,
+            width,
+            height,
+            DXGI_FORMAT_UNKNOWN,
+            0
+        );
+
+        if (FAILED(hr))
+            return;
+
+        //バックバッファを取得
+        ID3D11Texture2D* pBackBuffer = nullptr;
+        hr = pSwapChain_->GetBuffer(
+            0,
+            __uuidof(ID3D11Texture2D),
+            (LPVOID*)&pBackBuffer
+        );
+
+        if (FAILED(hr))
+            return;
+
+        //レンダーターゲットビューを再作成
+        hr = pDevice_->CreateRenderTargetView(
+            pBackBuffer,
+            nullptr,
+            &pRenderTargetView_
+        );
+
+        SafeCleaning::SafeRelease(pBackBuffer);
+
+        if (FAILED(hr))
+            return;
+
+        //深度バッファを再作成
+        D3D11_TEXTURE2D_DESC descDepth{};
+        descDepth.Width = width;
+        descDepth.Height = height;
+        descDepth.MipLevels = 1;
+        descDepth.ArraySize = 1;
+        descDepth.Format = DXGI_FORMAT_D32_FLOAT;
+        descDepth.SampleDesc.Count = 1;
+        descDepth.SampleDesc.Quality = 0;
+        descDepth.Usage = D3D11_USAGE_DEFAULT;
+        descDepth.BindFlags = D3D11_BIND_DEPTH_STENCIL;
+        descDepth.CPUAccessFlags = 0;
+        descDepth.MiscFlags = 0;
+
+        hr = pDevice_->CreateTexture2D(
+            &descDepth,
+            nullptr,
+            &pDepthStencil
+        );
+
+        if (FAILED(hr))
+            return;
+
+        hr = pDevice_->CreateDepthStencilView(
+            pDepthStencil,
+            nullptr,
+            &pDepthStencilView
+        );
+
+        if (FAILED(hr))
+            return;
+
+        //ビューポート更新
+        D3D11_VIEWPORT vp{};
+        vp.Width = static_cast<float>(width);
+        vp.Height = static_cast<float>(height);
+        vp.MinDepth = 0.0f;
+        vp.MaxDepth = 1.0f;
+        vp.TopLeftX = 0.0f;
+        vp.TopLeftY = 0.0f;
+
+        pContext_->RSSetViewports(1, &vp);
+
+        //描画先を再設定
+        pContext_->OMSetRenderTargets(
+            1,
+            &pRenderTargetView_,
+            pDepthStencilView
+        );
+    }
+
 
     //描画終了
     void EndDraw()
