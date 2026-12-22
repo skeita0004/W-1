@@ -10,9 +10,6 @@
     <Filter Include="Engine\Shader">
       <UniqueIdentifier>{32ff0f99-b3fb-4684-909a-4be1e5720727}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\HorseRace">
-      <UniqueIdentifier>{34238675-10a5-4e13-91ee-fd305e296499}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Library">
       <UniqueIdentifier>{39e487e2-4fa3-421a-9d63-8f4637013c9f}</UniqueIdentifier>
     </Filter>
@@ -24,6 +21,21 @@
     </Filter>
     <Filter Include="Library\effekseer">
       <UniqueIdentifier>{bb9fb69c-c1c1-4355-8393-5c4298975380}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\_etc">
+      <UniqueIdentifier>{1338fc02-5c5a-4e4b-88a9-14dd1232f74b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\01">
+      <UniqueIdentifier>{dd6f37a1-de0b-4651-a2c3-b0737a63a42a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\02">
+      <UniqueIdentifier>{4907c260-14c0-4a7a-a321-ffa04276cfdc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\03">
+      <UniqueIdentifier>{d544ad3d-77ba-46ec-b5f6-450b8b552345}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\04">
+      <UniqueIdentifier>{505cc8c2-097f-439f-a61a-c140ba3f9a70}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -150,8 +162,186 @@
     <ClCompile Include="Library\effekseerlib\EffekseerVFX.cpp">
       <Filter>Library\effekseer</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Engine\FontText.cpp" />
-    <ClCompile Include="Source\Engine\DeltaTime.cpp" />
+    <ClCompile Include="Source\Game\TitleScene.cpp">
+      <Filter>Game\_etc</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\GeneralResultScene.cpp">
+      <Filter>Game\_etc</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\TestScene.cpp">
+      <Filter>Game\_etc</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\01GameTimer.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\01Ground.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\01Infomation.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\01PlayScene.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\01PlaySceneButton.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\Timer.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\GuiButton.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\GuiButton.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\FontText.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Engine\DeltaTime.cpp">
+      <Filter>Engine</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\ClearScene.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\ControllerTest.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\DebugCamera.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\Game01Player.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\GameoverScene.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\HeartBeat.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\QuickDrawHUD.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\QuickDraw\QuickDrawSky.cpp">
+      <Filter>Game\01</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\BackGround.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Beermug.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Beverage.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Bin.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Game03PlayScene.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Game03ResultScene.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Game03TitleScene.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\GuideImage.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Judge.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Player.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Puddle.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Stage.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\Table.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\TitleLogo.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\TitleMessage.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\WaterFlow.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\WaterFlowOrigin.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ChickenRace\WaterLevelHider.cpp">
+      <Filter>Game\02</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\Clay.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\ClayGameScene.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\ClearScene.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\Ground.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\Gun.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\Reticle.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\ClayShooting\UI.cpp">
+      <Filter>Game\03</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\cactus1.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\cactus2.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\FallingRock.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Fence.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\GoalBorder.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Horse.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Obstacle.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\RaceScene.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\ResultScene.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Rock.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\SpeedLine.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Stage.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Timer.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Game\HorseRace\Tumbleweed.cpp">
+      <Filter>Game\04</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -313,8 +503,207 @@
     <ClInclude Include="Source\Engine\InputBinding.hpp">
       <Filter>Engine</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Engine\FontText.hpp" />
-    <ClInclude Include="Source\Engine\DeltaTime.hpp" />
+    <ClInclude Include="Source\Game\TitleScene.hpp">
+      <Filter>Game\_etc</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\GeneralResultScene.hpp">
+      <Filter>Game\_etc</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\TestScene.hpp">
+      <Filter>Game\_etc</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\01GameTimer.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\01Ground.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\01Infomation.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\01PlayScene.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\01PlaySceneButton.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\WinCount.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\XMFLOAT3Operator.h">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\Timer.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\resource.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\GuiButton.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\GuiButton.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\FontText.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Engine\DeltaTime.hpp">
+      <Filter>Engine</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawSky.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\ClearScene.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\ControllerTest.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\DebugCamera.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\Game01Player.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\GameoverScene.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\HeartBeat.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\PlayerAction.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawHUD.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\QuickDraw\QuickDrawRules.hpp">
+      <Filter>Game\01</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\WaterLevelHider.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\BackGround.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Beermug.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Beverage.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Bin.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Game03PlayScene.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Game03ResultScene.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Game03TitleScene.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\GuideImage.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Judge.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Player.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\PlayerAction.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Puddle.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Stage.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\Table.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\TitleLogo.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\TitleMessage.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\WaterFlow.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ChickenRace\WaterFlowOrigin.hpp">
+      <Filter>Game\02</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\UI.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Clay.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\ClayGameScene.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\ClearScene.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Config.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Ground.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Gun.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\ClayShooting\Reticle.hpp">
+      <Filter>Game\03</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Tumbleweed.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\cactus1.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\cactus2.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\FallingRock.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Fence.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\GoalBorder.h">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Horse.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Obstacle.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\RaceScene.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\ResultScene.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Rock.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\SpeedLine.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Stage.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Game\HorseRace\Timer.hpp">
+      <Filter>Game\04</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
