@@ -95,7 +95,15 @@ void Horse::Update()
 		camera->GetTransform().position = XMFLOAT3(0.0f, 800.0f, transform_.position.z - 100.0f);
 		camera->GetTargetTransform().position = XMFLOAT3(0.0f, 0.0f, transform_.position.z + 500.0f);
 
-		
+#if _DEBUG
+		ImGui::Begin("Horse Info");
+		ImGui::InputFloat("Position X", &transform_.position.x);
+		ImGui::InputFloat("Position Y", &transform_.position.y);
+		ImGui::InputFloat("Position Z", &transform_.position.z);
+		ImGui::InputFloat("Speed", &speed_);
+		ImGui::Text("Is Hit: %s", isHit_ ? "true" : "false");
+		ImGui::End();
+#endif
 }
 
 
