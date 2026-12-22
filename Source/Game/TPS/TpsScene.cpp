@@ -22,7 +22,10 @@ void TpsScene::Initialize()
 
     Instantiate<MatchHeader>(GetParent());
 
-    gameTime_ = 180.0f;
+    gameTime_ = 60.0f;
+
+    text_ = new Text();
+    text_->Initialize();
 }
 
 void TpsScene::Update()

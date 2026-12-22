@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 #include "Image.hpp"
+#include "Text.hpp"
 
 class UI : public GameObject
 {
@@ -13,4 +14,5 @@ public:
     void Release() override;
 protected:
     int hPict_;
+    Text* text_;
 };

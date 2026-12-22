@@ -3,6 +3,8 @@
 
 #include "CameraSet.hpp"
 
+#include "Text.hpp"
+
 class TpsScene : public GameObject
 {
 public:
@@ -12,6 +14,12 @@ public:
 	void Update() override;
 	void Draw() override;
 	void Release() override;
+
+    float GetGameTime() const
+    {
+        return gameTime_;
+    }
 private:
     float gameTime_;
+    Text* text_;
 };
