@@ -37,6 +37,9 @@
     <Filter Include="Game\TPS\PlayScene\Block">
       <UniqueIdentifier>{ea23577b-0aaa-42a3-8cc0-f84e70798f09}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Game\TPS\PlayScene\Gimmick">
+      <UniqueIdentifier>{944c3486-1ed6-407e-a412-d6308d99e5b9}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source\engine\Audio.cpp">
@@ -197,6 +200,9 @@
     </ClCompile>
     <ClCompile Include="Source\Game\TPS\MatchHeader.cpp">
       <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Item.cpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -395,6 +401,9 @@
     </ClInclude>
     <ClInclude Include="Source\Game\TPS\MatchHeader.hpp">
       <Filter>Game\TPS\PlayScene\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Item.hpp">
+      <Filter>Game\TPS\PlayScene\Gimmick</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

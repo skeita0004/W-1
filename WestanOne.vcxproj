@@ -145,6 +145,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Item.cpp" />
     <ClCompile Include="Library\effekseerlib\EffekseerVFX.cpp" />
     <ClCompile Include="Library\fastgltf\base64.cpp" />
     <ClCompile Include="Library\fastgltf\fastgltf.cpp" />
@@ -202,6 +203,7 @@
     <ClCompile Include="Source\Game\TPS\Wall.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Item.hpp" />
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\glTF.hpp" />
     <ClInclude Include="Source\Engine\glTFParts.hpp" />
