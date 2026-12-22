@@ -40,10 +40,10 @@ void QuickDrawScene::Initialize()
 
     //4人を四隅に置き、中央を向かせる
     const std::array<std::string, PlaySceneButton::PLAYER_COUNT> playerModels = {
-        "Models/QuickDraw/Cowboy01.fbx",
-        "Models/QuickDraw/Cowboy02.fbx",
-        "Models/QuickDraw/Cowboy03.fbx",
-        "Models/QuickDraw/Cowboy04.fbx"
+        "Model/QuickDraw/Cowboy01.fbx",
+        "Model/QuickDraw/Cowboy02.fbx",
+        "Model/QuickDraw/Cowboy03.fbx",
+        "Model/QuickDraw/Cowboy04.fbx"
     };
     const std::array<XMFLOAT3, PlaySceneButton::PLAYER_COUNT> playerPositions = {
         XMFLOAT3(-2.8f, 0.0f, 1.8f),
