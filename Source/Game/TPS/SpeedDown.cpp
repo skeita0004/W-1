@@ -1,6 +1,7 @@
 ﻿#include "SpeedDown.hpp"
 
-SpeedDown::SpeedDown(GameObject* parent, const std::string& name)
+SpeedDown::SpeedDown(GameObject* parent)
+    :Item(parent, "SpeedDown")
 {
 }
 
@@ -21,5 +22,9 @@ void SpeedDown::Draw()
 }
 
 void SpeedDown::Release()
+{
+}
+
+void SpeedDown::OnCollision(GameObject* other)
 {
 }

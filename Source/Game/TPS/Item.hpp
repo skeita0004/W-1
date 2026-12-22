@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 
+// アイテムの基底クラス
 class Item : public GameObject
 {
 public:
@@ -10,6 +11,7 @@ public:
     void Update() override;
     void Draw() override;
     void Release() override;
+    void OnCollision(GameObject* other) override;
 private:
     int hModel_;
 };

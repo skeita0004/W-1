@@ -1,6 +1,7 @@
 ﻿#include "Rapid.hpp"
 
-Rapid::Rapid(GameObject* parent, const std::string& name)
+Rapid::Rapid(GameObject* parent)
+    :Item(parent, "Rapid")
 {
 }
 
@@ -21,5 +22,9 @@ void Rapid::Draw()
 }
 
 void Rapid::Release()
+{
+}
+
+void Rapid::OnCollision(GameObject* other)
 {
 }

@@ -26,3 +26,7 @@ void Item::Draw()
 void Item::Release()
 {
 }
+
+void Item::OnCollision(GameObject* other)
+{
+}
