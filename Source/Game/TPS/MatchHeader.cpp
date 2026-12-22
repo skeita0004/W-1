@@ -1,4 +1,7 @@
 ﻿#include "MatchHeader.hpp"
+#include "FontText.hpp"
+
+#include "Stage.hpp"
 
 MatchHeader::MatchHeader(GameObject* parent)
     :UI(parent, "MatchHeader")

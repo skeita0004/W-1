@@ -76,11 +76,11 @@ void Player::Update()
     if (isStun_)
     {
         stunTimer_ += DeltaTime::DeltaTime();
+        transform_.rotate.y += 30.0f; // スタン中は回転させる
         if (stunTimer_ >= 3.0f)
         {
             isStun_ = false;
             stunTimer_ = 0.0f;
-            transform_.position.y = 0.0f; // 元の位置に戻す
         }
         return;
     }
@@ -148,7 +148,6 @@ void Player::OnCollision(GameObject* other)
 void Player::Stun()
 {
     isStun_ = true;
-    transform_.position.y = 100.0f; // 上に浮かせる
 }
 
 void Player::StartRespawn()
