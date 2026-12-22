@@ -145,7 +145,6 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Item.cpp" />
     <ClCompile Include="Library\effekseerlib\EffekseerVFX.cpp" />
     <ClCompile Include="Library\fastgltf\base64.cpp" />
     <ClCompile Include="Library\fastgltf\fastgltf.cpp" />
@@ -192,20 +191,21 @@
     <ClCompile Include="Source\Game\TestScene.cpp" />
     <ClCompile Include="Source\Game\TPS\BreakableBlock.cpp" />
     <ClCompile Include="Source\Game\TPS\Bullet.cpp" />
+    <ClCompile Include="Source\Game\TPS\Item.cpp" />
     <ClCompile Include="Source\Game\TPS\MatchHeader.cpp" />
     <ClCompile Include="Source\Game\TPS\Player.cpp" />
     <ClCompile Include="Source\Game\TPS\PlayerUI.cpp" />
+    <ClCompile Include="Source\Game\TPS\Rapid.cpp" />
     <ClCompile Include="Source\Game\TPS\ResultScene.cpp" />
+    <ClCompile Include="Source\Game\TPS\SpeedDown.cpp" />
+    <ClCompile Include="Source\Game\TPS\SpeedUp.cpp" />
     <ClCompile Include="Source\Game\TPS\Stage.cpp" />
     <ClCompile Include="Source\Game\TPS\TpsScene.cpp" />
     <ClCompile Include="Source\Game\TPS\UI.cpp" />
     <ClCompile Include="Source\Game\TPS\UnbreakableBlock.cpp" />
     <ClCompile Include="Source\Game\TPS\Wall.cpp" />
-    <ClCompile Include="SpeedDown.cpp" />
-    <ClCompile Include="SpeedUp.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Item.hpp" />
     <ClInclude Include="Source\Engine\FontText.hpp" />
     <ClInclude Include="Source\Engine\glTF.hpp" />
     <ClInclude Include="Source\Engine\glTFParts.hpp" />
@@ -265,17 +265,19 @@
     <ClInclude Include="Source\Game\TestScene.hpp" />
     <ClInclude Include="Source\Game\TPS\BreakableBlock.hpp" />
     <ClInclude Include="Source\Game\TPS\Bullet.hpp" />
+    <ClInclude Include="Source\Game\TPS\Item.hpp" />
     <ClInclude Include="Source\Game\TPS\MatchHeader.hpp" />
     <ClInclude Include="Source\Game\TPS\Player.hpp" />
     <ClInclude Include="Source\Game\TPS\PlayerUI.h" />
+    <ClInclude Include="Source\Game\TPS\Rapid.hpp" />
     <ClInclude Include="Source\Game\TPS\ResultScene.hpp" />
+    <ClInclude Include="Source\Game\TPS\SpeedDown.hpp" />
+    <ClInclude Include="Source\Game\TPS\SpeedUp.hpp" />
     <ClInclude Include="Source\Game\TPS\Stage.hpp" />
     <ClInclude Include="Source\Game\TPS\TpsScene.hpp" />
     <ClInclude Include="Source\Game\TPS\UI.hpp" />
     <ClInclude Include="Source\Game\TPS\UnbreakableBlock.hpp" />
     <ClInclude Include="Source\Game\TPS\Wall.hpp" />
-    <ClInclude Include="SpeedDown.hpp" />
-    <ClInclude Include="SpeedUp.hpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">
