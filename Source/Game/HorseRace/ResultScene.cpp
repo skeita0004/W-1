@@ -1,8 +1,8 @@
 ﻿#include "ResultScene.hpp"
 #include "Image.hpp"
 #include "SceneManager.hpp"
-#include "DeltaTime.hpp"
 #include "Timer.hpp"
+#include "Input.hpp"
 
 //コンストラクタ
 ResultScene::ResultScene(GameObject* parent)
@@ -25,13 +25,14 @@ void ResultScene::Initialize()
 //更新
 void ResultScene::Update()
 {
-	static float dt;
-	dt += DeltaTime::DeltaTime();
-	if (dt >= 3.0f)
+	bool nextPressed = Input::IsKeyDown(DIK_SPACE) || Input::IsKeyDown(DIK_RETURN);
+	for (size_t i = 0; i < 4; ++i)
+		nextPressed = nextPressed || Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i);
+
+	if (nextPressed)
 	{
-		// シーンを切り替える
 		SceneManager* sceneManager = (SceneManager*)GetParent();
-		sceneManager->ChangeScene(SceneManager::SceneID::PLAY);
+		sceneManager->ChangeScene(SceneManager::SceneID::GENERAL_RESULT);
 	}
 }
 
@@ -43,6 +44,7 @@ void ResultScene::Draw()
 
 	pText_->Draw(512, 16, "ClearTime");
 	pText_->Draw(512, 64, std::to_string(Timer::GetTime()).c_str());
+	pText_->Draw(420, 640, "Press Space / Enter / A for general result");
 
 }
 

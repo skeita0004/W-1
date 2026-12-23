@@ -8,6 +8,8 @@
 #include "DebugCamera.hpp"
 #include <array>
 
+class SceneManager;
+
 //プレイシーンを管理するクラス
 class QuickDrawScene : public GameObject
 {
@@ -18,6 +20,8 @@ class QuickDrawScene : public GameObject
 	int bgmHandle_ = -1;
 	PlaySceneButton playSceneButton_;
 	DebugCamera debugCamera_;
+	SceneManager* sceneManager_ = nullptr;
+	bool winnerRecorded_ = false;
 	bool debugCameraEnabled_ = false;
 	bool debugCameraToggleRequested_ = false;
 	bool resetDebugWindowThisFrame_ = false;

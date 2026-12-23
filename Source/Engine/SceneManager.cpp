@@ -36,10 +36,11 @@ void SceneManager::Update()
 		Model::AllRelease();
 		Image::AllRelease();
 
+		Audio::Initialize();
+
         //次のシーンを作成
         InstantiateScene(nextSceneID_, this);
 
-		Audio::Initialize();
 		currentSceneID_ = nextSceneID_;
 	} // endif
 }

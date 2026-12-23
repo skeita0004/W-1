@@ -2,7 +2,7 @@
 #include "GameObject.hpp"
 
 //地面を管理するクラス
-class Ground : public GameObject
+class QuickDrawGround : public GameObject
 {
 
 	int hModel_;    //モデル番号
@@ -10,10 +10,10 @@ class Ground : public GameObject
 
 public:
 	//コンストラクタ
-	Ground(GameObject* parent);
+	QuickDrawGround(GameObject* parent);
 
 	//デストラクタ
-	~Ground();
+	~QuickDrawGround();
 
 	//初期化
 	void Initialize() override;

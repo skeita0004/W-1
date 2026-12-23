@@ -3,6 +3,7 @@
 #include "Image.hpp"
 #include "Audio.hpp"
 #include "SceneManager.hpp"
+#include "WinCount.hpp"
 #include "CameraSet.hpp"
 #include "FontText.hpp"
 
@@ -92,6 +93,12 @@ void ClearScene::Initialize()
 
     textP_num_.Initialize("Fonts/Rye-Regular.ttf", 72.0f);
     textFinal_S_.Initialize("Fonts/Rye-Regular.ttf", 72.0f);
+    nextGameText_.Initialize("Fonts/Rye-Regular.ttf", 28.0f);
+
+    if (Clay::GetTotalScore_1P() > Clay::GetTotalScore_2P())
+        WinCount::Win(0);
+    else if (Clay::GetTotalScore_2P() > Clay::GetTotalScore_1P())
+        WinCount::Win(1);
 }
 
 //更新
@@ -99,6 +106,17 @@ void ClearScene::Update()
 {
     // SEを常時流す
     Audio::Play(hSound_);
+
+    bool nextPressed = Input::IsKeyDown(DIK_SPACE) || Input::IsKeyDown(DIK_RETURN);
+    for (size_t i = 0; i < 4; ++i)
+        nextPressed = nextPressed || Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i);
+
+    if (nextPressed)
+    {
+        SceneManager* sceneManager = FindObject<SceneManager>("SceneManager");
+        if (sceneManager)
+            sceneManager->ChangeScene(SceneManager::SceneID::TITLE_03);
+    }
 }
 
 //描画
@@ -165,9 +183,13 @@ void ClearScene::Draw()
 
     textP_num_.Draw(360, 140, "Player1");
     textP_num_.Draw(680, 140, "Player2");
+    nextGameText_.Draw(430, 650, "Press Space / Enter / A for next game");
 }
 
 //開放
 void ClearScene::Release()
 {
+    textP_num_.Release();
+    textFinal_S_.Release();
+    nextGameText_.Release();
 }

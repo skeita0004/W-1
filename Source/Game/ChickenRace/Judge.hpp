@@ -20,6 +20,7 @@ public:
 
 	inline static int confirmedCount{0};
 	inline static std::string winnerName{"None"};
+	inline static int winnerPlayerIndex{-1}; //勝者の配列番号(Con)
 	inline static std::string reason{ "Don't know." };
 
 	inline static int p1WaterLevel{};

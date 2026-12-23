@@ -1,5 +1,7 @@
 ﻿#include "01PlayScene.hpp"
 #include "Audio.hpp"
+#include "SceneManager.hpp"
+#include "WinCount.hpp"
 //#include "Player_L.hpp"
 //#include "Player_R.hpp"
 #include "Game01Player.hpp"
@@ -19,6 +21,7 @@
 //コンストラクタ
 QuickDrawScene::QuickDrawScene(GameObject* parent)
     : GameObject(parent, "PlayScene")
+    , sceneManager_(static_cast<SceneManager*>(parent))
 {
 }
 
@@ -68,7 +71,7 @@ void QuickDrawScene::Initialize()
     }
 
     //地面
-    Instantiate<Ground>(this);
+    Instantiate<QuickDrawGround>(this);
 
     //UI情報
     Instantiate<Infomation>(this);
@@ -90,6 +93,10 @@ void QuickDrawScene::Initialize()
         &japaneseText_,
         &timer_
     );
+    playSceneButton_.SetNextGameCallback([this]()
+    {
+        sceneManager_->ChangeScene(SceneManager::SceneID::CLAY_PLAY);
+    });
 
     //でばっくかめら
     debugCamera_.Initialize();
@@ -116,6 +123,11 @@ void QuickDrawScene::Update()
     const ImVec2 size = ImGui::GetMainViewport()->Size;
     playSceneButton_.SetScreenSize(size.x, size.y);
     playSceneButton_.Update();
+    if (playSceneButton_.IsGameOver() && !winnerRecorded_)
+    {
+        WinCount::Win(playSceneButton_.GetWinnerPlayer());
+        winnerRecorded_ = true;
+    }
     debugCamera_.Update();
 
     for (int i = 0; i < PlaySceneButton::PLAYER_COUNT; ++i)

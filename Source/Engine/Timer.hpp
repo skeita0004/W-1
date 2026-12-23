@@ -1,9 +1,11 @@
-﻿//サンプルこーどは最後にある
+//サンプルこーどは最後にある
 
 #pragma once
 
 #include <chrono>
 
+namespace Engine
+{
 //タイマーの計測方法
 enum class TimerMode
 {
@@ -69,17 +71,18 @@ private:
     double elapsedSeconds_ = 0.0;
     Clock::time_point startTime_{};
 };
+}
 
 //サンプルコードbyじぇみに
 /// <example>
 /// <code>
-/// Timer countUp(TimerMode::CountUp);
+/// Engine::Timer countUp(Engine::TimerMode::CountUp); //(Con)
 /// countUp.Start();
 /// countUp.Update();
 /// double elapsed = countUp.GetElapsedSeconds();
 /// countUp.Stop();
 ///
-/// Timer countDown(TimerMode::CountDown, 10.0);
+/// Engine::Timer countDown(Engine::TimerMode::CountDown, 10.0); //(Con)
 /// countDown.Start();
 /// countDown.Update(); // 毎フレーム呼び、終了状態を更新する。
 /// double remaining = countDown.GetRemainingSeconds();

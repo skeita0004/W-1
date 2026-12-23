@@ -39,6 +39,7 @@ private:
     //テキスト描画用のオブジェクト
     FontText textP_num_;
     FontText textFinal_S_;
+    FontText nextGameText_;
 
     // 文字表示の座標
     XMFLOAT3 position_[CImage_Max]; // 位置

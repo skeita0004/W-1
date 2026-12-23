@@ -40,7 +40,7 @@ void Game03TitleScene::Update()
     waitTimer -= DeltaTime::DeltaTime();
     if (waitTimer < 0.f)
     {
-        for (size_t i = 0; i < Input::MAX_PAD_NUM; i++)
+        for (size_t i = 0; i < 4; i++)
         {
             if (Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i) or
                 Input::IsKeyDown(DIK_SPACE))

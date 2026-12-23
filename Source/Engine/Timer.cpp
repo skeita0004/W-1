@@ -1,7 +1,7 @@
 ﻿#include "Timer.hpp"
 #include <algorithm>
 
-Timer::Timer(TimerMode mode, double durationSeconds)
+Engine::Timer::Timer(Engine::TimerMode mode, double durationSeconds)
     : mode_(mode),
     durationSeconds_(mode == TimerMode::CountDown
         ? (std::max)(0.0, durationSeconds)
@@ -9,7 +9,7 @@ Timer::Timer(TimerMode mode, double durationSeconds)
 {
 }
 
-void Timer::Start()
+void Engine::Timer::Start()
 {
     //開始時は計測値をリセットする
     elapsedSeconds_ = 0.0;
@@ -23,7 +23,7 @@ void Timer::Start()
     state_ = TimerState::Running;
 }
 
-double Timer::Stop()
+double Engine::Timer::Stop()
 {
     if (state_ == TimerState::Running)
     {
@@ -35,14 +35,14 @@ double Timer::Stop()
     return elapsedSeconds_;
 }
 
-void Timer::Reset()
+void Engine::Timer::Reset()
 {
     elapsedSeconds_ = 0.0;
     startTime_ = Clock::time_point{};
     state_ = TimerState::Ready;
 }
 
-void Timer::Update()
+void Engine::Timer::Update()
 {
     if (state_ != TimerState::Running || mode_ != TimerMode::CountDown)
         return;
@@ -55,7 +55,7 @@ void Timer::Update()
     }
 }
 
-double Timer::GetElapsedSeconds() const
+double Engine::Timer::GetElapsedSeconds() const
 {
     if (state_ != TimerState::Running)
         return elapsedSeconds_;
@@ -69,7 +69,7 @@ double Timer::GetElapsedSeconds() const
     return elapsed;
 }
 
-double Timer::GetRemainingSeconds() const
+double Engine::Timer::GetRemainingSeconds() const
 {
     if (mode_ != TimerMode::CountDown)
         return 0.0;

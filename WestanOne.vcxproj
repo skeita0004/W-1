@@ -108,7 +108,7 @@
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
       <AdditionalLibraryDirectories>$(ProjectDir)\Library\effekseerlib\effekseer\library\debug;C:\Program Files\Autodesk\FBX\FBX SDK\2020.3.9\lib\x64\debug</AdditionalLibraryDirectories>
-      <AdditionalDependencies>libfbxsdk-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>libfbxsdk-mt.lib;mfplat.lib;mfreadwrite.lib;mfuuid.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/ignore:4099 %(AdditionalOptions)</AdditionalOptions>
     </Link>
   </ItemDefinitionGroup>
@@ -186,7 +186,12 @@
     <ClCompile Include="source\engine\Text.cpp" />
     <ClCompile Include="source\engine\Texture.cpp" />
     <ClCompile Include="Source\Engine\DeltaTime.cpp" />
-    <ClCompile Include="Source\Engine\Timer.cpp" />
+    <ClCompile Include="Source\Engine\Timer.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)EngineTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)EngineTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)EngineTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)EngineTimer.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="source\engine\Transform.cpp" />
     <ClCompile Include="source\engine\VirtualCameraOrtho.cpp" />
     <ClCompile Include="source\engine\VirtualCameraPersp.cpp" />
@@ -228,7 +233,12 @@
     <ClCompile Include="Source\Game\HorseRace\Rock.cpp" />
     <ClCompile Include="Source\Game\HorseRace\SpeedLine.cpp" />
     <ClCompile Include="Source\Game\HorseRace\Stage.cpp" />
-    <ClCompile Include="Source\Game\HorseRace\Timer.cpp" />
+    <ClCompile Include="Source\Game\HorseRace\Timer.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(IntDir)HorseRaceTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(IntDir)HorseRaceTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">$(IntDir)HorseRaceTimer.obj</ObjectFileName>
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)HorseRaceTimer.obj</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="Source\Game\HorseRace\Tumbleweed.cpp" />
     <ClCompile Include="Source\Game\QuickDraw\01GameTimer.cpp" />
     <ClCompile Include="Source\Game\QuickDraw\01Ground.cpp" />

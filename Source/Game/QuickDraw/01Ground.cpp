@@ -3,18 +3,18 @@
 #include "Input.hpp"
 
 //コンストラクタ
-Ground::Ground(GameObject * parent)
-	:GameObject(parent, "Ground"), hModel_(-1), hTumbleweed_(-1)
+QuickDrawGround::QuickDrawGround(GameObject * parent)
+	:GameObject(parent, "QuickDrawGround"), hModel_(-1), hTumbleweed_(-1)
 {
 }
 
 //デストラクタ
-Ground::~Ground()
+QuickDrawGround::~QuickDrawGround()
 {
 }
 
 //初期化
-void Ground::Initialize()
+void QuickDrawGround::Initialize()
 {
 	//モデルデータのロード
 	hModel_ = Model::Load("Model/QuickDraw/Game01_Bg00.fbx");
@@ -31,12 +31,12 @@ void Ground::Initialize()
 }
 
 //更新
-void Ground::Update()
+void QuickDrawGround::Update()
 {
 }
 
 //描画
-void Ground::Draw()
+void QuickDrawGround::Draw()
 {
 	Model::SetTransform(hModel_, transform_);
 	Renderer::Draw(hModel_);
@@ -47,7 +47,7 @@ void Ground::Draw()
 }
 
 //開放
-void Ground::Release()
+void QuickDrawGround::Release()
 {
 }
 

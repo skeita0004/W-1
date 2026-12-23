@@ -19,4 +19,5 @@ private:
 
 	Horse* horse;
 	SpeedLine* speedLine_;
+	bool winnerRecorded_ = false;
 };

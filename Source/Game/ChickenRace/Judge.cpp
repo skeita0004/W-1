@@ -33,6 +33,7 @@ void Judge::Release()
 void Judge::Judgement()
 {
 	jr = NONE;
+	winnerPlayerIndex = -1;
 
 	const int BEERMUG_CAPACITY_MILLILITER{ 1000 };
 	p1WaterLevel = (int)(BEERMUG_CAPACITY_MILLILITER * pPlayers_[0]->GetWaterLevel());
@@ -50,12 +51,14 @@ void Judge::Judgement()
 	else if (p1OverFlow)
 	{
 		winnerName = pPlayers_[1]->GetObjectName();
+		winnerPlayerIndex = 1;
 		reason = { "Player1 was overflowed." };
 		jr = WATER_OVERFLOW;
 	}
 	else if (p2OverFlow)
 	{
 		winnerName = pPlayers_[0]->GetObjectName();
+		winnerPlayerIndex = 0;
 		reason = { "Player2 was overflowed." };
 		jr = WATER_OVERFLOW;
 	}
@@ -67,6 +70,7 @@ void Judge::Judgement()
 		if (fabs(p1WaterLevel - p2WaterLevel) < FLT_EPSILON)
 		{
 			winnerName = pPlayers_[0]->GetObjectName();
+			winnerPlayerIndex = 0;
 			reason = { "Player1's water level was greater of Player2." };
 		}
 		else if (p1WaterLevel > p2WaterLevel) // draw
@@ -78,6 +82,7 @@ void Judge::Judgement()
 		else
 		{
 			winnerName = pPlayers_[1]->GetObjectName();
+			winnerPlayerIndex = 1;
 			reason = { "Player2's water level was greater of Player1." };
 		}
 	}

@@ -3,6 +3,7 @@
 
 #include <imgui.h>
 #include <cstdio>
+#include <array>
 
 //コンストラクタ
 GeneralResultScene::GeneralResultScene(GameObject* parent)
@@ -32,31 +33,25 @@ void GeneralResultScene::Draw()
         "General Result"
     );
 
-    char buffer[128];
+    const std::array<const char*, 4> playerNames = {
+        "Player01", "Player02", "Player03", "Player04"
+    };
+    const std::array<int, 4> winCounts = {
+        WinCount::player01.win,
+        WinCount::player02.win,
+        WinCount::player03.win,
+        WinCount::player04.win
+    };
 
-    //Player01
-    text_.Draw(100.0f, 180.0f, "Player01");
-
-    sprintf_s(buffer, "Win  : %d", WinCount::player01.win);
-    text_.Draw(100.0f, 240.0f, buffer);
-
-    sprintf_s(buffer, "Lose : %d", WinCount::player01.lose);
-    text_.Draw(100.0f, 300.0f, buffer);
-
-    sprintf_s(buffer, "Draw : %d", WinCount::player01.draw);
-    text_.Draw(100.0f, 360.0f, buffer);
-
-    //Player02
-    text_.Draw(size.x * 0.5f + 100.0f, 180.0f, "Player02");
-
-    sprintf_s(buffer, "Win  : %d", WinCount::player02.win);
-    text_.Draw(size.x * 0.5f + 100.0f, 240.0f, buffer);
-
-    sprintf_s(buffer, "Lose : %d", WinCount::player02.lose);
-    text_.Draw(size.x * 0.5f + 100.0f, 300.0f, buffer);
-
-    sprintf_s(buffer, "Draw : %d", WinCount::player02.draw);
-    text_.Draw(size.x * 0.5f + 100.0f, 360.0f, buffer);
+    for (size_t i = 0; i < playerNames.size(); ++i)
+    {
+        const float x = (i % 2 == 0) ? 140.0f : size.x * 0.5f + 100.0f;
+        const float y = (i < 2) ? 220.0f : 430.0f;
+        char buffer[64]{};
+        text_.Draw(x, y, playerNames[i]);
+        sprintf_s(buffer, "Wins: %d", winCounts[i]);
+        text_.Draw(x, y + 70.0f, buffer);
+    }
 }
 
 //開放

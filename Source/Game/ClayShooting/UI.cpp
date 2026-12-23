@@ -104,7 +104,7 @@ void UI::Update()
             SceneManager* pSceneManager = FindObject<SceneManager>("SceneManager");
             if (pSceneManager)
             {
-                pSceneManager->ChangeScene(SceneManager::SceneID::RESULT);
+                pSceneManager->ChangeScene(SceneManager::SceneID::CLAY_RESULT);
             }
         }
     }

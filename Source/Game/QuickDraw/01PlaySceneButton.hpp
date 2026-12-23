@@ -8,8 +8,10 @@
 #include "QuickDrawHUD.hpp"
 #include <array>
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <string>
+#include <utility>
 
 class PlaySceneButton
 {
@@ -40,6 +42,11 @@ public:
     int GetWinnerPlayer() const
     {
         return winnerPlayer_;
+    }
+    bool IsGameOver() const { return gameOver_; }
+    void SetNextGameCallback(std::function<void()> callback)
+    {
+        nextGameCallback_ = std::move(callback);
     }
 
     bool Initialize(
@@ -98,6 +105,7 @@ private:
     bool roundFinishedThisFrame_ = false;
     int winnerPlayer_ = -1;
     std::string resultText_;
+    std::function<void()> nextGameCallback_;
     std::chrono::steady_clock::time_point countdownStartTime_{};
 
     HeartBeat heartBeat_;

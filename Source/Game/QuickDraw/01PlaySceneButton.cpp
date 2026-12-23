@@ -184,7 +184,11 @@ void PlaySceneButton::OnStartButtonClicked()
 {
     if (gameOver_)
     {
-        Reset();
+        if (nextGameCallback_)
+            nextGameCallback_();
+        else
+            Reset();
+        return;
     }
     else if (gameFinished_)
     {
@@ -378,7 +382,9 @@ void PlaySceneButton::FinishRound()
 
     if (startButton_)
     {
-        startButton_->SetText(gameOver_ ? "RESTART" : "NEXT");
+        startButton_->SetText(gameOver_
+            ? (nextGameCallback_ ? "NEXT GAME" : "RESTART")
+            : "NEXT");
         startButton_->SetActive(true);
     }
 }

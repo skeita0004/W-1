@@ -1,5 +1,6 @@
 ﻿#include "TitleScene.hpp"
 #include "SceneManager.hpp"
+#include "WinCount.hpp"
 #include "Input.hpp"
 
 #include <imgui.h>
@@ -16,6 +17,7 @@ TitleScene::TitleScene(GameObject* parent)
 //初期化
 void TitleScene::Initialize()
 {
+    WinCount::Reset();
     titleText_.Initialize("Font/Rye-Regular.ttf", 64.0f);
     pushText_.Initialize("Font/Rye-Regular.ttf", 30.0f);
 }
@@ -27,7 +29,7 @@ void TitleScene::Update()
         Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 0) ||
         Input::IsPadButtonDown(XINPUT_GAMEPAD_A, 1))
     {
-        sceneManager_->ChangeScene(SceneManager::SceneID::TEST);
+        sceneManager_->ChangeScene(SceneManager::SceneID::QUICKDRAW);
     }
 }
 

@@ -5,6 +5,7 @@
 #include "Input.hpp"
 
 #include "Judge.hpp"
+#include "WinCount.hpp"
 
 Game03ResultScene::Game03ResultScene(GameObject *_pParent) :
 	GameObject(_pParent, "Game03ResultScene"),
@@ -19,17 +20,19 @@ void Game03ResultScene::Initialize()
 
 	pText_ = new Text();
 	pText_->Initialize();
+	if (Judge::winnerPlayerIndex >= 0)
+		WinCount::Win(Judge::winnerPlayerIndex);
 }
 
 void Game03ResultScene::Update()
 {
 
-	for (size_t i = 0; i < Input::MAX_PAD_NUM; i++)
+	for (size_t i = 0; i < 4; i++)
 	{
 		if (Input::IsPadButtonDown(XINPUT_GAMEPAD_A, i) or
-			Input::IsKeyDown(DIK_SPACE))
+			Input::IsKeyDown(DIK_SPACE) or Input::IsKeyDown(DIK_RETURN))
 		{
-			pSceneManager_->ChangeScene(SceneManager::SceneID::TITLE_03);
+			pSceneManager_->ChangeScene(SceneManager::SceneID::PLAY);
 		}
 	}
 }
@@ -65,6 +68,9 @@ void Game03ResultScene::Draw()
 					 540,
 					 waterLevel.c_str());
 	}
+
+	pText_->Draw(Direct3D::screenWidth_ * 0.5f - 220.0f, 620.0f,
+		"Press Space / Enter / A for next game");
 }
 
 void Game03ResultScene::Release()

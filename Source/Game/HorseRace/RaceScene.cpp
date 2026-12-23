@@ -3,12 +3,14 @@
 #include "Stage.hpp"
 #include "Image.hpp"
 #include "SceneManager.hpp"
+#include "WinCount.hpp"
 
 #include "SpeedLine.hpp"
 #include "Timer.hpp"
 
 RaceScene::RaceScene(GameObject* parent)
-	:GameObject(parent, "RaceScene"), hImage_(-1)
+	:GameObject(parent, "RaceScene"), hImage_(-1), hImageS_(-1), hBgm_(-1),
+	 horse(nullptr), speedLine_(nullptr), winnerRecorded_(false)
 {
 }
 
@@ -39,6 +41,11 @@ void RaceScene::Update()
 	XMFLOAT3 pPos = horse->GetPosition();
 	if (pPos.z >= 25000.0f)
 	{
+		if (!winnerRecorded_)
+		{
+			WinCount::Win(0);
+			winnerRecorded_ = true;
+		}
 		SceneManager* sceneManager = (SceneManager*)GetParent();
 		sceneManager->ChangeScene(SceneManager::SceneID::RESULT);
 	}
