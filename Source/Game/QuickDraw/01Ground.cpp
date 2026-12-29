@@ -22,12 +22,12 @@ void Ground::Initialize()
     transform_.rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);	
 	assert(hModel_ >= 0);
 
-	//タンブルウィード
-	hTumbleweed_ = Model::Load("Models/QuickDraw/Tumbleweed02.fbx");
-	assert(hTumbleweed_ >= 0);
-	tumbleweedTransform_.scale = XMFLOAT3(2.0f, 2.0f, 2.0f);
-	tumbleweedTransform_.position = XMFLOAT3(0.0f, 1.0f, 0.0f);
-	tumbleweedTransform_.rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);
+	////タンブルウィード
+	//hTumbleweed_ = Model::Load("Models/QuickDraw/Tumbleweed02.fbx");
+	//assert(hTumbleweed_ >= 0);
+	//tumbleweedTransform_.scale = XMFLOAT3(2.0f, 2.0f, 2.0f);
+	//tumbleweedTransform_.position = XMFLOAT3(0.0f, 1.0f, 0.0f);
+	//tumbleweedTransform_.rotate = XMFLOAT3(0.0f, 0.0f, 0.0f);
 }
 
 //更新
@@ -41,9 +41,9 @@ void Ground::Draw()
 	Model::SetTransform(hModel_, transform_);
 	Renderer::Draw(hModel_);
 
-	//タンブルウィード
-	Model::SetTransform(hTumbleweed_, tumbleweedTransform_);
-	Renderer::Draw(hTumbleweed_);
+	////タンブルウィード
+	//Model::SetTransform(hTumbleweed_, tumbleweedTransform_);
+	//Renderer::Draw(hTumbleweed_);
 }
 
 //開放

@@ -1,6 +1,7 @@
 ﻿#include "SafeCleaning.hpp"
 #include "Model.hpp"
 #include "FbxParts.hpp"
+#include <cmath>
 
 
 using namespace SafeCleaning;
@@ -81,14 +82,25 @@ namespace Model
         }
 
         auto& data{*_datas[_handle]};
+		if (!data.animationPlaying)
+			return;
         
         //アニメーションを進める
         data.nowFrame += data.animSpeed;
 
-        //最後までアニメーションしたら戻す
-        if (data.nowFrame > (float)data.endFrame)
+        if (data.nowFrame > static_cast<float>(data.endFrame))
         {
-            data.nowFrame = (float)data.startFrame;
+			if (data.loopAnimation && data.endFrame > data.startFrame)
+			{
+				const float range = static_cast<float>(data.endFrame - data.startFrame + 1);
+				data.nowFrame = static_cast<float>(data.startFrame) +
+					std::fmod(data.nowFrame - static_cast<float>(data.startFrame), range);
+			}
+			else
+			{
+				data.nowFrame = static_cast<float>(data.endFrame);
+				data.animationPlaying = false;
+			}
         }
 
         int frame = (int)data.nowFrame;
@@ -144,8 +156,34 @@ namespace Model
     //アニメーションのフレーム数をセット
     void SetAnimFrame(int handle, int startFrame, int endFrame, float animSpeed)
     {
+		if (handle < 0 || handle >= _datas.size() || _datas[handle] == nullptr)
+			return;
         _datas[handle]->SetAnimFrame(startFrame, endFrame, animSpeed);
+		_datas[handle]->loopAnimation = true;
+		_datas[handle]->animationPlaying = true;
+		_datas[handle]->lastSkinFrame = -1;
     }
+
+	//FBX内のアニメーションStackを再生する(Con)
+	bool SetAnimation(int handle, const std::string& stackName, bool loop, float animSpeed)
+	{
+		if (handle < 0 || handle >= _datas.size() || _datas[handle] == nullptr)
+			return false;
+
+		auto& data = *_datas[handle];
+		if (!data.pFbx->GetAnimationFrameRange(stackName, data.startFrame, data.endFrame) ||
+			!data.pFbx->SetAnimationStack(stackName))
+			return false;
+
+		data.nowFrame = static_cast<float>(data.startFrame);
+		data.animSpeed = animSpeed;
+		data.loopAnimation = loop;
+		data.animationPlaying = true;
+		data.lastSkinFrame = -1;
+		data.pFbx->UpdateSkin(data.startFrame, data.skin);
+		data.lastSkinFrame = data.startFrame;
+		return true;
+	}
 
     //現在のアニメーションのフレームを取得
     int GetAnimFrame(int handle)

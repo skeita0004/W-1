@@ -25,6 +25,11 @@ public:
     //戻値：成功したかどうか
     virtual HRESULT Load(const std::string& fileName);
 
+    //FBX内のアニメーションStackを選択する(Con)
+    bool SetAnimationStack(const std::string& stackName);
+    //指定Stackの開始・終了フレームを取得する(Con)
+    bool GetAnimationFrameRange(const std::string& stackName, int& startFrame, int& endFrame) const;
+
     //描画
     //引数：World	ワールド行列
     void CreateSkinInstance(SkinInstance& _inst) const;

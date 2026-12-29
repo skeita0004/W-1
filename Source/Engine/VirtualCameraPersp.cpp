@@ -4,34 +4,34 @@
 #include <imgui.h>
 
 VirtualCameraPersp::VirtualCameraPersp(const CameraType _type,
-                                       const XMFLOAT3&  _upDir,
+                                       const XMFLOAT3& _upDir,
                                        const float      _fovAngleDeg,
                                        const float      _nearClip,
                                        const float      _farClip) :
-                                       cameraType      (_type),
-                                       transform_      (),
-                                       targetTransform_(),
-                                       upDir_          (_upDir),
-                                       fovAngleDeg_    (_fovAngleDeg),
-                                       nearClip_       (_nearClip),
-                                       farClip_        (_farClip),
-                                       matProjection_  (),
-                                       matView_        (),
-                                       matBillboard_   ()
+    cameraType(_type),
+    transform_(),
+    targetTransform_(),
+    upDir_(_upDir),
+    fovAngleDeg_(_fovAngleDeg),
+    nearClip_(_nearClip),
+    farClip_(_farClip),
+    matProjection_(),
+    matView_(),
+    matBillboard_()
 {
 }
 
 void VirtualCameraPersp::Initialize()
 {
     matProjection_ = XMMatrixIdentity();
-    matView_       = XMMatrixIdentity();
-    matBillboard_  = XMMatrixIdentity();
+    matView_ = XMMatrixIdentity();
+    matBillboard_ = XMMatrixIdentity();
 
     transform_.position = XMFLOAT3(0, 0, -5);
     targetTransform_.position = XMFLOAT3(0, 0, 0);
 
     nearClip_ = 0.1f;
-    farClip_  = 1000.0f;
+    farClip_ = 1000.0f;
 }
 
 void VirtualCameraPersp::Update()
@@ -42,17 +42,18 @@ void VirtualCameraPersp::Update()
                                               farClip_);
 
     XMVECTOR vTargetPos{XMLoadFloat3(&targetTransform_.position)};
-    vTargetPos = XMVector3TransformCoord(vTargetPos, targetTransform_.GetCameraMatrix());
-    XMStoreFloat3(&targetTransform_.position, vTargetPos);
-    matView_       = XMMatrixLookAtLH(XMLoadFloat3(&transform_.position),
-                                      XMLoadFloat3(&targetTransform_.position),
+    vTargetPos = XMVector3TransformCoord(vTargetPos, targetTransform_.GetRotateMatrix());
+    XMFLOAT3 targetPosition{};
+    XMStoreFloat3(&targetPosition, vTargetPos);
+    matView_ = XMMatrixLookAtLH(XMLoadFloat3(&transform_.position),
+                                      XMLoadFloat3(&targetPosition),
                                       XMLoadFloat3(&upDir_));
 
     //ビルボード行列
     //（常にカメラの方を向くように回転させる行列。パーティクルでしか使わない）
     // http://marupeke296.com/DXG_No11_ComeOnBillboard.html
     matBillboard_ = XMMatrixLookAtLH(XMVectorSet(0, 0, 0, 0),
-                                     XMLoadFloat3(&targetTransform_.position) - XMLoadFloat3(&transform_.position),
+                                     XMLoadFloat3(&targetPosition) - XMLoadFloat3(&transform_.position),
                                      XMLoadFloat3(&upDir_));
     matBillboard_ = XMMatrixInverse(nullptr, matBillboard_);
 

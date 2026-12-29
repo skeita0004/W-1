@@ -65,6 +65,8 @@ public:
     {
         return std::span{indexCount_};
     }
+    //XYZ寸法をみるための関数
+    void GetVertexBounds(XMFLOAT3* minimum, XMFLOAT3* maximum) const;
 
     //FBXファイルから情報をロードして諸々準備する
     //引数：pNode　情報が入っているノード
@@ -116,6 +118,7 @@ private:
     std::vector<Material> materialList_;
 
     // ボーン制御情報
+    FbxNode* pNode_ = nullptr; //スキン対象メッシュのノード（con）(ARKのバグったゴム人間恐竜みたいになるのがこれで直った）
     FbxSkin* pSkinInfo_;		// スキンメッシュ情報（スキンメッシュアニメーションのデータ本体）
     FbxCluster** ppCluster_;		// クラスタ情報（関節ごとに関連付けられた頂点情報）
     int				numBone_;		// FBXに含まれている関節の数

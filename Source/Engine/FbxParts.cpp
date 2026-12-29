@@ -5,6 +5,7 @@
 #include "CameraSet.hpp"
 #include "RayCast.hpp"
 #include "SkinInstance.hpp"
+#include <algorithm>
 
 //コンストラクタ
 FbxParts::FbxParts() :
@@ -52,9 +53,33 @@ FbxParts::~FbxParts()
     SafeRelease(pVertexBuffer_);
 }
 
+//XYZ寸法をみるための関数
+void FbxParts::GetVertexBounds(XMFLOAT3* minimum, XMFLOAT3* maximum) const
+{
+    if (minimum == nullptr || maximum == nullptr || pVertexData_ == nullptr || vertexCount_ == 0)
+        return;
+
+    minimum->x = maximum->x = pVertexData_[0].position.x;
+    minimum->y = maximum->y = pVertexData_[0].position.y;
+    minimum->z = maximum->z = pVertexData_[0].position.z;
+    for (uint32_t i = 1; i < vertexCount_; ++i)
+    {
+        const XMFLOAT3& position = pVertexData_[i].position;
+        minimum->x = (std::min)(minimum->x, position.x);
+        minimum->y = (std::min)(minimum->y, position.y);
+        minimum->z = (std::min)(minimum->z, position.z);
+        maximum->x = (std::max)(maximum->x, position.x);
+        maximum->y = (std::max)(maximum->y, position.y);
+        maximum->z = (std::max)(maximum->z, position.z);
+    }
+}
+
 //FBXファイルから情報をロードして諸々準備する
 HRESULT FbxParts::Init(FbxNode* pNode)
 {
+    //メッシュの初期姿勢をスキニング計算で使う(Con)
+    pNode_ = pNode;
+
     //ノードからメッシュの情報を取得
     FbxMesh* mesh = pNode->GetMesh();
 
@@ -444,11 +469,26 @@ void FbxParts::CreateSkinInstance(SkinPartInstance& _inst) const
 
 void FbxParts::Skinning(FbxTime _time, SkinPartInstance& _inst) const
 {
+    //メッシュの現在姿勢を使ってゴム人間化を防ぐ(Con)
+    FbxAnimEvaluator* evaluator = pNode_->GetScene()->GetAnimationEvaluator();
+    FbxAMatrix meshGlobalCurrent = evaluator->GetNodeGlobalTransform(pNode_, _time);
+
     for (int i = 0; i < numBone_; i++)
     {
         FbxNode* pLink = ppCluster_[i]->GetLink();
-        FbxAnimEvaluator* evaluator = pLink->GetScene()->GetAnimationEvaluator();
-        FbxMatrix mCurrentOrentation = evaluator->GetNodeGlobalTransform(pLink, _time);
+        if (pLink == nullptr)
+            continue;
+
+        FbxAMatrix meshGlobalInitial;
+        FbxAMatrix linkGlobalInitial;
+        ppCluster_[i]->GetTransformMatrix(meshGlobalInitial);
+        ppCluster_[i]->GetTransformLinkMatrix(linkGlobalInitial);
+
+        FbxAMatrix linkGlobalCurrent = evaluator->GetNodeGlobalTransform(pLink, _time);
+        //バインド時と現在の相対姿勢からボーンの変形行列を作る(Con)
+        FbxAMatrix linkRelativeInitial = linkGlobalInitial.Inverse() * meshGlobalInitial;
+        FbxAMatrix linkRelativeCurrentInverse = meshGlobalCurrent.Inverse() * linkGlobalCurrent;
+        FbxAMatrix skinMatrix = linkRelativeCurrentInverse * linkRelativeInitial;
 
         // 行列コピー（Fbx形式からDirectXへの変換）
         XMFLOAT4X4 pose;
@@ -456,12 +496,10 @@ void FbxParts::Skinning(FbxTime _time, SkinPartInstance& _inst) const
         {
             for (uint32_t y = 0; y < 4; y++)
             {
-                pose(x, y) = (float)mCurrentOrentation.Get(x, y);
+                pose(x, y) = (float)skinMatrix.Get(x, y);
             }
         }
-        XMMATRIX mNow = XMLoadFloat4x4(&pose);
-
-        _inst.diffPose[i] = XMMatrixInverse(nullptr, pBoneArray_[i].bindPose) * mNow;
+        _inst.diffPose[i] = XMLoadFloat4x4(&pose);
     }
 
     // 各ボーンに対応した頂点の変形制御

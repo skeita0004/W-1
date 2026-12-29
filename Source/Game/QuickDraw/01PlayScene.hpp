@@ -20,6 +20,10 @@ class QuickDrawScene : public GameObject
 	DebugCamera debugCamera_;
 	bool debugCameraEnabled_ = false;
 	bool debugCameraToggleRequested_ = false;
+	bool debugWindowOpen_ = false;
+	bool modelWireframeEnabled_ = false;
+	float modelPitchOffset_ = -90.0f;
+	float modelFacingOffset_ = 0.0f;
 	bool resetDebugWindowThisFrame_ = false;
 public:
 	//コンストラクタ
@@ -39,6 +43,7 @@ public:
 	void Release() override;
 
 private:
+	void FocusCameraOnPlayer(int playerIndex);
 	std::array<Game01Player*, PlaySceneButton::PLAYER_COUNT> players_{};
     QuickDrawSky* sky_ = nullptr;//背景
 };

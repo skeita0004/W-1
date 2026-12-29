@@ -69,6 +69,43 @@ HRESULT Fbx::Load(const std::string& fileName)
 	return S_OK;
 }
 
+//指定したアニメーションStackを有効にする(Con)
+bool Fbx::SetAnimationStack(const std::string& stackName)
+{
+	const int stackCount = pFbxScene_->GetSrcObjectCount<FbxAnimStack>();
+	for (int i = 0; i < stackCount; ++i)
+	{
+		FbxAnimStack* stack = pFbxScene_->GetSrcObject<FbxAnimStack>(i);
+		if (stack != nullptr && stackName == stack->GetName())
+		{
+			pFbxScene_->SetCurrentAnimationStack(stack);
+			pFbxScene_->GetAnimationEvaluator()->Reset();
+			return true;
+		}
+	}
+
+	return false;
+}
+
+//アニメーションStackのフレーム範囲を取得する(Con)
+bool Fbx::GetAnimationFrameRange(const std::string& stackName, int& startFrame, int& endFrame) const
+{
+	const int stackCount = pFbxScene_->GetSrcObjectCount<FbxAnimStack>();
+	for (int i = 0; i < stackCount; ++i)
+	{
+		FbxAnimStack* stack = pFbxScene_->GetSrcObject<FbxAnimStack>(i);
+		if (stack != nullptr && stackName == stack->GetName())
+		{
+			const FbxTimeSpan span = stack->GetLocalTimeSpan();
+			startFrame = static_cast<int>(span.GetStart().GetFrameCount(_frameRate));
+			endFrame = static_cast<int>(span.GetStop().GetFrameCount(_frameRate));
+			return endFrame >= startFrame;
+		}
+	}
+
+	return false;
+}
+
 void Fbx::CheckNode(FbxNode * pNode, std::vector<FbxParts*>* pPartsList)
 {
 	//そのノードにはメッシュ情報が入っているだろうか？
@@ -113,7 +150,7 @@ void Fbx::CreateSkinInstance(SkinInstance& _inst) const
 void Fbx::UpdateSkin(int _frame, SkinInstance& _inst) const
 {
 	FbxTime     time;
-	time.SetTime(0, 0, 0, _frame, 0, 0, _frameRate);
+	time.SetFrame(_frame, _frameRate);
 
 	for (size_t i = 0; i < parts_.size(); i++)
 	{
