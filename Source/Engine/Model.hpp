@@ -29,6 +29,8 @@ namespace Model
 		float nowFrame, animSpeed;
 		int startFrame, endFrame;
 		int lastSkinFrame{-1};
+		bool loopAnimation = true;
+		bool animationPlaying = false;
 
 		SkinInstance skin;
 
@@ -81,6 +83,8 @@ namespace Model
 	//引数：endFrame	終了フレーム
 	//引数：animSpeed	アニメーション速度
 	void SetAnimFrame(int handle, int startFrame, int endFrame, float animSpeed);
+	//名前でFBXアニメーションを選んで再生する(Con)
+	bool SetAnimation(int handle, const std::string& stackName, bool loop = true, float animSpeed = 1.0f);
 
 	//現在のアニメーションのフレームを取得
 	int GetAnimFrame(int handle);
