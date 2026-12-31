@@ -1,11 +1,12 @@
 ﻿#include "Server.hpp"
 #include "Network.hpp"
 #include "SafeCleaning.hpp"
+#include "Roster.hpp"
 
 namespace
 {
-	constexpr uint32_t TIMEOUT_MIN_MS{30000};
-	constexpr uint32_t TIMEOUT_MAX_MS{60000};
+	constexpr uint32_t TIMEOUT_MIN_MS{3000};
+	constexpr uint32_t TIMEOUT_MAX_MS{6000};
 
 	bool IsLoopback(const ENetPeer* _pPeer)
 	{
@@ -57,9 +58,25 @@ bool Server::Initialize()
 		return false;
 	}
 
+	char ip[64]{};
+	enet_address_get_host_ip(
+		&pServer_->address,
+		ip,
+		sizeof(ip)
+	);
+
+	std::string message =
+		"Server Address: " +
+		std::string(ip) +
+		":" +
+		std::to_string(pServer_->address.port) +
+		"\n";
+
+	OutputDebugStringA(message.c_str());
+
 	isRunning_ = true;
 	thread_ = std::thread(&Server::ThreadMain, this);
-	 return true;
+	return true;
 }
 
 void Server::Release()
@@ -93,21 +110,37 @@ void Server::ThreadMain()
 
 	while (isRunning_)
 	{
-		if (enet_host_service(pServer_, &event, 8) > 0)
+		//if (enet_host_service(pServer_, &event, 8) <= 0)
+		//{
+		//	continue;
+		//}
+
+		int result = enet_host_service(pServer_, &event, 8);
+
+		if (result > 0)
 		{
-			break;
+			std::string message =
+				"Server Event Type: " +
+				std::to_string(static_cast<int>(event.type)) +
+				"\n";
+
+			OutputDebugStringA(message.c_str());
 		}
+
+		if (result == 0)
+		{
+			continue;
+		}
+
+		OutputDebugStringA("Server: Event received\n");
 
 		switch (event.type)
 		{
 			case ENET_EVENT_TYPE_NONE:
 				break;
 			case ENET_EVENT_TYPE_CONNECT:
-				// Client接続
-				//if ()
-				{
-					JoinClient(event.peer);
-				}
+
+				JoinClient(event.peer);
 				break;
 			case ENET_EVENT_TYPE_RECEIVE:
 				// 受信時
@@ -176,7 +209,7 @@ void Server::Recv(ENetPeer* _pFrom,
 		return;
 	}
 
-	const uint32_t flags{(_channel == Network::CHANNEL_STATE) ? 0 : ENET_PACKET_FLAG_RELIABLE};
+	const uint32_t flags{(_channel == Network::CHANNEL_STATE) ? 0U : ENET_PACKET_FLAG_RELIABLE};
 
 	for (int i = 1; i <= Network::MAX_CLIENT_NUM; i++)
 	{
@@ -248,7 +281,20 @@ void Server::BroadcastRoster()
 		{
 			continue;
 		}
-		const Json roster{{"n", "roster"}, {"slots", i}};
-		SendJson(slots_[i], roster);
+		SendJson(slots_[i], GetRosterJson());
 	}
+}
+
+Json Server::GetRosterJson()
+{
+	std::vector<Roster> list;
+	for (int i = 1; i <= Network::MAX_CLIENT_NUM; i++)
+	{
+		if (slots_[i])
+		{
+			list.push_back({i, slots_[i]->address.host.S_un.S_addr});
+		}
+	}
+	const Json roster{{"n", "roster"}, {"slots", list}};
+	return roster;
 }

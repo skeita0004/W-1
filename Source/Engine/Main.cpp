@@ -1,4 +1,5 @@
 ﻿#define _CRT_SECURE_NO_WARNINGS
+#define WIN32_LEAN_AND_MEAN
 
 // standard library
 #include <Windows.h>
@@ -28,7 +29,7 @@
 
 #include <EffekseerVFX.h>
 
-#include <enet.h>
+#include "ENetGuard.hpp"
 
 #pragma comment(lib,"Winmm.lib")
 
@@ -173,6 +174,8 @@ int WINAPI WinMain(_In_     HINSTANCE hInstance,
 
                 //入力（キーボード、マウス、コントローラー）情報を更新
                 Input::Update();
+
+                Network::Update();
 
                 //全オブジェクトの更新処理
                 pRootObject->UpdateSub();

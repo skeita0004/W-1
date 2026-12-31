@@ -4,9 +4,10 @@
 #include <thread>
 #include <atomic>
 
-#include <enet.h>
+#include "ENetGuard.hpp"
 
 #include "JsonUtility.hpp"
+#include "Network.hpp"
 
 class Server final
 {
@@ -54,6 +55,8 @@ private:
 
 	/// @brief 参加者全員へのブロードキャスト
 	void BroadcastRoster();
+
+	Json GetRosterJson();
 
 	ENetHost* pServer_;
 

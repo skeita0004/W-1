@@ -6,10 +6,11 @@
 #include <vector>
 
 // external library
-#include <enet.h>
+#include "ENetGuard.hpp"
 
 // internal library
 #include "Network.hpp"
+#include "Roster.hpp"
 
 class Client final
 {
@@ -52,12 +53,18 @@ public:
 	
 	int GetSlot() const
 	{
-		return slot_;
+		return slotID_;
 	}
 
-	const std::vector<int>& GetSlots() const
+	const std::vector<Roster>& GetSlots() const
 	{
 		return slots_;
+	}
+
+	std::string GetServerAddress()
+	{
+		Roster temp{pPeer_->address.host.s_addr};
+		return temp.GetStringFormatIPAddress();
 	}
 
 	/// @brief 
@@ -80,8 +87,8 @@ private:
 	ENetPeer* pPeer_;
 
 	Network::LinkState linkState_;
-	int32_t slot_;
-	std::vector<int32_t> slots_;
+	int32_t slotID_;
+	std::vector<Roster> slots_;
 
 	std::string hostIp_;
 	uint16_t    port_;

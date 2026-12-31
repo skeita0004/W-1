@@ -15,7 +15,7 @@ namespace
 	bool isInitialized{false};
 	bool isEnetReady{false};
 
-	const std::vector<int> EMPTY_SLOTS{};
+	const std::vector<Roster> EMPTY_SLOTS{};
 
 	std::string LoadHostIp()
 	{
@@ -90,6 +90,10 @@ namespace Network
 	{
 	}
 
+	void Shutdown()
+	{
+	}
+
 	bool IsInitialized()
 	{
 		return isInitialized;
@@ -132,7 +136,16 @@ namespace Network
 		}
 	}
 
-	const std::vector<int>& GetSlots()
+	std::string GetServerAddress()
+	{
+		if (pClient)
+		{
+			return pClient->GetServerAddress();
+		}
+		return "";
+	}
+
+	const std::vector<Roster>& GetSlots()
 	{
 		if (pClient)
 		{
@@ -156,7 +169,7 @@ namespace Network
 		}
 	}
 
-	bool Send(const Json& _data, bool _reliable = true)
+	bool Send(const Json& _data, bool _reliable)
 	{
 		if (pClient)
 		{

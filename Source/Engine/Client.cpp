@@ -2,15 +2,15 @@
 
 namespace
 {
-    constexpr uint32_t TIMEOUT_MIN_MS{30000};
-    constexpr uint32_t TIMEOUT_MAX_MS{60000};
+    constexpr uint32_t TIMEOUT_MIN_MS{3000};
+    constexpr uint32_t TIMEOUT_MAX_MS{6000};
 }
 
 Client::Client() :
     pClient_(nullptr),
     pPeer_(nullptr),
     linkState_(Network::LinkState::OFFLINE),
-    slot_(-1),
+    slotID_(-1),
     slots_(),
     hostIp_(),
     port_(Network::PORTNUM),
@@ -41,17 +41,31 @@ void Client::Update()
         return;
     }
 
+    //if (pPeer_)
+    //{
+    //    std::string message =
+    //        "Peer State: " +
+    //        std::to_string(static_cast<int>(pPeer_->state)) +
+    //        "\n";
+
+    //    OutputDebugStringA(message.c_str());
+    //}
+    
     ENetEvent event{};
-    while (true)
+    while (enet_host_service(pClient_, &event, 0) > 0)
     {
-        if (enet_host_service(pClient_, &event, 0) > 0)
-        {
-            break;
-        }
+        std::string message =
+            "Client Event Type: " +
+            std::to_string(static_cast<int>(event.type)) +
+            "\n";
+
+        OutputDebugStringA(message.c_str());
 
         switch (event.type)
         {
             case ENET_EVENT_TYPE_CONNECT:
+                linkState_ = Network::LinkState::CONNECTED;
+                OutputDebugStringA("Client Connected!\n");
                 break;
 
             case ENET_EVENT_TYPE_RECEIVE:
@@ -64,7 +78,7 @@ void Client::Update()
                 linkState_ = (linkState_ == Network::LinkState::CONNECTED) ? Network::LinkState::DISCONNECTED :
                                                                              Network::LinkState::FAILED;
                 pPeer_ = nullptr;
-                slot_ = 0;
+                slotID_ = 0;
                 slots_.clear();
                 break;
 
@@ -98,7 +112,7 @@ void Client::Release()
     }
 
     linkState_ = Network::LinkState::OFFLINE;
-    slot_ = 0;
+    slotID_ = 0;
     slots_.clear();
     recvQueue_.clear();
 }
@@ -113,7 +127,7 @@ void Client::Connect(const std::string& _hostIp, uint16_t _port)
         enet_peer_reset(pPeer_);
         pPeer_ = nullptr;
     }
-    slot_ = 0;
+    slotID_ = 0;
     slots_.clear();
     recvQueue_.clear();
 
@@ -125,6 +139,19 @@ void Client::Connect(const std::string& _hostIp, uint16_t _port)
     }
     address.port = _port;
 
+    char buffer[256]{};
+
+    enet_address_get_host_ip(&address, buffer, sizeof(buffer));
+
+    std::string message =
+        "Connecting to " +
+        std::string(buffer) +
+        ":" +
+        std::to_string(address.port) +
+        "\n";
+
+    OutputDebugStringA(message.c_str());
+
     pPeer_ = enet_host_connect(pClient_, &address, Network::CHANNEL_NUM, 0);
     if (pPeer_ == nullptr)
     {
@@ -133,7 +160,7 @@ void Client::Connect(const std::string& _hostIp, uint16_t _port)
     }
 
     enet_peer_timeout(pPeer_, 0, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS);
-    linkState_ = Network::LinkState::CONNECTED;
+    linkState_ = Network::LinkState::CONNECTING;
 }
 
 void Client::Reconnect()
@@ -153,7 +180,7 @@ bool Client::Send(const Json& _data, bool _reliable)
     }
 
     Json wrapped = Json::object();
-    wrapped["f"] = slot_;
+    wrapped["f"] = slotID_;
     wrapped["d"] = _data;
 
     const std::string text = wrapped.dump();
@@ -227,12 +254,12 @@ void Client::OnReceive(const void* _pData, size_t _size)
         const std::string name{j.value("n", std::string())};
         if (name == "welcome")
         {
-            slot_ = j.value("slot", 0);
+            slotID_ = j.value("slot", 0);
             linkState_ = Network::LinkState::CONNECTED;
         }
         else if (name == "roster")
         {
-            slots_ = j.value("slots", std::vector<int>{});
+            slots_ = j.value("slots", std::vector<Roster>{});
         }
     }
     else if (j.contains("f") and j.contains("d"))

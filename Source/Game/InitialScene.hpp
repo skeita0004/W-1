@@ -3,6 +3,8 @@
 #include "GameObject.hpp"
 #include "Text.hpp"
 
+class SceneManager;
+
 class InitialScene : public GameObject
 {
 public:
@@ -17,4 +19,6 @@ private:
 	int hModel_;
 	
 	Text* pText_;
+
+	SceneManager* pSceneManager_;
 };

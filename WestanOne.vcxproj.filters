@@ -157,6 +157,8 @@
     <ClCompile Include="Source\Engine\Network.cpp" />
     <ClCompile Include="Source\Game\InitialScene.cpp" />
     <ClCompile Include="Source\Engine\Client.cpp" />
+    <ClCompile Include="Source\Engine\ENetGuard.hpp" />
+    <ClCompile Include="Library\ENet\enet.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="source\engine\Audio.hpp">
@@ -326,10 +328,11 @@
       <Filter>Engine</Filter>
     </ClInclude>
     <ClInclude Include="Source\Engine\Client.hpp" />
-    <ClInclude Include="Source\Engine\IPeer.hpp" />
     <ClInclude Include="Source\Engine\JsonUtility.hpp" />
     <ClInclude Include="Source\Engine\NetworkRole.hpp" />
     <ClInclude Include="Source\Game\InitialScene.hpp" />
+    <ClInclude Include="Source\Engine\Roster.hpp" />
+    <ClInclude Include="Library\ENet\enet.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Assets\Shader\BillBoard.hlsl">

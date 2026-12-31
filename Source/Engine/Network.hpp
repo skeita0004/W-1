@@ -5,6 +5,7 @@
 #include <json.hpp>
 
 #include "NetworkRole.hpp"
+#include "Roster.hpp"
 
 using Json = nlohmann::json;
 
@@ -54,9 +55,11 @@ namespace Network
 	/// @return 
 	int         GetLocalSlot();
 
+	std::string GetServerAddress();
+
 	/// @brief 
 	/// @return 
-	const std::vector<int>& GetSlots();
+	const std::vector<Roster>& GetSlots();
 
 	/// @brief 
 	/// @return 

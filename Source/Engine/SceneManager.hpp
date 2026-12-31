@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "GameObject.hpp"
 
+#include "../Game/InitialScene.hpp"
 #include "../Game/TestScene.hpp"
 
 #include <array>
@@ -25,7 +26,8 @@ public:
     //ゲームに登場するシーン
     enum class SceneID : int
     {
-        TEST = 0,
+        INITIAL = 0,
+        TEST,
         MAX_SCENE_ID
     };
 
@@ -37,6 +39,7 @@ private:
 
     // 型の配列として扱う
     using SceneList = std::tuple<
+        InitialScene,
         TestScene
     >;
 
@@ -58,13 +61,14 @@ private:
     static inline const size_t sceneNum{static_cast<size_t>(SceneID::MAX_SCENE_ID)};
     static const inline std::array<SceneFactoryFn, sceneNum> sceneTable =
     {
+        &SceneManager::InstantiateByID<SceneID::INITIAL>,
         &SceneManager::InstantiateByID<SceneID::TEST>
     };
 
     GameObject* InstantiateScene(SceneID _sid,
                                  GameObject* _pParent);
 
-    static const inline SceneID INITIAL_SCENE{SceneID::TEST};
+    static const inline SceneID INITIAL_SCENE{SceneID::INITIAL};
 
 	SceneID currentSceneID_;	//現在のシーン
 	SceneID nextSceneID_;		//次のシーン
